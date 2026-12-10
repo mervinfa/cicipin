@@ -1,0 +1,178 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  CUSTOMER
+  VENDOR
+}
+
+enum FoodCategory {
+  JAJANAN_RINGAN
+  MAKANAN_BERAT
+  MINUMAN
+  KUE_ROTI
+  LAINNYA
+}
+
+enum MobilityType {
+  MOBILE
+  STATIONARY
+}
+
+enum NotificationType {
+  VENDOR_OPENED
+  VENDOR_SHARELOC
+  THREAD_REPLY
+}
+
+model User {
+  id            String           @id @default(cuid())
+  name          String
+  email         String           @unique
+  passwordHash  String
+  role          Role
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+  vendor        Vendor?
+  likes         ThreadLike[]
+  replies       ThreadReply[]
+  favorites     FavoriteVendor[]
+  notifications Notification[]
+}
+
+model Vendor {
+  id             String            @id @default(cuid())
+  userId         String            @unique
+  user           User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  businessName   String
+  description    String?
+  category       FoodCategory
+  mobility       MobilityType
+  photoUrl       String?
+  addressNote    String?
+  baseLat        Float?
+  baseLng        Float?
+  liveLat        Float?
+  liveLng        Float?
+  isOpen         Boolean           @default(false)
+  shareExpiresAt DateTime?
+  locationAt     DateTime?
+  lastNotifiedAt DateTime?
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+  menuItems      MenuItem[]
+  schedules      VendorSchedule[]
+  threads        CommunityThread[]
+  followers      FavoriteVendor[]
+  notifications  Notification[]
+
+  @@index([mobility, isOpen, shareExpiresAt])
+  @@index([category])
+}
+
+model MenuItem {
+  id          String   @id @default(cuid())
+  vendorId    String
+  vendor      Vendor   @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  name        String
+  description String?
+  price       Int
+  imageUrl    String?
+  tags        String[] @default([])
+  isAvailable Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([vendorId])
+}
+
+model VendorSchedule {
+  id        String @id @default(cuid())
+  vendorId  String
+  vendor    Vendor @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  dayOfWeek Int    // 0 = Minggu
+  openTime  String // HH:mm, WIB
+  closeTime String // HH:mm, WIB
+
+  @@unique([vendorId, dayOfWeek])
+}
+
+model CommunityThread {
+  id           String        @id @default(cuid())
+  vendorId     String
+  vendor       Vendor        @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  content      String
+  imageUrl     String?
+  locationNote String?
+  lat          Float         // hanya untuk pengurutan, tidak pernah dikirim ke client
+  lng          Float
+  createdAt    DateTime      @default(now())
+  likes        ThreadLike[]
+  replies      ThreadReply[]
+
+  @@index([createdAt])
+  @@index([vendorId])
+}
+
+model ThreadLike {
+  threadId  String
+  userId    String
+  thread    CommunityThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  user      User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime        @default(now())
+
+  @@id([threadId, userId])
+  @@index([userId])
+}
+
+model ThreadReply {
+  id        String          @id @default(cuid())
+  threadId  String
+  userId    String
+  thread    CommunityThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  user      User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  content   String
+  createdAt DateTime        @default(now())
+
+  @@index([threadId, createdAt])
+}
+
+model FavoriteVendor {
+  userId    String
+  vendorId  String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  vendor    Vendor   @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([userId, vendorId])
+  @@index([vendorId])
+}
+
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String
+  vendorId  String
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  vendor    Vendor           @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  type      NotificationType
+  title     String
+  body      String
+  readAt    DateTime?
+  createdAt DateTime         @default(now())
+
+  @@index([userId, readAt, createdAt])
+}
+
+model RateLimitBucket {
+  key       String   @id
+  count     Int
+  expiresAt DateTime
+}
+

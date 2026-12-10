@@ -1,0 +1,21 @@
+@import "tailwindcss";
+
+@theme {
+  --color-navy: #0F2854;
+  --color-brand: #1C4D8D;
+  --color-sky: #4988C4;
+  --color-ice: #BDE8F5;
+  --color-white: #FFFFFF;
+  --color-surface: #F8FAFC;
+  --color-ink: #0F172A;
+  --color-open: #15803D;
+  --color-closed: #B91C1C;
+}
+
+html,
+body {
+  height: 100%;
+  background-color: var(--color-surface);
+  color: var(--color-ink);
+}
+
