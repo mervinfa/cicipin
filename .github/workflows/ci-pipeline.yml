@@ -1,0 +1,138 @@
+name: Cicipin CI & Staging Promotion Pipeline
+
+on:
+  push:
+    branches:
+      - dev
+      - staging
+      - main
+  pull_request:
+    branches:
+      - dev
+      - staging
+      - main
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+  pull-requests: read
+
+jobs:
+  quality-checks:
+    name: Lint, Typecheck, Unit Test & Build
+    runs-on: ubuntu-latest
+
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL || 'https://placeholder.supabase.co' }}
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'placeholder-anon-key' }}
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL || 'https://placeholder.supabase.co' }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY || 'placeholder-service-role-key' }}
+      SUPABASE_BUCKET: ${{ vars.SUPABASE_BUCKET || 'cicipin-public' }}
+      DATABASE_URL: ${{ secrets.DATABASE_URL || 'postgresql://postgres:postgres@localhost:5432/cicipin_ci?schema=public' }}
+      DIRECT_URL: ${{ secrets.DIRECT_URL || 'postgresql://postgres:postgres@localhost:5432/cicipin_ci?schema=public' }}
+      AUTH_SECRET: ${{ secrets.AUTH_SECRET || 'ci-dummy-auth-secret-minimum-32-characters-long' }}
+      AUTH_URL: ${{ vars.AUTH_URL || 'http://localhost:3000' }}
+      CRON_SECRET: ${{ secrets.CRON_SECRET || 'ci-dummy-cron-secret' }}
+      DEMAND_MIN_USERS: ${{ vars.DEMAND_MIN_USERS || '2' }}
+      NEXT_TELEMETRY_DISABLED: '1'
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js 20 with npm cache
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Restore Next.js build cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ${{ github.workspace }}/.next/cache
+          key: ${{ runner.os }}-nextjs-${{ hashFiles('**/package-lock.json') }}-${{ hashFiles('src/**/*.{ts,tsx,css}') }}
+          restore-keys: |
+            ${{ runner.os }}-nextjs-${{ hashFiles('**/package-lock.json') }}-
+            ${{ runner.os }}-nextjs-
+
+      - name: Verify CHANGELOG.md updated with valid entry
+        if: github.actor != 'github-actions[bot]'
+        run: |
+          if [ "${{ github.event_name }}" == "pull_request" ]; then
+            BASE_SHA="${{ github.event.pull_request.base.sha }}"
+            HEAD_SHA="${{ github.event.pull_request.head.sha }}"
+          else
+            BASE_SHA="${{ github.event.before }}"
+            HEAD_SHA="${{ github.sha }}"
+          fi
+
+          if [ "$BASE_SHA" == "0000000000000000000000000000000000000000" ]; then
+            echo "Branch baru terdeteksi, melewati diff commit awal."
+            exit 0
+          fi
+
+          DIFF_OUTPUT=$(git diff "$BASE_SHA" "$HEAD_SHA" -- CHANGELOG.md)
+          if [ -z "$DIFF_OUTPUT" ]; then
+            echo "ERROR: Perubahan ditolak. Anda wajib mencatat perubahan di CHANGELOG.md."
+            exit 1
+          fi
+
+          if ! echo "$DIFF_OUTPUT" | grep -qE "^\+### \[[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2} WIB\] - (Mervin|Irsyad|Adi) - dev-"; then
+            echo "ERROR: Format entri di CHANGELOG.md salah. Gunakan format: ### [YYYY-MM-DD HH:mm WIB] - Nama - dev-nama-fitur"
+            exit 1
+          fi
+
+          echo "CHANGELOG.md terverifikasi valid."
+
+      - name: Check forbidden characters (em-dash, en-dash, emoji)
+        run: |
+          if git grep -nIP "(*UTF8)[\x{2013}\x{2014}\x{1F300}-\x{1FAFF}\x{2600}-\x{27BF}]" -- 'src/**' 'PRD.md' 'TDD.md' 'AGENTS.md' 'CHANGELOG.md'; then
+            echo "ERROR: Ditemukan karakter terlarang (em-dash, en-dash, atau emoji)."
+            exit 1
+          fi
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate Prisma Client
+        run: npx prisma generate
+
+      - name: Run ESLint
+        run: npm run lint
+
+      - name: Run TypeScript typecheck
+        run: npm run typecheck
+
+      - name: Run Unit Tests
+        run: npm run test:unit
+
+      - name: Build Next.js application
+        run: npm run build
+
+  auto-merge-to-staging:
+    name: Auto-Merge dev to staging
+    needs: quality-checks
+    if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository with full history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Merge dev into staging
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin staging dev
+          git checkout staging
+          git merge --no-ff origin/dev -m "chore(ci): auto-merge dev ke staging setelah quality checks hijau"
+          git push origin staging

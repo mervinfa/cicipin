@@ -10,7 +10,13 @@ export type ApiErrorCode =
   | "RATE_LIMITED"
   | "LOCATION_INACCURATE"
   | "SHARE_INACTIVE"
-  | "EMAIL_TAKEN";
+  | "EMAIL_TAKEN"
+  | "ORDER_STATE_CONFLICT"
+  | "ITEM_SOLD_OUT"
+  | "TOO_MANY_PENDING"
+  | "VENDOR_NOT_AVAILABLE"
+  | "TOO_MANY_DEMAND_PINS"
+  | "REVIEW_EXISTS";
 
 export type ApiSuccessResponse<T> = {
   data: T;
@@ -31,4 +37,3 @@ export type PaginatedList<T> = {
   pageSize: number;
   total: number;
 };
-

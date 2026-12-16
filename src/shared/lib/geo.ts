@@ -12,14 +12,25 @@ export function haversineMeters(a: LatLng, b: LatLng): number {
   return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
 }
 
-export function boundingBox(center: LatLng, radiusM: number) {
+export function boundingBox(c: LatLng, radiusM: number) {
   const dLat = (radiusM / R) * (180 / Math.PI);
-  const dLng = dLat / Math.max(Math.cos(toRad(center.lat)), 0.01);
+  const dLng = dLat / Math.max(Math.cos(toRad(c.lat)), 0.01);
   return {
-    minLat: center.lat - dLat,
-    maxLat: center.lat + dLat,
-    minLng: center.lng - dLng,
-    maxLng: center.lng + dLng,
+    minLat: c.lat - dLat,
+    maxLat: c.lat + dLat,
+    minLng: c.lng - dLng,
+    maxLng: c.lng + dLng,
   };
 }
 
+export const CELL_STEP = 0.0025;
+
+export const toCell = (p: LatLng) => ({
+  cellX: Math.floor(p.lng / CELL_STEP),
+  cellY: Math.floor(p.lat / CELL_STEP),
+});
+
+export const cellCenter = (c: { cellX: number; cellY: number }): LatLng => ({
+  lat: (c.cellY + 0.5) * CELL_STEP,
+  lng: (c.cellX + 0.5) * CELL_STEP,
+});

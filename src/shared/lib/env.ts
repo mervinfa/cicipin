@@ -6,10 +6,13 @@ const envSchema = z.object({
   DIRECT_URL: z.string().min(1),
   AUTH_SECRET: z.string().min(1),
   AUTH_URL: z.string().url().optional(),
+  NEXT_PUBLIC_SUPABASE_URL: z.string().url().optional(),
+  NEXT_PUBLIC_SUPABASE_ANON_KEY: z.string().min(1).optional(),
   SUPABASE_URL: z.string().url(),
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(1),
   SUPABASE_BUCKET: z.string().min(1).default("cicipin-public"),
   CRON_SECRET: z.string().min(1),
+  DEMAND_MIN_USERS: z.coerce.number().int().min(1).default(2),
 });
 
 export type Env = z.infer<typeof envSchema>;
@@ -21,4 +24,3 @@ export function getEnv(): Env {
   cachedEnv = envSchema.parse(process.env);
   return cachedEnv;
 }
-
