@@ -1,4 +1,2 @@
 import "server-only";
-// Ekspor publik server untuk fitur auth.
-export {};
-
+export { registerUser } from "./server/register";

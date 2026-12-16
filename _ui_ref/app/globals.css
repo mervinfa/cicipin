@@ -1,0 +1,74 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+@theme inline {
+  --font-sans: var(--font-jakarta), 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-display: var(--font-fredoka), 'Fredoka', system-ui, sans-serif;
+
+  --color-background: var(--canvas);
+  --color-foreground: var(--ink);
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-tangerine: var(--tangerine);
+  --color-electric: var(--electric);
+  --color-lemon: var(--lemon);
+  --color-mint: var(--mint);
+  --color-bubblegum: var(--bubblegum);
+  --color-danger: var(--danger);
+
+  --shadow-hard: 3px 3px 0px 0px var(--ink);
+  --shadow-hard-sm: 1px 1px 0px 0px var(--ink);
+
+  --animate-radar: radar 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+:root {
+  --canvas: #f8fafc;
+  --surface: #ffffff;
+  --ink: #0f172a;
+  --tangerine: #ffae4c;
+  --electric: #9ef7ff;
+  --lemon: #ffffaf;
+  --mint: #d6ffe5;
+  --bubblegum: #ff9fd2;
+  --danger: #b91c1c;
+  --radius: 0.75rem;
+}
+
+@keyframes radar {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+@layer base {
+  * {
+    border-color: var(--ink);
+  }
+  body {
+    @apply bg-background text-foreground font-sans;
+  }
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@utility press {
+  transition:
+    transform 80ms ease,
+    box-shadow 80ms ease;
+  &:active {
+    transform: translate(2px, 2px);
+    box-shadow: var(--shadow-hard-sm);
+  }
+}

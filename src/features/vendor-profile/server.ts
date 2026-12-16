@@ -1,4 +1,11 @@
 import "server-only";
-// Ekspor publik server untuk fitur vendor-profile.
-export {};
-
+export {
+  getMyVendor,
+  replaceVendorSchedules,
+  startVendorShare,
+  stopVendorShare,
+  updateMyVendor,
+  updateStationaryStatus,
+  updateVendorShareLocation,
+} from "./server/vendor";
+export { expireStaleShares } from "@/shared/lib/vendor-expiry";
