@@ -7,6 +7,8 @@ export type FoodCategory =
 
 export type MobilityType = "MOBILE" | "STATIONARY";
 
+export type StockStatus = "TERSEDIA" | "MENIPIS" | "HABIS";
+
 export type VendorSummary = {
   id: string;
   businessName: string;
@@ -18,4 +20,3 @@ export type VendorSummary = {
   distanceM: number | null;
   shareExpiresAt: string | null;
 };
-

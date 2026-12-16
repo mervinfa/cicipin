@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Map, Search, MessagesSquare, Heart, Bell } from "lucide-react";
+import { Bell, Map, MessagesSquare, Search, ShoppingBag } from "lucide-react";
 
 const navItems = [
   { href: "/", label: "Peta", icon: Map },
   { href: "/cari", label: "Cari", icon: Search },
   { href: "/komunitas", label: "Komunitas", icon: MessagesSquare },
-  { href: "/favorit", label: "Favorit", icon: Heart },
+  { href: "/pesanan", label: "Pesanan", icon: ShoppingBag },
   { href: "/notifikasi", label: "Notifikasi", icon: Bell },
 ];
 
@@ -18,9 +18,9 @@ export function BottomNav() {
   return (
     <nav
       aria-label="Navigasi utama"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-ink bg-white pb-[env(safe-area-inset-bottom)] md:hidden"
     >
-      <ul className="grid grid-cols-5">
+      <ul className="grid grid-cols-5 px-2 py-1.5">
         {navItems.map((item) => {
           const Icon = item.icon;
           const active = pathname === item.href;
@@ -28,11 +28,11 @@ export function BottomNav() {
             <li key={item.href}>
               <Link
                 href={item.href}
-                className={`flex min-h-11 flex-col items-center justify-center gap-0.5 py-2 text-xs ${
-                  active ? "font-semibold text-navy" : "text-slate-500"
+                className={`flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-lg border-2 px-1 py-1 text-[11px] font-bold text-ink transition-colors duration-150 ${
+                  active ? "border-ink bg-cyan" : "border-transparent"
                 }`}
               >
-                <Icon size={20} />
+                <Icon size={20} strokeWidth={2} aria-hidden="true" />
                 <span>{item.label}</span>
               </Link>
             </li>
@@ -42,4 +42,3 @@ export function BottomNav() {
     </nav>
   );
 }
-

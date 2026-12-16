@@ -1,0 +1,72 @@
+# CHANGELOG: Catatan Perubahan Proyek Cicipin
+
+Dokumen ini mencatat seluruh perubahan kode, skema, dan konfigurasi yang dilakukan oleh setiap anggota tim (**Mervin**, **Irsyad**, **Adi**) secara kronologis.
+
+## Aturan Penulisan Anti-Konflik
+
+1. **Baca Sebelum Bekerja:** Setiap developer dan AI Agent wajib membaca file ini terlebih dahulu sebelum memulai tugas baru untuk mengetahui status terkini di branch `staging`.
+2. **Urutan Penambahan:** Tambahkan entri baru tepat di bawah heading tanggal hari ini (bagian paling atas dari daftar log). Jangan mengedit entri milik anggota tim lain.
+3. **Tarik Sebelum Push:** Selalu jalankan `git pull origin staging` sebelum membuat PR ke `dev`. Jika terjadi konflik pada `CHANGELOG.md`, pertahankan semua blok entri dari setiap developer dan urutkan berdasarkan jam WIB terbaru di atas.
+4. **Format Baku Entri:**
+   - Baris header: `### [YYYY-MM-DD HH:mm WIB] - [Nama Developer] - [dev-nama-fitur]`
+   - Poin **Area/Fitur**, **Ringkasan**, dan **Berkas Terkait**.
+
+---
+
+## Log Perubahan
+
+### [2026-12-16 21:00 WIB] - Mervin - dev-mervin-foundation-radar
+
+- **Area/Fitur:** Pembaruan Konvensi Branch, Fondasi v2.0, Auth, Profil UMKM, Upload Gambar, Live Radar, dan Peta Leaflet
+- **Ringkasan:** Memperbarui konvensi penamaan branch menjadi `dev-<nama>-<ringkasan>` di `AGENTS.md`, `CHANGELOG.md`, `DEVOPS.md`, `TDD.md`, dan `.github/workflows/ci-pipeline.yml`. Mengimplementasikan `prisma/schema.prisma` v2.0 beserta constraint geospasial dan `pg_cron`, utilitas inti `src/shared/lib/` (termasuk `toCell`/`cellCenter` `0.0025`), kontrak lintas fitur, endpoint auth/register/me/vendors/uploads/map/cron, serta UI Art Craft / FigCraft untuk halaman login, register, peta utama, dan dasbor Live Radar.
+- **Berkas Terkait:**
+  - `AGENTS.md`, `CHANGELOG.md`, `DEVOPS.md`, `PRD.md`, `TDD.md`, `.github/workflows/ci-pipeline.yml`
+  - `prisma/schema.prisma`, `prisma/constraints_and_geo_index.sql`, `.env.example`, `package.json`
+  - `src/shared/contracts/*`, `src/shared/lib/*`, `src/shared/fonts/index.ts`, `src/shared/ui/*`, `src/shared/shell/BottomNav.tsx`
+  - `src/app/globals.css`, `src/app/layout.tsx`, `src/app/providers.tsx`
+  - `src/features/{auth,vendor-profile,live-map}/**`, `src/app/(auth)/**`, `src/app/(main)/page.tsx`, `src/app/(main)/vendor/dashboard/page.tsx`
+  - `src/app/api/{auth,me,uploads,cron,map,vendors/me}/**`
+  - `tests/unit/{geo,vendor-status,auth-schemas,storage}.test.ts`
+
+### [2026-12-16 22:30 WIB] - Adi - dev-adi-design-system-shell
+
+- **Area/Fitur:** Sistem Desain Art Craft / FigCraft, Tipografi, dan Shared UI Shell
+- **Ringkasan:** Mengonfigurasi token warna baru (`#9EF7FF`, `#FFFFAF`, `#FFAE4C`, `#D6FFE5`, `#FF9FD2`, `#0F172A`, `#FFFFFF`, `#F8FAFC`, `#64748B`, `#B91C1C`) dan bayangan hard-offset `shadow-craft` di `globals.css`. Menambahkan konfigurasi font lokal `TokyoMatcha.woff2` khusus komponen `Logo` ("cicipin") dan `Plus Jakarta Sans` untuk tipografi global. Membangun komponen dasar `CraftCard`, `CraftButton`, `CraftInput`, `Badge`, `StockLabel`, `BottomSheet`, `Skeleton`, dan navigasi `BottomNav`.
+- **Berkas Terkait:**
+  - `src/app/globals.css`
+  - `src/shared/fonts/index.ts`
+  - `src/shared/fonts/TokyoMatcha.woff2`
+  - `src/shared/ui/Logo.tsx`
+  - `src/shared/ui/CraftCard.tsx`
+  - `src/shared/ui/CraftButton.tsx`
+  - `src/shared/ui/CraftInput.tsx`
+  - `src/shared/ui/Badge.tsx`
+  - `src/shared/ui/StockLabel.tsx`
+  - `src/shared/ui/BottomSheet.tsx`
+  - `src/shared/ui/Skeleton.tsx`
+  - `src/shared/shell/BottomNav.tsx`
+
+### [2026-12-16 21:15 WIB] - Irsyad - dev-irsyad-search-ranking-seed
+
+- **Area/Fitur:** Algoritma Peringkat Pencarian & Data Seed Menu
+- **Ringkasan:** Mengimplementasikan fungsi murni `rankSearchCandidates` dengan bobot status buka (100), kecocokan kata kunci (50), jarak Haversine (40), serta penalti status stok 3 tingkat (`TERSEDIA` 1.0, `MENIPIS` 0.9, `HABIS` 0.5). Menambahkan unit test `U-RNK-01` sampai `U-RNK-04` dan menyiapkan data seed UMKM kuliner realistis.
+- **Berkas Terkait:**
+  - `src/features/search/server/ranking.ts`
+  - `tests/unit/search/ranking.test.ts`
+  - `prisma/seed.ts`
+
+### [2026-12-16 20:00 WIB] - Mervin - dev-mervin-foundation-ci
+
+- **Area/Fitur:** Fondasi Repositori, Skema Database Prisma v2.0, Stub Kontrak, dan CI/CD Pipeline
+- **Ringkasan:** Menginisialisasi proyek Next.js 15 dengan `npm`, menyusun `prisma/schema.prisma` v2.0 beserta migration constraint geospasial dan jadwal `pg_cron` (auto-expire shareloc, pre-order, dan demand pin). Membuat helper `geo.ts` (Haversine dan grid cell `0.0025`), `vendor-status.ts`, stub kontrak lintas fitur, serta konfigurasi `.github/workflows/ci-pipeline.yml` dan `DEVOPS.md`.
+- **Berkas Terkait:**
+  - `PRD.md`
+  - `TDD.md`
+  - `AGENTS.md`
+  - `CHANGELOG.md`
+  - `DEVOPS.md`
+  - `.github/workflows/ci-pipeline.yml`
+  - `prisma/schema.prisma`
+  - `src/shared/lib/geo.ts`
+  - `src/shared/lib/vendor-status.ts`
+  - `src/shared/contracts/vendor.ts`
