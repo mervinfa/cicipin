@@ -26,25 +26,49 @@ enum MobilityType {
   STATIONARY
 }
 
+enum StockStatus {
+  TERSEDIA
+  MENIPIS
+  HABIS
+}
+
+enum PreOrderStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  READY
+  COMPLETED
+  CANCELLED
+  EXPIRED
+}
+
 enum NotificationType {
   VENDOR_OPENED
   VENDOR_SHARELOC
   THREAD_REPLY
+  PREORDER_NEW
+  PREORDER_STATUS
 }
 
 model User {
-  id            String           @id @default(cuid())
+  id            String                @id @default(cuid())
   name          String
-  email         String           @unique
+  email         String                @unique
   passwordHash  String
   role          Role
-  createdAt     DateTime         @default(now())
-  updatedAt     DateTime         @updatedAt
+  createdAt     DateTime              @default(now())
+  updatedAt     DateTime              @updatedAt
   vendor        Vendor?
+  threads       CommunityThread[]
   likes         ThreadLike[]
   replies       ThreadReply[]
   favorites     FavoriteVendor[]
   notifications Notification[]
+  preOrders     PreOrder[]
+  demandPins    DemandPin[]
+  crowdPins     CrowdsourcedPin[]
+  crowdPinVotes CrowdsourcedPinVote[]
+  reviews       VerifiedReview[]
 }
 
 model Vendor {
@@ -61,6 +85,7 @@ model Vendor {
   baseLng        Float?
   liveLat        Float?
   liveLng        Float?
+  liveNote       String?
   isOpen         Boolean           @default(false)
   shareExpiresAt DateTime?
   locationAt     DateTime?
@@ -72,23 +97,27 @@ model Vendor {
   threads        CommunityThread[]
   followers      FavoriteVendor[]
   notifications  Notification[]
+  preOrders      PreOrder[]
+  crowdPins      CrowdsourcedPin[]
+  reviews        VerifiedReview[]
 
   @@index([mobility, isOpen, shareExpiresAt])
   @@index([category])
 }
 
 model MenuItem {
-  id          String   @id @default(cuid())
-  vendorId    String
-  vendor      Vendor   @relation(fields: [vendorId], references: [id], onDelete: Cascade)
-  name        String
-  description String?
-  price       Int
-  imageUrl    String?
-  tags        String[] @default([])
-  isAvailable Boolean  @default(true)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id            String         @id @default(cuid())
+  vendorId      String
+  vendor        Vendor         @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  name          String
+  description   String?
+  price         Int
+  imageUrl      String?
+  tags          String[]       @default([])
+  stockStatus   StockStatus    @default(TERSEDIA)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  preOrderItems PreOrderItem[]
 
   @@index([vendorId])
 }
@@ -97,27 +126,112 @@ model VendorSchedule {
   id        String @id @default(cuid())
   vendorId  String
   vendor    Vendor @relation(fields: [vendorId], references: [id], onDelete: Cascade)
-  dayOfWeek Int    // 0 = Minggu
-  openTime  String // HH:mm, WIB
-  closeTime String // HH:mm, WIB
+  dayOfWeek Int
+  openTime  String
+  closeTime String
 
   @@unique([vendorId, dayOfWeek])
 }
 
+model PreOrder {
+  id          String          @id @default(cuid())
+  customerId  String
+  vendorId    String
+  customer    User            @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  vendor      Vendor          @relation(fields: [vendorId], references: [id], onDelete: Restrict)
+  status      PreOrderStatus  @default(PENDING)
+  note        String?
+  vendorNote  String?
+  totalAmount Int
+  expiresAt   DateTime
+  respondedAt DateTime?
+  completedAt DateTime?
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  items       PreOrderItem[]
+  review      VerifiedReview?
+
+  @@index([vendorId, status, createdAt])
+  @@index([customerId, createdAt])
+  @@index([status, expiresAt])
+}
+
+model PreOrderItem {
+  id            String    @id @default(cuid())
+  preOrderId    String
+  menuItemId    String?
+  preOrder      PreOrder  @relation(fields: [preOrderId], references: [id], onDelete: Cascade)
+  menuItem      MenuItem? @relation(fields: [menuItemId], references: [id], onDelete: SetNull)
+  nameSnapshot  String
+  priceSnapshot Int
+  quantity      Int
+
+  @@index([preOrderId])
+}
+
+model DemandPin {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  foodQuery String
+  cellX     Int
+  cellY     Int
+  note      String?
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([cellX, cellY, expiresAt])
+  @@index([userId, expiresAt])
+  @@index([foodQuery])
+}
+
+model CrowdsourcedPin {
+  id         String                @id @default(cuid())
+  reporterId String
+  reporter   User                  @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+  vendorId   String?
+  vendor     Vendor?               @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  label      String?
+  note       String?
+  lat        Float
+  lng        Float
+  expiresAt  DateTime
+  hiddenAt   DateTime?
+  createdAt  DateTime              @default(now())
+  votes      CrowdsourcedPinVote[]
+
+  @@index([expiresAt, hiddenAt])
+  @@index([reporterId, createdAt])
+  @@index([vendorId])
+}
+
+model CrowdsourcedPinVote {
+  pinId     String
+  userId    String
+  pin       CrowdsourcedPin @relation(fields: [pinId], references: [id], onDelete: Cascade)
+  user      User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  isPresent Boolean
+  createdAt DateTime        @default(now())
+
+  @@id([pinId, userId])
+}
+
 model CommunityThread {
-  id           String        @id @default(cuid())
-  vendorId     String
-  vendor       Vendor        @relation(fields: [vendorId], references: [id], onDelete: Cascade)
-  content      String
-  imageUrl     String?
-  locationNote String?
-  lat          Float         // hanya untuk pengurutan, tidak pernah dikirim ke client
-  lng          Float
-  createdAt    DateTime      @default(now())
-  likes        ThreadLike[]
-  replies      ThreadReply[]
+  id        String        @id @default(cuid())
+  authorId  String
+  author    User          @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  vendorId  String?
+  vendor    Vendor?       @relation(fields: [vendorId], references: [id], onDelete: SetNull)
+  content   String
+  imageUrl  String?
+  cellX     Int
+  cellY     Int
+  createdAt DateTime      @default(now())
+  likes     ThreadLike[]
+  replies   ThreadReply[]
 
   @@index([createdAt])
+  @@index([cellX, cellY])
   @@index([vendorId])
 }
 
@@ -144,6 +258,22 @@ model ThreadReply {
   @@index([threadId, createdAt])
 }
 
+model VerifiedReview {
+  id         String   @id @default(cuid())
+  vendorId   String
+  userId     String
+  preOrderId String   @unique
+  vendor     Vendor   @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  preOrder   PreOrder @relation(fields: [preOrderId], references: [id], onDelete: Restrict)
+  rating     Int
+  content    String
+  imageUrl   String?
+  createdAt  DateTime @default(now())
+
+  @@index([vendorId, createdAt])
+}
+
 model FavoriteVendor {
   userId    String
   vendorId  String
@@ -158,12 +288,13 @@ model FavoriteVendor {
 model Notification {
   id        String           @id @default(cuid())
   userId    String
-  vendorId  String
+  vendorId  String?
   user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
-  vendor    Vendor           @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  vendor    Vendor?          @relation(fields: [vendorId], references: [id], onDelete: Cascade)
   type      NotificationType
   title     String
   body      String
+  refId     String?
   readAt    DateTime?
   createdAt DateTime         @default(now())
 
@@ -175,4 +306,3 @@ model RateLimitBucket {
   count     Int
   expiresAt DateTime
 }
-

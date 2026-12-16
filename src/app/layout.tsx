@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { jakarta } from "@/shared/fonts";
 import "./globals.css";
 import { Providers } from "./providers";
 
@@ -10,11 +11,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="id">
-      <body className="min-h-[100dvh] bg-surface text-ink antialiased">
+    <html lang="id" className={jakarta.variable}>
+      <body className="min-h-[100dvh] bg-base text-ink antialiased">
         <Providers>{children}</Providers>
       </body>
     </html>
   );
 }
-

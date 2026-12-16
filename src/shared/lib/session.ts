@@ -1,5 +1,7 @@
 import "server-only";
 import type { Role } from "@prisma/client";
+import { auth } from "./auth";
+import { AppError } from "./http";
 
 export type SessionUser = {
   id: string;
@@ -10,14 +12,34 @@ export type SessionUser = {
 };
 
 export async function getSessionUser(): Promise<SessionUser | null> {
-  // Stub Sprint 0: akan diimplementasikan oleh Mervin lewat Auth.js v5.
-  return null;
+  const session = await auth();
+  const user = session?.user as
+    | {
+        id?: string;
+        name?: string | null;
+        email?: string | null;
+        role?: Role;
+        vendorId?: string | null;
+      }
+    | undefined;
+
+  if (!user?.id || !user.role || !user.email || !user.name) {
+    return null;
+  }
+
+  return {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    role: user.role,
+    vendorId: user.vendorId ?? null,
+  };
 }
 
 export async function requireUser(): Promise<SessionUser> {
   const user = await getSessionUser();
   if (!user) {
-    throw new Error("UNAUTHENTICATED");
+    throw new AppError(401, "UNAUTHENTICATED", "Silakan masuk terlebih dahulu.");
   }
   return user;
 }
@@ -25,8 +47,7 @@ export async function requireUser(): Promise<SessionUser> {
 export async function requireRole(role: Role): Promise<SessionUser> {
   const user = await requireUser();
   if (user.role !== role) {
-    throw new Error("FORBIDDEN");
+    throw new AppError(403, "FORBIDDEN", "Anda tidak memiliki akses untuk aksi ini.");
   }
   return user;
 }
-

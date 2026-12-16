@@ -1,3 +1,1 @@
-// Ekspor publik client untuk fitur vendor-profile.
-export {};
-
+export { VendorDashboardClient } from "./components/VendorDashboardClient";

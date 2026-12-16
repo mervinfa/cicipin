@@ -1,3 +1,2 @@
-// Ekspor publik client untuk fitur auth.
-export {};
-
+export { LoginForm } from "./components/LoginForm";
+export { RegisterForm } from "./components/RegisterForm";
