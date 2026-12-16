@@ -1,4 +1,10 @@
 import "server-only";
-// Ekspor publik server untuk fitur threads.
-export {};
-
+export {
+  createThread,
+  createThreadReply,
+  deleteThread,
+  likeThread,
+  listThreadReplies,
+  listThreads,
+  unlikeThread,
+} from "./server/service";
