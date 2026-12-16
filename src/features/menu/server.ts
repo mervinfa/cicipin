@@ -1,3 +1,7 @@
-import "server-only";
-export { getMenuByVendor } from "./server/get-menu-by-vendor";
-
+export {
+  listMyMenuItems,
+  createMenuItem,
+  updateMenuItem,
+  updateMenuItemStock,
+  deleteMenuItem,
+} from "./server/menu.service";
