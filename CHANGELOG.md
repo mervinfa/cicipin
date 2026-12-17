@@ -15,6 +15,17 @@ Dokumen ini mencatat seluruh perubahan kode, skema, dan konfigurasi yang dilakuk
 
 ## Log Perubahan
 
+### [2026-12-17 21:05 WIB] - Mervin - dev-mervin-foundation-radar
+
+- **Area/Fitur:** Halaman Pesanan (`/pesanan`) dan Animasi Navigasi Shell (`Motion` + `Anime.js`)
+- **Ringkasan:** Menambahkan halaman `/pesanan` agar tidak lagi 404 sambil menunggu modul pre-order penuh dari Irsyad. Menambahkan animasi `layoutId` spring dan `Anime.js` pada `BottomNav`, `SideNav`, serta `PageTransition` pada `(main)/layout.tsx`.
+- **Berkas Terkait:**
+  - `src/app/(main)/pesanan/page.tsx`
+  - `src/app/(main)/layout.tsx`
+  - `src/shared/shell/BottomNav.tsx`
+  - `src/shared/shell/SideNav.tsx`
+  - `src/shared/shell/PageTransition.tsx`
+
 ### [2026-12-17 17:38 WIB] - Mervin - dev-mervin-foundation-radar
 
 - **Area/Fitur:** Pemisahan Changelog per Developer

@@ -13,6 +13,7 @@ import {
   Store,
   UtensilsCrossed,
 } from "lucide-react";
+import { motion } from "motion/react";
 import { Logo } from "@/shared/ui/Logo";
 
 type SideNavProps = {
@@ -54,17 +55,27 @@ export function SideNav({ role = "CUSTOMER" }: SideNavProps) {
             const Icon = item.icon;
             const active = pathname === item.href;
             return (
-              <li key={item.href}>
+              <li key={item.href} className="relative">
                 <Link
                   href={item.href}
-                  className={`flex min-h-11 items-center gap-3 rounded-lg border-2 px-3 py-2 text-sm font-bold text-ink transition-transform duration-150 active:translate-x-0.5 active:translate-y-0.5 ${
-                    active
-                      ? "border-ink bg-cyan shadow-[var(--shadow-craft-sm)]"
-                      : "border-transparent hover:border-ink hover:bg-base"
-                  }`}
+                  className="relative flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-sm font-bold text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
                 >
-                  <Icon size={20} strokeWidth={2} aria-hidden="true" />
-                  <span>{item.label}</span>
+                  {active && (
+                    <motion.span
+                      layoutId="side-nav-active"
+                      transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                      className="absolute inset-0 rounded-lg border-2 border-ink bg-cyan shadow-[var(--shadow-craft-sm)]"
+                      aria-hidden="true"
+                    />
+                  )}
+                  <motion.span
+                    whileHover={{ x: 2 }}
+                    whileTap={{ scale: 0.97 }}
+                    className="relative z-10 flex items-center gap-3"
+                  >
+                    <Icon size={20} strokeWidth={2} aria-hidden="true" />
+                    <span>{item.label}</span>
+                  </motion.span>
                 </Link>
               </li>
             );
