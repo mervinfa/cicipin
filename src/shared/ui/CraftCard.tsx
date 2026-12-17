@@ -21,8 +21,10 @@ export function CraftCard({
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
       className={cn(
-        "rounded-xl border-2 border-ink p-4 shadow-[var(--shadow-craft)]",
-        variant === "highlight" ? "bg-lemon" : "bg-white",
+        "rounded-2xl border border-line p-4 shadow-[var(--shadow-craft)]",
+        variant === "highlight"
+          ? "bg-lemon text-ink"
+          : "bg-card text-fg",
         className,
       )}
     >

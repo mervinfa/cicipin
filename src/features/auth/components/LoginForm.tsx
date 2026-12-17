@@ -86,7 +86,7 @@ export function LoginForm() {
         {errorMsg && (
           <p
             role="alert"
-            className="rounded-lg border-2 border-danger bg-white px-3 py-2 text-xs font-bold text-danger"
+            className="rounded-xl border border-danger/60 bg-card px-3 py-2 text-xs font-bold text-danger"
           >
             {errorMsg}
           </p>
@@ -98,7 +98,7 @@ export function LoginForm() {
 
         <p className="text-center text-sm font-medium text-muted">
           Belum punya akun?{" "}
-          <Link href="/register" className="font-bold text-ink underline">
+          <Link href="/register" className="font-bold text-fg underline">
             Daftar di sini
           </Link>
         </p>

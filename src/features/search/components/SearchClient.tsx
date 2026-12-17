@@ -11,6 +11,7 @@ import {
   Skeleton,
   StockLabel,
 } from "@/shared/ui";
+import { ProfileButton } from "@/shared/shell";
 import type { FoodCategory, MobilityType, StockStatus, VendorSummary } from "@/shared/contracts";
 
 type SearchResultItem = {
@@ -46,6 +47,17 @@ const MOBILITY_OPTIONS: { value: "" | MobilityType; label: string }[] = [
   { value: "", label: "Semua" },
   { value: "MOBILE", label: "Keliling" },
   { value: "STATIONARY", label: "Menetap" },
+];
+
+const FOOD_SUGGESTIONS = [
+  "Cilok",
+  "Batagor",
+  "Bakso",
+  "Es Teh",
+  "Seblak",
+  "Martabak",
+  "Mie Ayam",
+  "Gorengan",
 ];
 
 function formatRupiah(amount: number) {
@@ -111,14 +123,17 @@ export function SearchClient() {
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 px-4 py-5 pb-24">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-xl font-bold text-ink">Cari Jajanan</h1>
-        <p className="text-sm text-muted">
-          Temukan UMKM terdekat berdasarkan menu, nama usaha, atau tag.
-        </p>
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex flex-col gap-1">
+          <h1 className="text-xl font-bold text-fg">Cari Jajanan</h1>
+          <p className="text-sm text-muted">
+            Temukan UMKM terdekat berdasarkan menu, nama usaha, atau tag.
+          </p>
+        </div>
+        <ProfileButton />
       </div>
 
-      <CraftCard className="bg-white p-4">
+      <CraftCard className="p-4">
         <form onSubmit={handleSearch} className="flex flex-col gap-3">
           <div className="flex gap-2">
             <div className="flex-1">
@@ -177,13 +192,34 @@ export function SearchClient() {
                 key={opt.value || "ALL_MOB"}
                 type="button"
                 onClick={() => setMobility(opt.value)}
-                className={`min-h-[44px] rounded-lg border-2 border-ink px-2.5 py-1 text-xs font-bold ${
-                  mobility === opt.value ? "bg-tangerine text-ink shadow-craft-sm" : "bg-white text-ink"
+                className={`min-h-11 rounded-full border border-line px-3 py-1.5 text-xs font-bold transition-colors ${
+                  mobility === opt.value ? "bg-tangerine text-ink" : "bg-card text-fg"
                 }`}
               >
                 {opt.label}
               </button>
             ))}
+          </div>
+
+          <div className="space-y-1.5 border-t border-line pt-2.5">
+            <span className="block text-xs font-bold text-muted">
+              Saran Varian Makanan &amp; Jajanan
+            </span>
+            <div className="flex flex-wrap gap-1.5">
+              {FOOD_SUGGESTIONS.map((item) => (
+                <button
+                  key={item}
+                  type="button"
+                  onClick={() => {
+                    setInputQuery(item);
+                    setSubmittedQuery(item);
+                  }}
+                  className="min-h-9 rounded-full border border-line bg-lemon px-3 text-xs font-bold text-ink transition-transform active:scale-95"
+                >
+                  {item}
+                </button>
+              ))}
+            </div>
           </div>
         </form>
       </CraftCard>
@@ -209,7 +245,7 @@ export function SearchClient() {
 
       {!isLoading && !isError && submittedQuery.length >= 2 && data && data.items.length === 0 && (
         <CraftCard className="p-6 text-center">
-          <p className="text-base font-bold text-ink">Tidak ada hasil</p>
+          <p className="text-base font-bold text-fg">Tidak ada hasil</p>
           <p className="mt-1 text-sm text-muted">
             Coba kata kunci lain atau ubah filter kategori.
           </p>
@@ -223,7 +259,7 @@ export function SearchClient() {
               <CraftCard className="flex flex-col gap-2.5 p-4 transition-transform active:translate-x-[1px] active:translate-y-[1px]">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <h2 className="text-base font-bold text-ink">{vendor.businessName}</h2>
+                    <h2 className="text-base font-bold text-fg">{vendor.businessName}</h2>
                     <p className="text-xs text-muted">
                       {vendor.mobility === "MOBILE" ? "Pedagang Keliling" : "Warung Menetap"}
                       {vendor.distanceM !== null ? ` - ${vendor.distanceM} m` : ""}
@@ -233,10 +269,10 @@ export function SearchClient() {
                 </div>
 
                 {matchedItems.length > 0 && (
-                  <div className="flex flex-col gap-1.5 border-t-2 border-ink/10 pt-2">
+                  <div className="flex flex-col gap-1.5 border-t border-line pt-2">
                     {matchedItems.slice(0, 3).map((item) => (
                       <div key={item.id} className="flex items-center justify-between gap-2 text-xs">
-                        <span className="font-semibold text-ink">
+                        <span className="font-semibold text-fg">
                           {item.name} ({formatRupiah(item.price)})
                         </span>
                         <StockLabel tone={item.stockStatus} />

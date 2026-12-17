@@ -18,9 +18,6 @@ export async function expireStaleShares(now = new Date()): Promise<number> {
     },
     data: {
       isOpen: false,
-      liveLat: null,
-      liveLng: null,
-      liveNote: null,
       shareExpiresAt: null,
     },
   });

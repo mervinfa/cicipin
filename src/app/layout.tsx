@@ -11,8 +11,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="id" className={jakarta.variable}>
-      <body className="min-h-[100dvh] bg-base text-ink antialiased">
+    <html lang="id" className={jakarta.variable} suppressHydrationWarning>
+      <body className="min-h-[100dvh] bg-base text-fg antialiased">
         <Providers>{children}</Providers>
       </body>
     </html>
