@@ -9,25 +9,19 @@ export function Logo({
     return (
       // eslint-disable-next-line @next/next/no-img-element
       <img
-        src="/assets/logo-icon.svg"
+        src="/assets/logo_cicipin.png"
         alt="Cicipin"
-        className={`size-10 shrink-0 ${className}`}
+        className={`size-10 shrink-0 object-contain ${className}`}
       />
     );
   }
 
   return (
-    <span className={`inline-flex items-center gap-2 ${className}`}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src="/assets/logo-icon.svg"
-        alt=""
-        aria-hidden="true"
-        className="size-8 shrink-0"
-      />
-      <span className="font-logo text-2xl font-extrabold leading-none tracking-tight text-fg">
-        cicipin
-      </span>
-    </span>
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src="/assets/logo_cicipin_tulisan.png"
+      alt="Cicipin"
+      className={`h-8 w-auto shrink-0 object-contain ${className}`}
+    />
   );
 }

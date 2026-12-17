@@ -6,6 +6,13 @@ Dokumen ini mencatat perubahan kode, skema, dan konfigurasi yang dikerjakan oleh
 
 ## Log Perubahan
 
+### [2026-12-17 23:18 WIB] - Mervin - dev-mervin-foundation-radar
+
+- **Area/Fitur:** Header Halaman Komunitas
+- **Ringkasan:** Menghapus subjudul "Kabar jajanan terdekat dalam 72 jam terakhir" pada header `/komunitas` dan menyatukan logo `cicipin` dengan judul `Komunitas` dalam satu baris header.
+- **Berkas Terkait:**
+  - `src/app/(main)/komunitas/page.tsx`
+
 ### [2026-12-17 23:12 WIB] - Mervin - dev-mervin-foundation-radar
 
 - **Area/Fitur:** Panel Cari Mengambang ala Google Maps, Posisi Radar di Atas Desktop, dan Aset Logo

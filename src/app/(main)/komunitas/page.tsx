@@ -213,15 +213,10 @@ export default function CommunityPage() {
 
   return (
     <main className="mx-auto max-w-2xl px-4 py-4 pb-24">
-      <header className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
-        <div className="flex items-center gap-3">
+      <header className="mb-4 flex items-center justify-between gap-2 border-b border-line pb-3">
+        <div className="flex items-center gap-2">
           <Logo />
-          <div>
-            <h1 className="text-lg font-extrabold text-fg">Komunitas</h1>
-            <p className="text-xs text-muted">
-              Kabar jajanan terdekat dalam 72 jam terakhir
-            </p>
-          </div>
+          <h1 className="text-lg font-extrabold text-fg">Komunitas</h1>
         </div>
         <CraftButton type="button" variant="accent" onClick={requestLocation}>
           <MapPin size={16} strokeWidth={2} className="mr-1.5" aria-hidden="true" />
