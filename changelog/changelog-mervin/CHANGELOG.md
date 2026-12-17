@@ -1,0 +1,69 @@
+# CHANGELOG: Catatan Perubahan Mervin (Proyek Cicipin)
+
+Dokumen ini mencatat perubahan kode, skema, dan konfigurasi yang dikerjakan oleh **Mervin** (`[M]`).
+
+---
+
+## Log Perubahan
+
+### [2026-12-17 11:10 WIB] - Mervin - dev-mervin-foundation-radar
+
+- **Area/Fitur:** Posisi Tombol Profil di Header Mobile
+- **Ringkasan:** Memindahkan tombol `Profil` ke pojok kanan atas header mobile pada `HomeMapClient.tsx`, dengan logo `cicipin` dan badge jumlah lapak di sebelah kiri.
+- **Berkas Terkait:**
+  - `src/features/live-map/components/HomeMapClient.tsx`
+
+### [2026-12-17 11:05 WIB] - Mervin - dev-mervin-foundation-radar
+
+- **Area/Fitur:** Ikon Pin Peta Leaflet (`Bike`, `Store`, dan Pin Lokasi Pengguna)
+- **Ringkasan:** Menambahkan ikon SVG statis `Bike` (pedagang keliling), `Store` (pedagang menetap), dan pin lokasi pengguna berdenyut `cyan` pada `MapViewInner.tsx` tanpa menyisipkan teks pengguna ke HTML `L.divIcon`.
+- **Berkas Terkait:**
+  - `src/features/live-map/components/MapViewInner.tsx`
+
+### [2026-12-17 11:00 WIB] - Mervin - dev-mervin-foundation-radar
+
+- **Area/Fitur:** Tata Letak Google Maps Desktop, Header Mobile Auto-GPS, Profil & Edit Profil, serta Motion/Anime.js/shadcn
+- **Ringkasan:** Memperbarui `PRD.md` dan `TDD.md` untuk penggunaan `motion`, `animejs`, dan `shadcn/ui`. Menambahkan panel kontrol kiri ala Google Maps pada mode desktop, mengubah header mobile menjadi tombol `Profil` di pojok kanan, menghapus tombol Lokasi Saya dan menggantinya dengan tracking lokasi otomatis saat membuka peta, menambahkan endpoint `PATCH /api/me` serta halaman `/profil` (tampilan foto & edit profil), dan menerapkan animasi `motion/react` serta `animejs`.
+- **Berkas Terkait:**
+  - `PRD.md`, `TDD.md`, `docs/PRD.md`, `docs/TDD.md`, `package.json`, `package-lock.json`
+  - `src/shared/lib/cn.ts`, `src/app/providers.tsx`, `src/shared/ui/CraftButton.tsx`, `src/shared/ui/CraftCard.tsx`
+  - `src/app/api/me/route.ts`, `src/features/auth/hooks/useMe.ts`, `src/features/auth/components/ProfileClient.tsx`, `src/app/(auth)/profil/page.tsx`, `src/features/auth/index.ts`
+  - `src/features/live-map/hooks/useUserLocation.ts`, `src/features/live-map/components/HomeMapClient.tsx`
+
+### [2026-12-16 22:25 WIB] - Mervin - dev-mervin-foundation-radar
+
+- **Area/Fitur:** Migration Awal Database Supabase dan Constraint Geospasial
+- **Ringkasan:** Menjalankan dan menerapkan migration `20261216152202_init` serta `20261216152255_constraints_and_geo_index` (CHECK constraint, indeks geospasial, dan `pg_trgm`) ke PostgreSQL Supabase.
+- **Berkas Terkait:**
+  - `prisma/migrations/migration_lock.toml`
+  - `prisma/migrations/20261216152202_init/migration.sql`
+  - `prisma/migrations/20261216152255_constraints_and_geo_index/migration.sql`
+
+### [2026-12-16 21:00 WIB] - Mervin - dev-mervin-foundation-radar
+
+- **Area/Fitur:** Pembaruan Konvensi Branch, Fondasi v2.0, Auth, Profil UMKM, Upload Gambar, Live Radar, dan Peta Leaflet
+- **Ringkasan:** Memperbarui konvensi penamaan branch menjadi `dev-<nama>-<ringkasan>` di `AGENTS.md`, `CHANGELOG.md`, `DEVOPS.md`, `TDD.md`, dan `.github/workflows/ci-pipeline.yml`. Mengimplementasikan `prisma/schema.prisma` v2.0 beserta constraint geospasial dan `pg_cron`, utilitas inti `src/shared/lib/` (termasuk `toCell`/`cellCenter` `0.0025`), kontrak lintas fitur, endpoint auth/register/me/vendors/uploads/map/cron, serta UI Art Craft / FigCraft untuk halaman login, register, peta utama, dan dasbor Live Radar.
+- **Berkas Terkait:**
+  - `AGENTS.md`, `CHANGELOG.md`, `DEVOPS.md`, `PRD.md`, `TDD.md`, `.github/workflows/ci-pipeline.yml`
+  - `prisma/schema.prisma`, `prisma/constraints_and_geo_index.sql`, `.env.example`, `package.json`
+  - `src/shared/contracts/*`, `src/shared/lib/*`, `src/shared/fonts/index.ts`, `src/shared/ui/*`, `src/shared/shell/BottomNav.tsx`
+  - `src/app/globals.css`, `src/app/layout.tsx`, `src/app/providers.tsx`
+  - `src/features/{auth,vendor-profile,live-map}/**`, `src/app/(auth)/**`, `src/app/(main)/page.tsx`, `src/app/(main)/vendor/dashboard/page.tsx`
+  - `src/app/api/{auth,me,uploads,cron,map,vendors/me}/**`
+  - `tests/unit/{geo,vendor-status,auth-schemas,storage}.test.ts`
+
+### [2026-12-16 20:00 WIB] - Mervin - dev-mervin-foundation-ci
+
+- **Area/Fitur:** Fondasi Repositori, Skema Database Prisma v2.0, Stub Kontrak, dan CI/CD Pipeline
+- **Ringkasan:** Menginisialisasi proyek Next.js 15 dengan `npm`, menyusun `prisma/schema.prisma` v2.0 beserta migration constraint geospasial dan jadwal `pg_cron` (auto-expire shareloc, pre-order, dan demand pin). Membuat helper `geo.ts` (Haversine dan grid cell `0.0025`), `vendor-status.ts`, stub kontrak lintas fitur, serta konfigurasi `.github/workflows/ci-pipeline.yml` dan `DEVOPS.md`.
+- **Berkas Terkait:**
+  - `PRD.md`
+  - `TDD.md`
+  - `AGENTS.md`
+  - `CHANGELOG.md`
+  - `DEVOPS.md`
+  - `.github/workflows/ci-pipeline.yml`
+  - `prisma/schema.prisma`
+  - `src/shared/lib/geo.ts`
+  - `src/shared/lib/vendor-status.ts`
+  - `src/shared/contracts/vendor.ts`

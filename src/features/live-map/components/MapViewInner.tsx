@@ -4,7 +4,6 @@ import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import { useEffect, useMemo } from "react";
 import {
-  CircleMarker,
   MapContainer,
   Marker,
   TileLayer,
@@ -24,6 +23,21 @@ type MapViewInnerProps = {
 
 const DEFAULT_CENTER: LatLng = { lat: -6.9932, lng: 110.4203 };
 
+// Static Lucide SVG paths (no user text interpolated into L.divIcon)
+const BIKE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18.5" cy="17.5" r="3.5"/><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="15" cy="5" r="1"/><path d="M12 17.5V14l-3-3 4-3 2 3h2"/></svg>`;
+
+const STORE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/><path d="M22 7v3a2 2 0 0 1-2 2a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7"/></svg>`;
+
+const USER_PIN_ICON = L.divIcon({
+  className: "bg-transparent border-0",
+  iconSize: [28, 28],
+  iconAnchor: [14, 14],
+  html: `<div class="relative flex h-7 w-7 items-center justify-center">
+    <span class="absolute inset-0 rounded-full border-2 border-ink bg-cyan/50 animate-[radar_2.2s_cubic-bezier(0,0,0.2,1)_infinite]"></span>
+    <span class="relative h-4 w-4 rounded-full border-2 border-ink bg-cyan shadow-[1px_1px_0_0_#0F172A]"></span>
+  </div>`,
+});
+
 function createVendorIcon(isOpen: boolean, isMobile: boolean, selected: boolean) {
   const ringClass = selected ? "ring-4 ring-lemon scale-110" : "";
 
@@ -34,20 +48,20 @@ function createVendorIcon(isOpen: boolean, isMobile: boolean, selected: boolean)
       iconAnchor: [22, 22],
       html: `<div class="relative flex h-11 w-11 items-center justify-center">
         <span class="absolute inset-0 rounded-full border-2 border-ink bg-cyan/60 animate-[radar_2.2s_cubic-bezier(0,0,0.2,1)_infinite]"></span>
-        <span class="relative h-7 w-7 rounded-full border-2 border-ink bg-tangerine shadow-[3px_3px_0_0_#0F172A] transition-transform ${ringClass}"></span>
+        <span class="relative flex h-10 w-10 items-center justify-center rounded-full border-2 border-ink bg-tangerine text-ink shadow-[3px_3px_0_0_#0F172A] transition-transform ${ringClass}">${BIKE_SVG}</span>
       </div>`,
     });
   }
 
   const stationaryClasses = isOpen
-    ? "border-ink bg-mint"
-    : "border-danger bg-white";
+    ? "border-ink bg-mint text-ink"
+    : "border-danger bg-white text-danger";
 
   return L.divIcon({
     className: "bg-transparent border-0",
-    iconSize: [32, 32],
-    iconAnchor: [16, 16],
-    html: `<div class="h-8 w-8 rounded-full border-2 ${stationaryClasses} shadow-[3px_3px_0_0_#0F172A] transition-transform ${ringClass}"></div>`,
+    iconSize: [40, 40],
+    iconAnchor: [20, 20],
+    html: `<div class="flex h-10 w-10 items-center justify-center rounded-full border-2 ${stationaryClasses} shadow-[3px_3px_0_0_#0F172A] transition-transform ${ringClass}">${STORE_SVG}</div>`,
   });
 }
 
@@ -107,16 +121,7 @@ export default function MapViewInner({
       <RecenterMap center={center} />
       <MapClickHandler onPickLocation={onPickLocation} />
 
-      <CircleMarker
-        center={[center.lat, center.lng]}
-        radius={8}
-        pathOptions={{
-          color: "var(--color-ink)",
-          weight: 2,
-          fillColor: "var(--color-cyan)",
-          fillOpacity: 1,
-        }}
-      />
+      <Marker position={[center.lat, center.lng]} icon={USER_PIN_ICON} />
 
       {vendors.map((vendor) => {
         if (!vendor.location) return null;

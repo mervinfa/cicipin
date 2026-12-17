@@ -15,6 +15,59 @@ Dokumen ini mencatat seluruh perubahan kode, skema, dan konfigurasi yang dilakuk
 
 ## Log Perubahan
 
+### [2026-12-17 17:38 WIB] - Mervin - dev-mervin-foundation-radar
+
+- **Area/Fitur:** Pemisahan Changelog per Developer
+- **Ringkasan:** Memisahkan isi catatan perubahan berdasarkan nama developer ke `changelog/changelog-adi/CHANGELOG.md`, `changelog/changelog-irsyad/CHANGELOG.md`, dan `changelog/changelog-mervin/CHANGELOG.md`.
+- **Berkas Terkait:**
+  - `changelog/changelog-adi/CHANGELOG.md`
+  - `changelog/changelog-irsyad/CHANGELOG.md`
+  - `changelog/changelog-mervin/CHANGELOG.md`
+  - `CHANGELOG.md`
+
+### [2026-12-17 11:42 WIB] - Irsyad - dev-irsyad
+
+- **Area/Fitur:** Manajemen Menu, Pencarian & Ranking, dan Detail UMKM
+- **Ringkasan:** Mengimplementasikan CRUD menu beserta status stok 3 tingkat, API & UI pencarian dengan algoritma peringkat (`rankSearchCandidates`), unit test `U-RNK-01` sampai `U-RNK-04`, serta halaman dan API detail UMKM.
+- **Berkas Terkait:**
+  - `src/features/{menu,search,vendor-detail}/**`
+  - `src/app/(main)/{cari,umkm,vendor/menu}/**`
+  - `src/app/api/{menu-items,search,vendors/[id]}/**`
+  - `tests/unit/search/ranking.test.ts`
+
+### [2026-12-17 11:10 WIB] - Mervin - dev-mervin-foundation-radar
+
+- **Area/Fitur:** Posisi Tombol Profil di Header Mobile
+- **Ringkasan:** Memindahkan tombol `Profil` ke pojok kanan atas header mobile pada `HomeMapClient.tsx`, dengan logo `cicipin` dan badge jumlah lapak di sebelah kiri.
+- **Berkas Terkait:**
+  - `src/features/live-map/components/HomeMapClient.tsx`
+
+### [2026-12-17 11:05 WIB] - Mervin - dev-mervin-foundation-radar
+
+- **Area/Fitur:** Ikon Pin Peta Leaflet (`Bike`, `Store`, dan Pin Lokasi Pengguna)
+- **Ringkasan:** Menambahkan ikon SVG statis `Bike` (pedagang keliling), `Store` (pedagang menetap), dan pin lokasi pengguna berdenyut `cyan` pada `MapViewInner.tsx` tanpa menyisipkan teks pengguna ke HTML `L.divIcon`.
+- **Berkas Terkait:**
+  - `src/features/live-map/components/MapViewInner.tsx`
+
+### [2026-12-17 11:00 WIB] - Mervin - dev-mervin-foundation-radar
+
+- **Area/Fitur:** Tata Letak Google Maps Desktop, Header Mobile Auto-GPS, Profil & Edit Profil, serta Motion/Anime.js/shadcn
+- **Ringkasan:** Memperbarui `PRD.md` dan `TDD.md` untuk penggunaan `motion`, `animejs`, dan `shadcn/ui`. Menambahkan panel kontrol kiri ala Google Maps pada mode desktop, mengubah header mobile menjadi tombol `Profil` di paling kiri, menghapus tombol Lokasi Saya dan menggantinya dengan tracking lokasi otomatis saat membuka peta, menambahkan endpoint `PATCH /api/me` serta halaman `/profil` (tampilan foto & edit profil), dan menerapkan animasi `motion/react` serta `animejs`.
+- **Berkas Terkait:**
+  - `PRD.md`, `TDD.md`, `docs/PRD.md`, `docs/TDD.md`, `package.json`, `package-lock.json`
+  - `src/shared/lib/cn.ts`, `src/app/providers.tsx`, `src/shared/ui/CraftButton.tsx`, `src/shared/ui/CraftCard.tsx`
+  - `src/app/api/me/route.ts`, `src/features/auth/hooks/useMe.ts`, `src/features/auth/components/ProfileClient.tsx`, `src/app/(auth)/profil/page.tsx`, `src/features/auth/index.ts`
+  - `src/features/live-map/hooks/useUserLocation.ts`, `src/features/live-map/components/HomeMapClient.tsx`
+
+### [2026-12-16 22:25 WIB] - Mervin - dev-mervin-foundation-radar
+
+- **Area/Fitur:** Migration Awal Database Supabase dan Constraint Geospasial
+- **Ringkasan:** Menjalankan dan menerapkan migration `20261216152202_init` serta `20261216152255_constraints_and_geo_index` (CHECK constraint, indeks geospasial, dan `pg_trgm`) ke PostgreSQL Supabase.
+- **Berkas Terkait:**
+  - `prisma/migrations/migration_lock.toml`
+  - `prisma/migrations/20261216152202_init/migration.sql`
+  - `prisma/migrations/20261216152255_constraints_and_geo_index/migration.sql`
+
 ### [2026-12-16 22:20 WIB] - Adi - dev-adi
 
 - **Area/Fitur:** Shared UI/Shell lanjutan, Notifikasi, Favorit, Forum Komunitas, Request Jajan & Demand Heatmap, Crowdsourced Pin, dan Ulasan Terverifikasi
