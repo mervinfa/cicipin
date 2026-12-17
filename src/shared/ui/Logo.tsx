@@ -11,7 +11,7 @@ export function Logo({
       <img
         src="/assets/logo_cicipin.png"
         alt="Cicipin"
-        className={`size-10 shrink-0 object-contain ${className}`}
+        className={`shrink-0 object-contain ${className || "size-12"}`}
       />
     );
   }
@@ -21,7 +21,7 @@ export function Logo({
     <img
       src="/assets/logo_cicipin_tulisan.png"
       alt="Cicipin"
-      className={`h-8 w-auto shrink-0 object-contain ${className}`}
+      className={`w-auto shrink-0 object-contain ${className || "h-11"}`}
     />
   );
 }

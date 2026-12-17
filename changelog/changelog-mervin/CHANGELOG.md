@@ -6,6 +6,14 @@ Dokumen ini mencatat perubahan kode, skema, dan konfigurasi yang dikerjakan oleh
 
 ## Log Perubahan
 
+### [2026-12-17 23:22 WIB] - Mervin - dev-mervin-foundation-radar
+
+- **Area/Fitur:** Ukuran Logo Aplikasi
+- **Ringkasan:** Memperbesar ukuran logo di `Logo.tsx` (default `h-11` untuk `full`, `size-12` untuk `icon`), `SideNav.tsx` (`size-13`), serta halaman `/login` dan `/register` (`h-14`).
+- **Berkas Terkait:**
+  - `src/shared/ui/Logo.tsx`, `src/shared/shell/SideNav.tsx`
+  - `src/app/(auth)/{login,register}/page.tsx`
+
 ### [2026-12-17 23:18 WIB] - Mervin - dev-mervin-foundation-radar
 
 - **Area/Fitur:** Header Halaman Komunitas

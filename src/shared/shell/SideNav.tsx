@@ -61,7 +61,7 @@ export function SideNav() {
           aria-label="Beranda Cicipin"
           className="flex items-center justify-center rounded-xl transition-transform hover:scale-105 active:scale-95"
         >
-          <Logo variant="icon" className="size-11" />
+          <Logo variant="icon" className="size-13" />
         </Link>
 
         <nav aria-label="Menu samping" className="w-full px-1.5">

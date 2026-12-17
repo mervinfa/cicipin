@@ -7,7 +7,7 @@ export default function RegisterPage() {
     <main className="mx-auto flex min-h-[100dvh] max-w-md flex-col justify-center p-6">
       <div className="flex items-center justify-between">
         <Link href="/">
-          <Logo className="h-10" />
+          <Logo className="h-14" />
         </Link>
         <ThemeToggle />
       </div>
