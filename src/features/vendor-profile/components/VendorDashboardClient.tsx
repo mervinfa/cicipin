@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Power, Radar, RefreshCw, Upload } from "lucide-react";
+import { MapPin, Power, Radar, RefreshCw, Upload } from "lucide-react";
 import type { FoodCategory, MobilityType } from "@/shared/contracts";
 import { haversineMeters, type LatLng } from "@/shared/lib/geo";
 import {
@@ -335,15 +335,9 @@ export function VendorDashboardClient() {
   return (
     <main className="mx-auto max-w-2xl space-y-5 p-4">
       <header className="flex items-center justify-between border-b border-line pb-3">
-        <div className="flex items-center gap-3">
-          <Link href="/" aria-label="Kembali ke Peta">
-            <Logo />
-          </Link>
-          <div>
-            <h1 className="text-lg font-extrabold text-fg">Dasbor Lapak</h1>
-            <p className="text-xs font-medium text-muted">{vendor.businessName}</p>
-          </div>
-        </div>
+        <Link href="/" aria-label="Kembali ke Peta">
+          <Logo />
+        </Link>
         <div className="flex items-center gap-2">
           <StockLabel tone={vendor.isOpen ? "BUKA" : "TUTUP"} />
           <ProfileButton />
@@ -406,6 +400,54 @@ export function VendorDashboardClient() {
                   {formatCountdown(vendor.shareExpiresAt, nowMs)}
                 </span>
               </div>
+
+              <CraftButton
+                type="button"
+                variant="accent"
+                disabled={busy}
+                onClick={() => {
+                  if (!navigator.geolocation) return;
+                  setBusy(true);
+                  setActionError(null);
+                  setActionSuccess(null);
+                  navigator.geolocation.getCurrentPosition(
+                    async (pos) => {
+                      try {
+                        const res = await fetch("/api/vendors/me/share/location", {
+                          method: "PATCH",
+                          headers: { "Content-Type": "application/json" },
+                          body: JSON.stringify({
+                            lat: pos.coords.latitude,
+                            lng: pos.coords.longitude,
+                            accuracyM: pos.coords.accuracy,
+                          }),
+                        });
+                        if (!res.ok) {
+                          setActionError("Gagal memperbarui lokasi.");
+                          return;
+                        }
+                        lastSentAtRef.current = Date.now();
+                        lastSentPosRef.current = {
+                          lat: pos.coords.latitude,
+                          lng: pos.coords.longitude,
+                        };
+                        setActionSuccess("Lokasi Live Radar diperbarui ke posisimu sekarang.");
+                      } finally {
+                        setBusy(false);
+                      }
+                    },
+                    () => {
+                      setActionError("Gagal membaca lokasi perangkat.");
+                      setBusy(false);
+                    },
+                    { enableHighAccuracy: false, maximumAge: 60_000, timeout: 10_000 },
+                  );
+                }}
+                className="w-full"
+              >
+                <MapPin size={18} strokeWidth={2} className="mr-2" aria-hidden="true" />
+                Perbarui Lokasi Sekarang
+              </CraftButton>
 
               <CraftButton
                 type="button"

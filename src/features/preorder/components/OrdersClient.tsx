@@ -143,7 +143,9 @@ export function OrdersClient({ mode }: { mode: "CUSTOMER" | "VENDOR" }) {
   return (
     <main className="mx-auto max-w-2xl space-y-4 p-4 pb-24">
       <header className="grid grid-cols-3 items-center border-b border-line pb-3">
-        <div />
+        <h1 className="justify-self-start whitespace-nowrap text-base font-extrabold text-fg">
+          {mode === "VENDOR" ? "Pesanan Masuk" : "Pesanan Saya"}
+        </h1>
         <Link
           href="/"
           aria-label="Kembali ke Peta"
@@ -151,10 +153,7 @@ export function OrdersClient({ mode }: { mode: "CUSTOMER" | "VENDOR" }) {
         >
           <Logo variant="icon" className="size-11" />
         </Link>
-        <div className="flex items-center gap-2 justify-self-end">
-          <h1 className="text-sm font-extrabold text-fg sm:text-base">
-            {mode === "VENDOR" ? "Pesanan Masuk" : "Pesanan Saya"}
-          </h1>
+        <div className="justify-self-end">
           <ProfileButton />
         </div>
       </header>

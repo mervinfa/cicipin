@@ -17,6 +17,7 @@ import {
   X,
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
+import { useMe } from "@/features/auth";
 import type { FoodCategory, VendorSummary } from "@/shared/contracts";
 import type { LatLng } from "@/shared/lib/geo";
 import { ProfileButton } from "@/shared/shell";
@@ -45,6 +46,7 @@ function formatDistance(meters: number): string {
 }
 
 export function HomeMapClient() {
+  const { data: me } = useMe();
   const { location, setLocation, status, requestLocation } = useUserLocation(true);
   const [category, setCategory] = useState<FoodCategory | undefined>(undefined);
   const [openOnly, setOpenOnly] = useState(false);
@@ -65,11 +67,35 @@ export function HomeMapClient() {
       setSelectedVendor(null);
       setShowRoute(false);
       requestLocation();
-      void refetch();
+      if (
+        me?.role === "VENDOR" &&
+        me.vendor?.mobility === "MOBILE" &&
+        typeof navigator !== "undefined" &&
+        navigator.geolocation
+      ) {
+        navigator.geolocation.getCurrentPosition(
+          async (pos) => {
+            await fetch("/api/vendors/me/share/location", {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                lat: pos.coords.latitude,
+                lng: pos.coords.longitude,
+                accuracyM: pos.coords.accuracy,
+              }),
+            }).catch(() => undefined);
+            void refetch();
+          },
+          () => undefined,
+          { enableHighAccuracy: false, maximumAge: 60_000, timeout: 10_000 },
+        );
+      } else {
+        void refetch();
+      }
     };
     window.addEventListener("cicipin:radar-focus", onRadarFocus);
     return () => window.removeEventListener("cicipin:radar-focus", onRadarFocus);
-  }, [requestLocation, refetch]);
+  }, [requestLocation, refetch, me]);
 
   const routeQuery = useRouteToVendor(
     activeCenter,

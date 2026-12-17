@@ -6,6 +6,16 @@ Dokumen ini mencatat perubahan kode, skema, dan konfigurasi yang dikerjakan oleh
 
 ## Log Perubahan
 
+### [2026-12-18 01:05 WIB] - Mervin - dev-mervin-foundation-radar
+
+- **Area/Fitur:** Pemisahan Edit Profil Pribadi vs Dasbor Usaha, Update Lokasi Radar Pedagang Keliling, & Header Pesanan/Dasbor
+- **Ringkasan:** Menambahkan kolom `birthDate` dan `gender` pada model `User` (`prisma/schema.prisma` + migrasi `20261217175941_user_personal_profile`), memperbarui `GET/PATCH /api/me` untuk mendukung pembaruan nama, email, tanggal lahir, jenis kelamin, dan ubah password, memfokuskan `/profil` (`ProfileClient.tsx`) pada data pribadi serta menghapus tombol dan field usaha dari halaman profil, menambahkan tautan `Dasbor Lapak` di bawah `Edit Profil` pada `ProfileDrawer.tsx`, merapikan header `OrdersClient.tsx` (`Pesanan Saya` di kiri, ikon di tengah, `ProfileButton` di kanan) dan `VendorDashboardClient.tsx` (hanya logo + status/profil tanpa tulisan `Dasbor Lapak` & nama toko), serta memperbarui lokasi pedagang keliling otomatis saat tombol Radar ditekan (`HomeMapClient.tsx` & tombol satu klik `Perbarui Lokasi Sekarang` di `VendorDashboardClient.tsx`).
+- **Berkas Terkait:**
+  - `prisma/schema.prisma`, `prisma/migrations/20261217175941_user_personal_profile/migration.sql`
+  - `src/app/api/me/route.ts`, `src/features/auth/hooks/useMe.ts`, `src/features/auth/components/ProfileClient.tsx`
+  - `src/shared/shell/ProfileDrawer.tsx`, `src/features/preorder/components/OrdersClient.tsx`
+  - `src/features/vendor-profile/components/VendorDashboardClient.tsx`, `src/features/live-map/components/HomeMapClient.tsx`
+
 ### [2026-12-18 00:45 WIB] - Mervin - dev-mervin-foundation-radar
 
 - **Area/Fitur:** Konsistensi Header Profil, Logo Kembali ke Peta, Layout Pesanan, Kontras Mode Gelap Cari, & Animasi Transisi Halaman

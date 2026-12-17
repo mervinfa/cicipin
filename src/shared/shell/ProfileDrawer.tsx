@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { LogIn, LogOut, Pencil, User, X } from "lucide-react";
+import { LogIn, LogOut, Pencil, Store, User, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { signOut } from "next-auth/react";
 import { useMe } from "@/features/auth";
@@ -132,6 +132,16 @@ export function ProfileDrawer({
                       <Pencil size={16} strokeWidth={2} aria-hidden="true" />
                       Edit Profil
                     </Link>
+                    {me.role === "VENDOR" && (
+                      <Link
+                        href="/vendor/dashboard"
+                        onClick={onClose}
+                        className="inline-flex min-h-11 items-center gap-3 rounded-xl border border-line bg-base px-3.5 text-sm font-bold text-fg transition-colors hover:bg-cyan hover:text-ink"
+                      >
+                        <Store size={16} strokeWidth={2} aria-hidden="true" />
+                        Dasbor Lapak
+                      </Link>
+                    )}
                     <button
                       type="button"
                       onClick={() => {
