@@ -15,6 +15,16 @@ Dokumen ini mencatat seluruh perubahan kode, skema, dan konfigurasi yang dilakuk
 
 ## Log Perubahan
 
+### [2026-12-18 06:26 WIB] - Adi - dev-adi
+
+- **Area/Fitur:** Posisi Zoom Control Peta dan Tautan Toko Buka/Tutup di Komunitas
+- **Ringkasan:** Memindahkan kontrol zoom Leaflet ke pojok kanan bawah (`ZoomControl position="bottomright"` dengan `zoomControl={false}`) di `MapViewInner.tsx` agar tidak bertumpuk dengan panel kontrol desktop di kiri atas. Menambahkan endpoint `GET /api/threads/vendors` agar dropdown tautan pedagang di `/komunitas` menampilkan seluruh toko baik yang sedang buka maupun tutup.
+- **Berkas Terkait:**
+  - `src/features/live-map/components/MapViewInner.tsx`
+  - `src/app/api/threads/vendors/route.ts`
+  - `src/app/(main)/komunitas/page.tsx`
+  - `CHANGELOG.md`
+
 ### [2026-12-18 06:15 WIB] - Adi - dev-adi
 
 - **Area/Fitur:** Perbaikan Layout Desktop Peta, Penyatuan Menu Pesanan Pedagang, Cache Status Pesanan, dan Pencarian Pedagang Keliling Tutup

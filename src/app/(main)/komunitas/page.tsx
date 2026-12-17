@@ -13,9 +13,10 @@ import {
   User,
   X,
 } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
 import { motion } from "motion/react";
 import { useMe } from "@/features/auth";
-import { useMapVendors, useUserLocation } from "@/features/live-map";
+import { useUserLocation } from "@/features/live-map";
 import {
   useCreateThread,
   useCreateThreadReply,
@@ -140,10 +141,20 @@ export default function CommunityPage() {
   const [selectedThread, setSelectedThread] = useState<ThreadItem | null>(null);
   const [visibleCount, setVisibleCount] = useState<number | null>(null);
 
-  const { vendors: nearbyVendors } = useMapVendors({
-    center: activeCenter,
-    radiusM: 10000,
+  const vendorOptionsQuery = useQuery({
+    queryKey: ["threads-vendor-options"],
+    queryFn: async () => {
+      const res = await fetch("/api/threads/vendors");
+      if (!res.ok) return [] as { id: string; businessName: string; isOpen: boolean }[];
+      const json = (await res.json()) as {
+        data?: { items: { id: string; businessName: string; isOpen: boolean }[] };
+      };
+      return json.data?.items ?? [];
+    },
   });
+  const nearbyVendors = (vendorOptionsQuery.data ?? []).filter((v) =>
+    me?.role === "VENDOR" ? v.id === me.vendor?.id : true,
+  );
   const threadsQuery = useThreads(activeCenter.lat, activeCenter.lng, page);
   const createThread = useCreateThread();
   const deleteThread = useDeleteThread();
@@ -284,7 +295,7 @@ export default function CommunityPage() {
                   <option value="">Tautkan nama pedagang (opsional)</option>
                   {nearbyVendors.map((v) => (
                     <option key={v.id} value={v.id}>
-                      {v.businessName}
+                      {v.businessName} ({v.isOpen ? "Buka" : "Tutup"})
                     </option>
                   ))}
                 </select>
