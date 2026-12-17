@@ -206,7 +206,6 @@ export function MenuManager() {
       <div className="flex items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-bold text-fg">Kelola Menu</h1>
-          <p className="text-sm text-muted">Atur daftar menu dan status stok 3 tingkat.</p>
         </div>
         {!isFormOpen && (
           <CraftButton

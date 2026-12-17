@@ -1,22 +1,24 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, LogOut, Radar, Store, Upload, User } from "lucide-react";
+import { motion } from "motion/react";
 import { signOut } from "next-auth/react";
 import {
   Badge,
   CraftButton,
   CraftCard,
   CraftInput,
-  Logo,
   Skeleton,
   ThemeToggle,
 } from "@/shared/ui";
 import { useMe } from "../hooks/useMe";
 
 export function ProfileClient() {
+  const router = useRouter();
   const queryClient = useQueryClient();
   const { data: me, isLoading } = useMe();
 
@@ -131,19 +133,22 @@ export function ProfileClient() {
 
   if (!me) {
     return (
-      <main className="mx-auto flex min-h-[100dvh] max-w-md flex-col justify-center p-6">
+      <motion.main
+        initial={{ opacity: 0, x: 24 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ duration: 0.2 }}
+        className="mx-auto flex min-h-[100dvh] max-w-md flex-col justify-center p-6"
+      >
         <div className="mb-4 flex items-center justify-between">
-          <Link
-            href="/"
-            className="inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-fg underline"
+          <button
+            type="button"
+            onClick={() => router.back()}
+            aria-label="Kembali"
+            className="inline-flex size-11 items-center justify-center rounded-full border border-line bg-card text-fg shadow-[var(--shadow-craft-sm)] transition-transform active:scale-95"
           >
-            <ArrowLeft size={16} strokeWidth={2} aria-hidden="true" />
-            Kembali ke Peta
-          </Link>
-          <div className="flex items-center gap-2">
-            <ThemeToggle />
-            <Logo />
-          </div>
+            <ArrowLeft size={18} strokeWidth={2} aria-hidden="true" />
+          </button>
+          <ThemeToggle />
         </div>
         <CraftCard className="space-y-4 text-center">
           <div className="mx-auto flex size-16 items-center justify-center rounded-full border border-line bg-cyan text-ink">
@@ -170,21 +175,26 @@ export function ProfileClient() {
             </Link>
           </div>
         </CraftCard>
-      </main>
+      </motion.main>
     );
   }
 
   return (
-    <main className="mx-auto max-w-lg space-y-5 p-4 pb-10">
+    <motion.main
+      initial={{ opacity: 0, x: 24 }}
+      animate={{ opacity: 1, x: 0 }}
+      transition={{ duration: 0.2 }}
+      className="mx-auto max-w-lg space-y-5 p-4 pb-10"
+    >
       <header className="flex items-center justify-between border-b border-line pb-3">
-        <Link
-          href="/"
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-line bg-card px-3 text-xs font-bold text-fg shadow-[var(--shadow-craft-sm)]"
+        <button
+          type="button"
+          onClick={() => router.back()}
+          aria-label="Kembali"
+          className="inline-flex size-11 items-center justify-center rounded-full border border-line bg-card text-fg shadow-[var(--shadow-craft-sm)] transition-transform active:scale-95"
         >
-          <ArrowLeft size={16} strokeWidth={2} aria-hidden="true" />
-          Peta
-        </Link>
-        <Logo />
+          <ArrowLeft size={18} strokeWidth={2} aria-hidden="true" />
+        </button>
         <div className="flex items-center gap-2">
           <ThemeToggle />
           <button
@@ -319,6 +329,6 @@ export function ProfileClient() {
           </CraftButton>
         </form>
       </CraftCard>
-    </main>
+    </motion.main>
   );
 }

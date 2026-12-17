@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, Clock, RefreshCw, ShoppingBag, X } from "lucide-react";
-import { useMe } from "@/features/auth";
 import { Badge, CraftButton, CraftCard, Logo, Skeleton } from "@/shared/ui";
 
 type PreOrderItemDto = {
@@ -56,7 +55,6 @@ function formatRupiah(amount: number) {
 
 export function OrdersClient({ mode }: { mode: "CUSTOMER" | "VENDOR" }) {
   const queryClient = useQueryClient();
-  const { data: me } = useMe();
 
   const query = useQuery({
     queryKey: ["preorders", mode],
@@ -146,25 +144,10 @@ export function OrdersClient({ mode }: { mode: "CUSTOMER" | "VENDOR" }) {
       <header className="flex items-center justify-between border-b border-line pb-3">
         <div className="flex items-center gap-3">
           <Logo />
-          <div>
-            <h1 className="text-lg font-extrabold text-fg">
-              {mode === "VENDOR" ? "Pesanan Masuk" : "Pesanan Saya"}
-            </h1>
-            <p className="text-xs font-medium text-muted">
-              {mode === "VENDOR"
-                ? "Terima dan siapkan titip pesan pembeli"
-                : "Pantau status titip pesanmu (bayar di tempat)"}
-            </p>
-          </div>
+          <h1 className="text-lg font-extrabold text-fg">
+            {mode === "VENDOR" ? "Pesanan Masuk" : "Pesanan Saya"}
+          </h1>
         </div>
-        {me?.role === "VENDOR" && mode === "CUSTOMER" && (
-          <Link
-            href="/vendor/pesanan"
-            className="inline-flex min-h-11 items-center rounded-xl border border-line bg-cyan px-3 text-xs font-bold text-ink"
-          >
-            Mode Pedagang
-          </Link>
-        )}
       </header>
 
       {query.isError && (
@@ -198,11 +181,6 @@ export function OrdersClient({ mode }: { mode: "CUSTOMER" | "VENDOR" }) {
             aria-hidden="true"
           />
           <p className="text-sm font-extrabold text-fg">Belum ada pesanan</p>
-          <p className="text-xs text-muted">
-            {mode === "VENDOR"
-              ? "Pesanan dari pembeli akan muncul di sini secara otomatis."
-              : "Pilih UMKM di peta atau tab Cari untuk mulai titip pesan."}
-          </p>
           {mode === "CUSTOMER" && (
             <Link
               href="/cari"

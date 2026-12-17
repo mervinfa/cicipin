@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import {
+  Bell,
   ChevronDown,
   ChevronRight,
   ChevronUp,
@@ -20,6 +21,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useMe } from "@/features/auth";
 import type { FoodCategory, VendorSummary } from "@/shared/contracts";
 import type { LatLng } from "@/shared/lib/geo";
+import { ProfileDrawer } from "@/shared/shell/ProfileDrawer";
 import { Badge, CraftCard, Logo, StockLabel, ThemeToggle } from "@/shared/ui";
 import { MapView } from "./MapView";
 import { useMapVendors } from "../hooks/useMapVendors";
@@ -46,29 +48,38 @@ function formatDistance(meters: number): string {
 
 function ProfileLinkButton() {
   const { data: me } = useMe();
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const photoUrl = me?.vendor?.photoUrl;
 
   return (
-    <Link
-      href="/profil"
-      aria-label={me ? `Profil ${me.name}` : "Profil"}
-      className="inline-flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full border border-line bg-card text-fg shadow-[var(--shadow-craft-sm)] transition-transform duration-150 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-    >
-      {photoUrl ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={photoUrl}
-          alt={me.name}
-          className="h-full w-full object-cover"
-        />
-      ) : me ? (
-        <span className="flex h-full w-full items-center justify-center bg-cyan text-sm font-extrabold text-ink">
-          {me.name.slice(0, 1).toUpperCase()}
-        </span>
-      ) : (
-        <User size={18} strokeWidth={2} aria-hidden="true" />
-      )}
-    </Link>
+    <>
+      <button
+        type="button"
+        onClick={() => setDrawerOpen(true)}
+        aria-label={me ? `Menu profil ${me.name}` : "Menu profil"}
+        className="inline-flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full border border-line bg-card text-fg shadow-[var(--shadow-craft-sm)] transition-transform duration-150 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+      >
+        {photoUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={photoUrl}
+            alt={me.name}
+            className="h-full w-full object-cover"
+          />
+        ) : me ? (
+          <span className="flex h-full w-full items-center justify-center bg-cyan text-sm font-extrabold text-ink">
+            {me.name.slice(0, 1).toUpperCase()}
+          </span>
+        ) : (
+          <User size={18} strokeWidth={2} aria-hidden="true" />
+        )}
+      </button>
+      <ProfileDrawer
+        open={drawerOpen}
+        onClose={() => setDrawerOpen(false)}
+        side="right"
+      />
+    </>
   );
 }
 
@@ -165,6 +176,13 @@ export function HomeMapClient() {
         <div className="flex items-center justify-between gap-2">
           <Logo />
           <div className="flex items-center gap-2">
+            <Link
+              href="/notifikasi"
+              aria-label="Notifikasi"
+              className="inline-flex size-11 items-center justify-center rounded-full border border-line bg-card text-fg shadow-[var(--shadow-craft-sm)] transition-transform active:scale-95"
+            >
+              <Bell size={18} strokeWidth={2} aria-hidden="true" />
+            </Link>
             <ThemeToggle />
             <ProfileLinkButton />
           </div>

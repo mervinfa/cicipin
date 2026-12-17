@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useState } from "react";
 import {
   Bell,
   Heart,
@@ -17,10 +18,12 @@ import { motion } from "motion/react";
 import { useMe } from "@/features/auth";
 import { Logo } from "@/shared/ui";
 import { ThemeToggle } from "@/shared/ui/ThemeToggle";
+import { ProfileDrawer } from "./ProfileDrawer";
 
 export function SideNav() {
   const pathname = usePathname();
   const { data: me } = useMe();
+  const [drawerOpen, setDrawerOpen] = useState(false);
 
   const photoUrl = me?.vendor?.photoUrl;
 
@@ -37,8 +40,9 @@ export function SideNav() {
 
   const bottomItems = [
     { href: "/pesanan", label: "Pesanan", icon: ShoppingBag },
-    { href: "/favorit", label: "Favorit", icon: Heart },
-    { href: "/notifikasi", label: "Notifikasi", icon: Bell },
+    ...(me?.role !== "VENDOR"
+      ? [{ href: "/favorit", label: "Favorit", icon: Heart }]
+      : []),
     ...(me?.role === "VENDOR"
       ? [
           { href: "/vendor/dashboard", label: "Lapak", icon: Store },
@@ -151,10 +155,22 @@ export function SideNav() {
       </div>
 
       <div className="flex flex-col items-center gap-2">
-        <ThemeToggle />
         <Link
-          href="/profil"
-          aria-label={me ? `Profil ${me.name}` : "Profil"}
+          href="/notifikasi"
+          aria-label="Notifikasi"
+          className={`inline-flex size-11 items-center justify-center rounded-full border border-line shadow-[var(--shadow-craft-sm)] transition-transform duration-150 active:scale-95 ${
+            pathname === "/notifikasi"
+              ? "bg-cyan text-ink"
+              : "bg-card text-fg hover:bg-base"
+          }`}
+        >
+          <Bell size={18} strokeWidth={2} aria-hidden="true" />
+        </Link>
+        <ThemeToggle />
+        <button
+          type="button"
+          onClick={() => setDrawerOpen(true)}
+          aria-label={me ? `Menu profil ${me.name}` : "Menu profil"}
           className="inline-flex size-11 items-center justify-center overflow-hidden rounded-full border border-line bg-card text-fg shadow-[var(--shadow-craft-sm)] transition-transform duration-150 active:scale-95"
         >
           {photoUrl ? (
@@ -171,8 +187,14 @@ export function SideNav() {
           ) : (
             <User size={18} strokeWidth={2} aria-hidden="true" />
           )}
-        </Link>
+        </button>
       </div>
+
+      <ProfileDrawer
+        open={drawerOpen}
+        onClose={() => setDrawerOpen(false)}
+        side="left"
+      />
     </aside>
   );
 }

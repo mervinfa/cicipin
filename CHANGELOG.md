@@ -15,6 +15,17 @@ Dokumen ini mencatat seluruh perubahan kode, skema, dan konfigurasi yang dilakuk
 
 ## Log Perubahan
 
+### [2026-12-18 00:25 WIB] - Mervin - dev-mervin-foundation-radar
+
+- **Area/Fitur:** Sidebar Profil Geser, Posisi Notifikasi, Penyederhanaan Teks UX, & Kontras Mode Gelap
+- **Ringkasan:** Membuat `ProfileDrawer.tsx` (sidebar geser ala Google Maps/Instagram dengan opsi Edit Profil dan Keluar) saat avatar profil diklik di `SideNav.tsx` dan `HomeMapClient.tsx`, memisahkan tombol `Notifikasi` ke atas `ThemeToggle` pada `SideNav.tsx` dan header mobile, menyembunyikan `Favorit` untuk role `VENDOR`, menyederhanakan halaman `/profil` (hanya tombol kembali `<-` tanpa teks `Peta` dan logo dengan transisi geser), menghapus subjudul/teks verbose di `OrdersClient.tsx` dan `MenuManager.tsx`, serta memperbaiki kontras `text-fg` di mode gelap pada `/notifikasi` dan `/favorit`.
+- **Berkas Terkait:**
+  - `src/shared/shell/{ProfileDrawer,SideNav}.tsx`
+  - `src/features/live-map/components/HomeMapClient.tsx`
+  - `src/features/auth/components/ProfileClient.tsx`
+  - `src/features/preorder/components/OrdersClient.tsx`, `src/features/menu/components/MenuManager.tsx`
+  - `src/app/(main)/{notifikasi,favorit}/page.tsx`
+
 ### [2026-12-17 23:58 WIB] - Mervin - dev-mervin-foundation-radar
 
 - **Area/Fitur:** Kontras Mode Gelap pada Kelola Menu (`/vendor/menu`)

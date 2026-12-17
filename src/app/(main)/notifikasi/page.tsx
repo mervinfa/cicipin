@@ -34,7 +34,7 @@ export default function NotificationsPage() {
     <main className="mx-auto max-w-2xl px-4 py-4 pb-24">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <h1 className="text-xl font-extrabold text-ink">Notifikasi</h1>
+          <h1 className="text-xl font-extrabold text-fg">Notifikasi</h1>
           {data && data.unreadCount > 0 ? (
             <Badge className="bg-cyan">{data.unreadCount} baru</Badge>
           ) : null}
@@ -69,7 +69,7 @@ export default function NotificationsPage() {
       ) : !data || data.items.length === 0 ? (
         <CraftCard className="flex flex-col items-center gap-2 py-8 text-center">
           <Bell size={24} strokeWidth={2} className="text-muted" aria-hidden="true" />
-          <p className="text-sm font-bold text-ink">Belum ada notifikasi</p>
+          <p className="text-sm font-bold text-fg">Belum ada notifikasi</p>
           <p className="text-xs text-muted">
             Kabar pedagang favorit buka dan pembaruan pre-order akan muncul di sini.
           </p>
@@ -87,8 +87,20 @@ export default function NotificationsPage() {
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <p className="text-sm font-extrabold text-ink">{item.title}</p>
-                    <p className="mt-0.5 text-sm text-ink">{item.body}</p>
+                    <p
+                      className={`text-sm font-extrabold ${
+                        isUnread ? "text-ink" : "text-fg"
+                      }`}
+                    >
+                      {item.title}
+                    </p>
+                    <p
+                      className={`mt-0.5 text-sm ${
+                        isUnread ? "text-ink" : "text-fg"
+                      }`}
+                    >
+                      {item.body}
+                    </p>
                   </div>
                   {isUnread ? <Badge className="bg-cyan shrink-0">Baru</Badge> : null}
                 </div>
