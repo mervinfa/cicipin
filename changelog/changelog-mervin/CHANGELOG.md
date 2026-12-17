@@ -6,6 +6,13 @@ Dokumen ini mencatat perubahan kode, skema, dan konfigurasi yang dikerjakan oleh
 
 ## Log Perubahan
 
+### [2026-12-17 23:48 WIB] - Mervin - dev-mervin-foundation-radar
+
+- **Area/Fitur:** Penyederhanaan Navigasi Desktop & Panel Mengambang Peta
+- **Ringkasan:** Menghapus item `Cari` dari `SideNav.tsx` pada mode desktop karena sudah tersedia di panel mengambang peta, serta menghapus teks status `"Lokasi aktif otomatis"` dan `"Mendeteksi lokasi..."` pada panel mengambang `HomeMapClient.tsx`.
+- **Berkas Terkait:**
+  - `src/shared/shell/SideNav.tsx`, `src/features/live-map/components/HomeMapClient.tsx`
+
 ### [2026-12-17 23:35 WIB] - Mervin - dev-mervin-foundation-radar
 
 - **Area/Fitur:** Logo Header Mobile (`logo-cicipin-samping.png`)

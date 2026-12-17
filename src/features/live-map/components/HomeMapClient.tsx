@@ -232,21 +232,15 @@ export function HomeMapClient() {
             </button>
           </div>
 
-          <div className="flex items-center justify-between gap-2 text-[11px]">
-            {status === "granted" ? (
-              <span className="font-semibold text-muted">Lokasi aktif otomatis</span>
-            ) : status === "denied" || status === "error" ? (
-              <button
-                type="button"
-                onClick={requestLocation}
-                className="rounded-lg border border-line bg-lemon px-2.5 py-1 font-bold text-ink"
-              >
-                Ketuk peta / Deteksi ulang
-              </button>
-            ) : (
-              <span className="font-semibold text-muted">Mendeteksi lokasi...</span>
-            )}
-          </div>
+          {(status === "denied" || status === "error") && (
+            <button
+              type="button"
+              onClick={requestLocation}
+              className="w-full rounded-lg border border-line bg-lemon px-2.5 py-1.5 text-left text-[11px] font-bold text-ink"
+            >
+              Lokasi belum aktif. Ketuk peta atau klik untuk deteksi ulang.
+            </button>
+          )}
 
           {filterBar}
         </div>

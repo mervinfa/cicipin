@@ -8,7 +8,6 @@ import {
   Map,
   MessagesSquare,
   Radar,
-  Search,
   ShoppingBag,
   Store,
   User,
@@ -33,7 +32,6 @@ export function SideNav() {
 
   const topItems = [
     { href: "/", label: "Peta", icon: Map },
-    { href: "/cari", label: "Cari", icon: Search },
     { href: "/komunitas", label: "Komunitas", icon: MessagesSquare },
   ];
 
