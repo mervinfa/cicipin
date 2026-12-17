@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import {
   ChevronRight,
   ExternalLink,
@@ -78,7 +78,7 @@ export function HomeMapClient() {
   const activeCenter = location ?? DEFAULT_CENTER;
   const { vendors, isLoading, isError, refetch } = useMapVendors({
     center: activeCenter,
-    radiusM: 5000,
+    radiusM: 10000,
     category,
     openOnly,
   });
@@ -89,10 +89,19 @@ export function HomeMapClient() {
     showRoute,
   );
 
-  function selectVendor(v: VendorSummary | null) {
+  const selectVendor = useCallback((v: VendorSummary | null) => {
     setSelectedVendor(v);
     setShowRoute(false);
-  }
+  }, []);
+
+  const handlePickLocation = useCallback(
+    (coords: LatLng) => {
+      if (status === "denied" || status === "error") {
+        setLocation(coords);
+      }
+    },
+    [status, setLocation],
+  );
 
   const googleMapsUrl =
     selectedVendor?.location
@@ -332,8 +341,8 @@ export function HomeMapClient() {
           selectedVendorId={selectedVendor?.id ?? null}
           routePositions={showRoute ? routeQuery.data?.positions : undefined}
           routeIsFallback={routeQuery.data?.isFallback ?? false}
-          onSelectVendor={(v) => selectVendor(v)}
-          onPickLocation={(coords) => setLocation(coords)}
+          onSelectVendor={selectVendor}
+          onPickLocation={handlePickLocation}
         />
 
         {isLoading && vendors.length === 0 && (

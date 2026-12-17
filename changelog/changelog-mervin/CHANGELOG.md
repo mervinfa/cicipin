@@ -6,6 +6,18 @@ Dokumen ini mencatat perubahan kode, skema, dan konfigurasi yang dikerjakan oleh
 
 ## Log Perubahan
 
+### [2026-12-17 22:35 WIB] - Mervin - dev-mervin-foundation-radar
+
+- **Area/Fitur:** Stabilitas Peta Live Radar, Highlight Navigasi Radar, Pre-Order Penuh, Foto Menu, Komunitas ala X/Twitter, dan Saran Tab Cari
+- **Ringkasan:** Memperbaiki stabilitas pin peta saat pan/zoom (`React.memo`, `useCallback`, pembulatan koordinat query 10 km), mempertahankan pin `MOBILE` yang mati sebagai status `Tutup` (grayscale + label Tutup), menghapus kewajiban Check-in redundan pada Live Radar, menambahkan ikon pin per kategori usaha, menonjolkan tombol Live Radar di tengah `BottomNav` dan `SideNav`, melengkapi fitur Pre-Order (`/api/preorders`, `/pesanan`, `/vendor/pesanan`, `PreOrderSection` di detail UMKM), menambahkan upload foto menu, notifikasi tutup lapak dan status pre-order, redesign `/komunitas` ala X/Twitter dengan upload gambar dan banner postingan baru, serta saran varian jajanan di `/cari`.
+- **Berkas Terkait:**
+  - `src/shared/lib/vendor-expiry.ts`, `src/features/vendor-profile/server/vendor.ts`, `src/features/vendor-profile/components/VendorDashboardClient.tsx`
+  - `src/features/live-map/server/get-map-vendors.ts`, `src/features/live-map/hooks/useMapVendors.ts`, `src/features/live-map/components/{MapViewInner,HomeMapClient}.tsx`
+  - `src/shared/shell/{BottomNav,SideNav}.tsx`
+  - `src/features/preorder/**`, `src/app/api/preorders/**`, `src/app/(main)/{pesanan,vendor/pesanan}/page.tsx`
+  - `src/features/menu/components/MenuManager.tsx`, `src/features/vendor-detail/components/VendorDetailView.tsx`
+  - `src/app/(main)/komunitas/page.tsx`, `src/features/search/components/SearchClient.tsx`
+
 ### [2026-12-17 21:58 WIB] - Mervin - dev-mervin-foundation-radar
 
 - **Area/Fitur:** Navbar Rail Desktop ala Google Maps dan Rute Pembeli ke Penjual

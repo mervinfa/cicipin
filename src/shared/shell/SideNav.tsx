@@ -7,44 +7,47 @@ import {
   Heart,
   Map,
   MessagesSquare,
+  Radar,
   Search,
   ShoppingBag,
-  Store,
   User,
+  UtensilsCrossed,
 } from "lucide-react";
 import { motion } from "motion/react";
 import { useMe } from "@/features/auth";
 import { ThemeToggle } from "@/shared/ui/ThemeToggle";
 
-const customerItems = [
-  { href: "/", label: "Peta", icon: Map },
-  { href: "/cari", label: "Cari", icon: Search },
-  { href: "/komunitas", label: "Komunitas", icon: MessagesSquare },
-  { href: "/pesanan", label: "Pesanan", icon: ShoppingBag },
-  { href: "/favorit", label: "Favorit", icon: Heart },
-  { href: "/notifikasi", label: "Notifikasi", icon: Bell },
-];
-
 export function SideNav() {
   const pathname = usePathname();
   const { data: me } = useMe();
 
-  const items =
-    me?.role === "VENDOR"
-      ? [
-          ...customerItems,
-          { href: "/vendor/dashboard", label: "Lapak", icon: Store },
-        ]
-      : customerItems;
-
+  const radarHref = me?.role === "VENDOR" ? "/vendor/dashboard" : "/";
   const photoUrl = me?.vendor?.photoUrl;
+
+  const topItems = [
+    { href: "/", label: "Peta", icon: Map },
+    { href: "/cari", label: "Cari", icon: Search },
+    { href: "/komunitas", label: "Komunitas", icon: MessagesSquare },
+  ];
+
+  const bottomItems = [
+    { href: "/pesanan", label: "Pesanan", icon: ShoppingBag },
+    { href: "/favorit", label: "Favorit", icon: Heart },
+    { href: "/notifikasi", label: "Notifikasi", icon: Bell },
+    ...(me?.role === "VENDOR"
+      ? [
+          { href: "/vendor/menu", label: "Menu", icon: UtensilsCrossed },
+          { href: "/vendor/pesanan", label: "Order", icon: ShoppingBag },
+        ]
+      : []),
+  ];
 
   return (
     <aside
       aria-label="Navigasi samping"
       className="hidden w-20 shrink-0 flex-col items-center justify-between border-r border-line bg-nav py-3 md:flex"
     >
-      <div className="flex w-full flex-col items-center gap-3">
+      <div className="flex w-full flex-col items-center gap-2">
         <Link
           href="/"
           aria-label="Beranda Cicipin"
@@ -54,15 +57,66 @@ export function SideNav() {
         </Link>
 
         <nav aria-label="Menu samping" className="w-full px-1.5">
-          <ul className="flex flex-col gap-1.5">
-            {items.map((item) => {
+          <ul className="flex flex-col gap-1">
+            {topItems.map((item) => {
               const Icon = item.icon;
               const active = pathname === item.href;
               return (
                 <li key={item.href} className="relative">
                   <Link
                     href={item.href}
-                    className={`relative flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1.5 text-[10px] font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${
+                    className={`relative flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1.5 text-[10px] font-bold transition-colors ${
+                      active ? "text-ink" : "text-fg hover:bg-base/70"
+                    }`}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="side-nav-active"
+                        transition={{ type: "spring", stiffness: 520, damping: 36, mass: 0.6 }}
+                        className="absolute inset-0 rounded-xl border border-line bg-cyan shadow-[var(--shadow-craft-sm)]"
+                        aria-hidden="true"
+                      />
+                    )}
+                    <motion.span
+                      whileTap={{ scale: 0.92 }}
+                      className="relative z-10 flex flex-col items-center gap-0.5"
+                    >
+                      <Icon size={18} strokeWidth={2} aria-hidden="true" />
+                      <span>{item.label}</span>
+                    </motion.span>
+                  </Link>
+                </li>
+              );
+            })}
+
+            {/* Highlight Tengah: Live Radar */}
+            <li className="my-1 flex justify-center">
+              <Link
+                href={radarHref}
+                aria-label="Live Radar"
+                className="flex flex-col items-center gap-0.5"
+              >
+                <motion.span
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.92 }}
+                  className={`flex size-12 items-center justify-center rounded-2xl border-2 border-ink bg-tangerine text-ink shadow-[var(--shadow-craft)] ${
+                    pathname === "/vendor/dashboard" ? "ring-2 ring-cyan" : ""
+                  }`}
+                >
+                  <Radar size={22} strokeWidth={2.25} aria-hidden="true" />
+                </motion.span>
+                <span className="text-[10px] font-extrabold text-fg">Radar</span>
+              </Link>
+            </li>
+
+            {bottomItems.map((item) => {
+              const Icon = item.icon;
+              const active = pathname === item.href;
+              return (
+                <li key={item.href} className="relative">
+                  <Link
+                    href={item.href}
+                    className={`relative flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1.5 text-[10px] font-bold transition-colors ${
                       active ? "text-ink" : "text-fg hover:bg-base/70"
                     }`}
                   >

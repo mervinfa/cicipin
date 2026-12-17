@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { MapPinCheck, Power, Radar, RefreshCw, Upload } from "lucide-react";
+import { Power, Radar, RefreshCw, Upload } from "lucide-react";
 import type { FoodCategory, MobilityType } from "@/shared/contracts";
 import { haversineMeters, type LatLng } from "@/shared/lib/geo";
 import {
@@ -49,7 +49,6 @@ export function VendorDashboardClient() {
   const queryClient = useQueryClient();
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [selectedHours, setSelectedHours] = useState<(typeof DURATIONS)[number]>(2);
-  const [checkinNote, setCheckinNote] = useState("");
   const [actionError, setActionError] = useState<string | null>(null);
   const [actionSuccess, setActionSuccess] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -85,7 +84,6 @@ export function VendorDashboardClient() {
       setDescription(vendor.description ?? "");
       setAddressNote(vendor.addressNote ?? "");
       setPhotoUrl(vendor.photoUrl);
-      setCheckinNote(vendor.liveNote ?? "");
       setProfileInitialized(true);
     }
   }, [vendor, profileInitialized]);
@@ -162,7 +160,6 @@ export function VendorDashboardClient() {
               lng: pos.coords.longitude,
               durationHours: selectedHours,
               accuracyM: pos.coords.accuracy,
-              ...(checkinNote.trim() ? { note: checkinNote.trim() } : {}),
             }),
           });
           const json = (await res.json()) as { error?: { message?: string } };
@@ -185,55 +182,6 @@ export function VendorDashboardClient() {
       },
       () => {
         setActionError("Izin lokasi ditolak. Aktifkan GPS untuk Live Radar.");
-        setBusy(false);
-      },
-      { enableHighAccuracy: true, timeout: 10_000 },
-    );
-  }
-
-  async function handleCheckinLocation() {
-    setActionError(null);
-    setActionSuccess(null);
-
-    if (!navigator.geolocation) {
-      setActionError("Perangkat tidak mendukung geolocation.");
-      return;
-    }
-
-    setBusy(true);
-    navigator.geolocation.getCurrentPosition(
-      async (pos) => {
-        try {
-          const res = await fetch("/api/vendors/me/share/location", {
-            method: "PATCH",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              lat: pos.coords.latitude,
-              lng: pos.coords.longitude,
-              accuracyM: pos.coords.accuracy,
-              note: checkinNote.trim(),
-            }),
-          });
-          const json = (await res.json()) as { error?: { message?: string } };
-          if (!res.ok) {
-            setActionError(json.error?.message ?? "Gagal check-in lokasi.");
-            return;
-          }
-          lastSentAtRef.current = Date.now();
-          lastSentPosRef.current = {
-            lat: pos.coords.latitude,
-            lng: pos.coords.longitude,
-          };
-          setActionSuccess("Lokasi check-in diperbarui.");
-          await queryClient.invalidateQueries({ queryKey: ["vendor-me"] });
-        } catch {
-          setActionError("Gagal check-in lokasi.");
-        } finally {
-          setBusy(false);
-        }
-      },
-      () => {
-        setActionError("Izin lokasi ditolak.");
         setBusy(false);
       },
       { enableHighAccuracy: true, timeout: 10_000 },
@@ -437,32 +385,7 @@ export function VendorDashboardClient() {
                 >
                   {formatCountdown(vendor.shareExpiresAt, nowMs)}
                 </span>
-                {vendor.liveNote && (
-                  <span className="text-xs font-semibold text-muted">
-                    Catatan: {vendor.liveNote}
-                  </span>
-                )}
               </div>
-
-              <CraftInput
-                id="checkin-note"
-                label="Catatan Check-in (Opsional)"
-                placeholder="Misal: Depan gerbang kampus"
-                maxLength={100}
-                value={checkinNote}
-                onChange={(e) => setCheckinNote(e.target.value)}
-              />
-
-              <CraftButton
-                type="button"
-                variant="accent"
-                disabled={busy}
-                onClick={handleCheckinLocation}
-                className="min-h-14 w-full text-base"
-              >
-                <MapPinCheck size={20} strokeWidth={2} className="mr-2" aria-hidden="true" />
-                Check-in Lokasi Sekarang
-              </CraftButton>
 
               <CraftButton
                 type="button"
@@ -472,7 +395,7 @@ export function VendorDashboardClient() {
                 className="w-full text-danger border-danger"
               >
                 <Power size={18} strokeWidth={2} className="mr-2" aria-hidden="true" />
-                Matikan Radar
+                Matikan Live Radar
               </CraftButton>
             </>
           ) : (
@@ -487,10 +410,10 @@ export function VendorDashboardClient() {
                       key={d}
                       type="button"
                       onClick={() => setSelectedHours(d)}
-                      className={`min-h-11 flex-1 rounded-full border-2 border-ink text-sm font-bold transition-colors ${
+                      className={`min-h-11 flex-1 rounded-full border border-line text-sm font-bold transition-colors ${
                         selectedHours === d
                           ? "bg-ink text-white"
-                          : "bg-white text-ink shadow-[var(--shadow-craft)]"
+                          : "bg-white text-ink shadow-[var(--shadow-craft-sm)]"
                       }`}
                     >
                       {d} Jam
@@ -498,15 +421,6 @@ export function VendorDashboardClient() {
                   ))}
                 </div>
               </fieldset>
-
-              <CraftInput
-                id="start-note"
-                label="Catatan Lokasi Awal (Opsional)"
-                placeholder="Misal: Sekitar Taman Kota"
-                maxLength={100}
-                value={checkinNote}
-                onChange={(e) => setCheckinNote(e.target.value)}
-              />
 
               <CraftButton
                 type="button"

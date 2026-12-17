@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState, type ChangeEvent, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Pencil, Plus, RefreshCw, Trash2, UtensilsCrossed } from "lucide-react";
+import { Pencil, Plus, RefreshCw, Trash2, Upload, UtensilsCrossed } from "lucide-react";
 import {
   CraftButton,
   CraftCard,
@@ -54,6 +54,8 @@ export function MenuManager() {
   const [price, setPrice] = useState("");
   const [description, setDescription] = useState("");
   const [tagsInput, setTagsInput] = useState("");
+  const [imageUrl, setImageUrl] = useState<string | null>(null);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [stockStatus, setStockStatus] = useState<StockStatus>("TERSEDIA");
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -68,10 +70,41 @@ export function MenuManager() {
     setPrice("");
     setDescription("");
     setTagsInput("");
+    setImageUrl(null);
     setStockStatus("TERSEDIA");
     setFormError(null);
     setIsFormOpen(false);
   };
+
+  async function handleUploadMenuPhoto(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setFormError(null);
+    setUploadingPhoto(true);
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("purpose", "MENU");
+
+      const res = await fetch("/api/uploads", {
+        method: "POST",
+        body: formData,
+      });
+      const json = (await res.json()) as {
+        data?: { url?: string };
+        error?: { message?: string };
+      };
+      if (!res.ok || !json.data?.url) {
+        setFormError(json.error?.message ?? "Gagal mengunggah foto menu.");
+        return;
+      }
+      setImageUrl(json.data.url);
+    } catch {
+      setFormError("Gagal mengunggah foto menu.");
+    } finally {
+      setUploadingPhoto(false);
+    }
+  }
 
   const saveMutation = useMutation({
     mutationFn: async (payload: {
@@ -143,6 +176,7 @@ export function MenuManager() {
       name,
       price: Number.isNaN(parsedPrice) ? -1 : parsedPrice,
       description: description.trim() ? description.trim() : null,
+      imageUrl,
       tags,
       stockStatus,
     });
@@ -161,6 +195,7 @@ export function MenuManager() {
     setPrice(String(item.price));
     setDescription(item.description ?? "");
     setTagsInput(item.tags.join(", "));
+    setImageUrl(item.imageUrl);
     setStockStatus(item.stockStatus);
     setFormError(null);
     setIsFormOpen(true);
@@ -222,6 +257,36 @@ export function MenuManager() {
               onChange={(e) => setTagsInput(e.target.value)}
               placeholder="cilok, pedas, jajanan"
             />
+
+            <div className="flex flex-col gap-1.5">
+              <span className="text-sm font-semibold text-ink">
+                Foto Menu (opsional, maks 4 MB)
+              </span>
+              <div className="flex items-center gap-3">
+                <label
+                  htmlFor="menu-photo-upload"
+                  className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-line bg-white px-3 text-xs font-bold text-ink shadow-[var(--shadow-craft-sm)]"
+                >
+                  <Upload className="h-4 w-4" strokeWidth={2} />
+                  {uploadingPhoto ? "Mengunggah..." : "Unggah Foto"}
+                </label>
+                <input
+                  id="menu-photo-upload"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={handleUploadMenuPhoto}
+                  className="sr-only"
+                />
+                {imageUrl && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={imageUrl}
+                    alt="Preview menu"
+                    className="size-12 rounded-xl border border-line object-cover"
+                  />
+                )}
+              </div>
+            </div>
 
             <div className="flex flex-col gap-1.5">
               <span className="text-sm font-semibold text-ink">Status Stok</span>
@@ -295,12 +360,22 @@ export function MenuManager() {
           {items.map((item) => (
             <CraftCard key={item.id} className="flex flex-col gap-3 p-4">
               <div className="flex items-start justify-between gap-2">
-                <div>
-                  <h3 className="text-base font-bold text-ink">{item.name}</h3>
-                  <p className="text-sm font-bold text-ink">{formatRupiah(item.price)}</p>
-                  {item.description && (
-                    <p className="mt-1 text-xs text-muted">{item.description}</p>
+                <div className="flex items-start gap-3">
+                  {item.imageUrl && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={item.imageUrl}
+                      alt={item.name}
+                      className="size-16 shrink-0 rounded-xl border border-line object-cover"
+                    />
                   )}
+                  <div>
+                    <h3 className="text-base font-bold text-fg">{item.name}</h3>
+                    <p className="text-sm font-bold text-fg">{formatRupiah(item.price)}</p>
+                    {item.description && (
+                      <p className="mt-1 text-xs text-muted">{item.description}</p>
+                    )}
+                  </div>
                 </div>
                 <StockLabel tone={item.stockStatus} />
               </div>

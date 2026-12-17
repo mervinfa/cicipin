@@ -48,6 +48,17 @@ const MOBILITY_OPTIONS: { value: "" | MobilityType; label: string }[] = [
   { value: "STATIONARY", label: "Menetap" },
 ];
 
+const FOOD_SUGGESTIONS = [
+  "Cilok",
+  "Batagor",
+  "Bakso",
+  "Es Teh",
+  "Seblak",
+  "Martabak",
+  "Mie Ayam",
+  "Gorengan",
+];
+
 function formatRupiah(amount: number) {
   return new Intl.NumberFormat("id-ID", {
     style: "currency",
@@ -118,7 +129,7 @@ export function SearchClient() {
         </p>
       </div>
 
-      <CraftCard className="bg-white p-4">
+      <CraftCard className="p-4">
         <form onSubmit={handleSearch} className="flex flex-col gap-3">
           <div className="flex gap-2">
             <div className="flex-1">
@@ -177,13 +188,34 @@ export function SearchClient() {
                 key={opt.value || "ALL_MOB"}
                 type="button"
                 onClick={() => setMobility(opt.value)}
-                className={`min-h-[44px] rounded-lg border-2 border-ink px-2.5 py-1 text-xs font-bold ${
-                  mobility === opt.value ? "bg-tangerine text-ink shadow-craft-sm" : "bg-white text-ink"
+                className={`min-h-11 rounded-full border border-line px-3 py-1.5 text-xs font-bold transition-colors ${
+                  mobility === opt.value ? "bg-tangerine text-ink" : "bg-card text-fg"
                 }`}
               >
                 {opt.label}
               </button>
             ))}
+          </div>
+
+          <div className="space-y-1.5 border-t border-line pt-2.5">
+            <span className="block text-xs font-bold text-muted">
+              Saran Varian Makanan &amp; Jajanan
+            </span>
+            <div className="flex flex-wrap gap-1.5">
+              {FOOD_SUGGESTIONS.map((item) => (
+                <button
+                  key={item}
+                  type="button"
+                  onClick={() => {
+                    setInputQuery(item);
+                    setSubmittedQuery(item);
+                  }}
+                  className="min-h-9 rounded-full border border-line bg-lemon px-3 text-xs font-bold text-ink transition-transform active:scale-95"
+                >
+                  {item}
+                </button>
+              ))}
+            </div>
           </div>
         </form>
       </CraftCard>
