@@ -70,9 +70,6 @@
     font-family: var(--font-sans);
     transition: background-color 200ms ease, color 200ms ease;
   }
-  .dark .leaflet-container {
-    background: #0B1120;
-  }
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,

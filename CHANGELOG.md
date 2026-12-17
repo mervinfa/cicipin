@@ -15,6 +15,14 @@ Dokumen ini mencatat seluruh perubahan kode, skema, dan konfigurasi yang dilakuk
 
 ## Log Perubahan
 
+### [2026-12-17 21:42 WIB] - Mervin - dev-mervin-foundation-radar
+
+- **Area/Fitur:** Penggantian Tile Peta ke OpenStreetMap Standar
+- **Ringkasan:** Menghapus URL tile CARTO (`basemaps.cartocdn.com`) yang meminta API key dan menggantinya dengan tile gratis standar OpenStreetMap pada `MapViewInner.tsx`, serta membersihkan aturan `.dark .leaflet-container` di `globals.css`.
+- **Berkas Terkait:**
+  - `src/features/live-map/components/MapViewInner.tsx`
+  - `src/app/globals.css`
+
 ### [2026-12-17 21:30 WIB] - Mervin - dev-mervin-foundation-radar
 
 - **Area/Fitur:** Optimasi Performa Transisi Tab dan Navbar
