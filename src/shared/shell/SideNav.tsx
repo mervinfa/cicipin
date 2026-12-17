@@ -44,7 +44,7 @@ export function SideNav({ role = "CUSTOMER" }: SideNavProps) {
   return (
     <aside
       aria-label="Navigasi samping"
-      className="hidden w-56 shrink-0 flex-col gap-4 border-r border-line bg-card p-4 md:flex"
+      className="hidden w-56 shrink-0 flex-col gap-4 border-r border-line bg-nav p-4 md:flex"
     >
       <Link href="/" className="inline-flex min-h-11 items-center px-2">
         <Logo />

@@ -5,6 +5,7 @@
 :root {
   --c-base: #F8FAFC;
   --c-card: #FFFFFF;
+  --c-nav: #FFFBEB;
   --c-fg: #0F172A;
   --c-muted: #64748B;
   --c-line: rgba(15, 23, 42, 0.12);
@@ -15,6 +16,7 @@
 .dark {
   --c-base: #0B1120;
   --c-card: #131C31;
+  --c-nav: #0F172A;
   --c-fg: #F1F5F9;
   --c-muted: #94A3B8;
   --c-line: rgba(241, 245, 249, 0.14);
@@ -39,6 +41,7 @@
 @theme inline {
   --color-base: var(--c-base);
   --color-card: var(--c-card);
+  --color-nav: var(--c-nav);
   --color-fg: var(--c-fg);
   --color-muted: var(--c-muted);
   --color-line: var(--c-line);
@@ -66,6 +69,9 @@
     color: var(--c-fg);
     font-family: var(--font-sans);
     transition: background-color 200ms ease, color 200ms ease;
+  }
+  .dark .leaflet-container {
+    background: #0B1120;
   }
   @media (prefers-reduced-motion: reduce) {
     *,

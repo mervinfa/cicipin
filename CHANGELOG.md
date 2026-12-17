@@ -15,6 +15,15 @@ Dokumen ini mencatat seluruh perubahan kode, skema, dan konfigurasi yang dilakuk
 
 ## Log Perubahan
 
+### [2026-12-17 21:25 WIB] - Mervin - dev-mervin-foundation-radar
+
+- **Area/Fitur:** Hapus Hitungan Lapak, Warna Navbar Mode Terang, dan Peta Leaflet Mode Gelap
+- **Ringkasan:** Menghapus badge jumlah lapak di header peta, mengganti latar navbar mode terang menjadi warna krem hangat (`--c-nav: #FFFBEB`), serta menambahkan tile CartoDB Dark Matter pada `MapViewInner.tsx` saat mode gelap aktif.
+- **Berkas Terkait:**
+  - `src/app/globals.css`
+  - `src/shared/shell/{BottomNav,SideNav}.tsx`
+  - `src/features/live-map/components/{HomeMapClient,MapViewInner}.tsx`
+
 ### [2026-12-17 21:20 WIB] - Mervin - dev-mervin-foundation-radar
 
 - **Area/Fitur:** Avatar Profil Bulat, Border Halus, dan Mode Gelap (Dark Mode)

@@ -1,8 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
-import { animate } from "animejs";
+import { useState } from "react";
 import { ChevronRight, MapPin, Radar, RefreshCw, User, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useMe } from "@/features/auth";
@@ -57,7 +56,6 @@ export function HomeMapClient() {
   const [category, setCategory] = useState<FoodCategory | undefined>(undefined);
   const [openOnly, setOpenOnly] = useState(false);
   const [selectedVendor, setSelectedVendor] = useState<VendorSummary | null>(null);
-  const countRef = useRef<HTMLSpanElement | null>(null);
 
   const activeCenter = location ?? DEFAULT_CENTER;
   const { vendors, isLoading, isError, refetch } = useMapVendors({
@@ -66,22 +64,6 @@ export function HomeMapClient() {
     category,
     openOnly,
   });
-
-  useEffect(() => {
-    const el = countRef.current;
-    if (!el) return;
-    if (
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
-      return;
-    }
-    animate(el, {
-      scale: [0.92, 1.05, 1],
-      duration: 320,
-      ease: "outQuad",
-    });
-  }, [vendors.length]);
 
   const filterBar = (
     <div className="flex items-center gap-2 overflow-x-auto pb-1 md:flex-wrap md:overflow-visible">
@@ -119,15 +101,10 @@ export function HomeMapClient() {
 
   return (
     <main className="relative flex h-[calc(100dvh-5rem)] flex-col bg-base md:h-[100dvh] md:flex-row">
-      {/* Header Mobile: logo cicipin + jumlah lapak di kiri, toggle tema & avatar profil bulat di pojok kanan */}
-      <header className="z-20 border-b border-line bg-card/95 backdrop-blur-md px-4 py-3 md:hidden">
+      {/* Header Mobile: logo cicipin di kiri, toggle tema & avatar profil bulat di pojok kanan */}
+      <header className="z-20 border-b border-line bg-nav/95 backdrop-blur-md px-4 py-3 md:hidden">
         <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5">
-            <Logo />
-            <span ref={countRef} className="inline-flex">
-              <Badge tone="lemon">{vendors.length} lapak</Badge>
-            </span>
-          </div>
+          <Logo />
           <div className="flex items-center gap-2">
             <ThemeToggle />
             <ProfileLinkButton />
@@ -162,7 +139,7 @@ export function HomeMapClient() {
         aria-label="Panel kontrol peta"
         className="hidden md:flex md:w-96 md:shrink-0 md:flex-col md:border-r md:border-line md:bg-card"
       >
-        <div className="space-y-3 border-b border-line p-4">
+        <div className="space-y-3 border-b border-line bg-nav p-4">
           <div className="flex items-center justify-between gap-2">
             <Logo className="text-3xl" />
             <div className="flex items-center gap-2">
@@ -171,15 +148,12 @@ export function HomeMapClient() {
             </div>
           </div>
 
-          <div className="flex items-center justify-between text-xs font-semibold text-muted">
-            <span>
-              {status === "granted"
-                ? "Lokasi aktif otomatis"
-                : status === "denied"
-                  ? "Ketuk peta untuk pilih lokasi"
-                  : "Mendeteksi lokasi..."}
-            </span>
-            <Badge tone="lemon">{vendors.length} lapak</Badge>
+          <div className="text-xs font-semibold text-muted">
+            {status === "granted"
+              ? "Lokasi aktif otomatis"
+              : status === "denied"
+                ? "Ketuk peta untuk pilih lokasi"
+                : "Mendeteksi lokasi..."}
           </div>
 
           {filterBar}
