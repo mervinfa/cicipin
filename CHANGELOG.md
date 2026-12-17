@@ -25,6 +25,15 @@ Dokumen ini mencatat seluruh perubahan kode, skema, dan konfigurasi yang dilakuk
   - `src/app/api/{menu-items,search,vendors/[id]}/**`
   - `tests/unit/search/ranking.test.ts`
 
+### [2026-12-16 22:25 WIB] - Mervin - dev-mervin-foundation-radar
+
+- **Area/Fitur:** Migration Awal Database Supabase dan Constraint Geospasial
+- **Ringkasan:** Menjalankan dan menerapkan migration `20261216152202_init` serta `20261216152255_constraints_and_geo_index` (CHECK constraint, indeks geospasial, dan `pg_trgm`) ke PostgreSQL Supabase.
+- **Berkas Terkait:**
+  - `prisma/migrations/migration_lock.toml`
+  - `prisma/migrations/20261216152202_init/migration.sql`
+  - `prisma/migrations/20261216152255_constraints_and_geo_index/migration.sql`
+
 ### [2026-12-16 21:00 WIB] - Mervin - dev-mervin-foundation-radar
 
 - **Area/Fitur:** Pembaruan Konvensi Branch, Fondasi v2.0, Auth, Profil UMKM, Upload Gambar, Live Radar, dan Peta Leaflet
