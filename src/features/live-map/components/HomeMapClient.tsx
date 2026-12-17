@@ -115,16 +115,16 @@ export function HomeMapClient() {
 
   return (
     <main className="relative flex h-[calc(100dvh-5rem)] flex-col bg-base md:h-[100dvh] md:flex-row">
-      {/* Header Mobile: Profil paling kiri, logo cicipin di sampingnya, jumlah lapak di kanan */}
+      {/* Header Mobile: logo cicipin + jumlah lapak di kiri, Profil di pojok kanan */}
       <header className="z-20 border-b-2 border-ink bg-white px-4 py-3 md:hidden">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
-            <ProfileLinkButton />
             <Logo />
+            <span ref={countRef} className="inline-flex">
+              <Badge tone="lemon">{vendors.length} lapak</Badge>
+            </span>
           </div>
-          <span ref={countRef} className="inline-flex">
-            <Badge tone="lemon">{vendors.length} lapak</Badge>
-          </span>
+          <ProfileLinkButton />
         </div>
 
         <div className="mt-2.5">{filterBar}</div>

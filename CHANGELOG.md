@@ -15,6 +15,13 @@ Dokumen ini mencatat seluruh perubahan kode, skema, dan konfigurasi yang dilakuk
 
 ## Log Perubahan
 
+### [2026-12-17 11:10 WIB] - Mervin - dev-mervin-foundation-radar
+
+- **Area/Fitur:** Posisi Tombol Profil di Header Mobile
+- **Ringkasan:** Memindahkan tombol `Profil` ke pojok kanan atas header mobile pada `HomeMapClient.tsx`, dengan logo `cicipin` dan badge jumlah lapak di sebelah kiri.
+- **Berkas Terkait:**
+  - `src/features/live-map/components/HomeMapClient.tsx`
+
 ### [2026-12-17 11:05 WIB] - Mervin - dev-mervin-foundation-radar
 
 - **Area/Fitur:** Ikon Pin Peta Leaflet (`Bike`, `Store`, dan Pin Lokasi Pengguna)
