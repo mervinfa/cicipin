@@ -6,6 +6,13 @@ Dokumen ini mencatat perubahan kode, skema, dan konfigurasi yang dikerjakan oleh
 
 ## Log Perubahan
 
+### [2026-12-17 23:58 WIB] - Mervin - dev-mervin-foundation-radar
+
+- **Area/Fitur:** Kontras Mode Gelap pada Kelola Menu (`/vendor/menu`)
+- **Ringkasan:** Mengganti token `text-ink` dan `border-ink` yang menempel pada latar adaptif (`bg-base`/`bg-card`) di `MenuManager.tsx` menjadi `text-fg` dan `border-line` agar judul `Kelola Menu`, label form, state kosong, dan tag menu tetap terbaca jelas di mode gelap.
+- **Berkas Terkait:**
+  - `src/features/menu/components/MenuManager.tsx`
+
 ### [2026-12-17 23:52 WIB] - Mervin - dev-mervin-foundation-radar
 
 - **Area/Fitur:** Header Halaman Komunitas

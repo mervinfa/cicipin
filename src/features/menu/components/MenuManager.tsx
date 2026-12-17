@@ -205,7 +205,7 @@ export function MenuManager() {
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 px-4 py-5 pb-24">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-ink">Kelola Menu</h1>
+          <h1 className="text-xl font-bold text-fg">Kelola Menu</h1>
           <p className="text-sm text-muted">Atur daftar menu dan status stok 3 tingkat.</p>
         </div>
         {!isFormOpen && (
@@ -224,9 +224,9 @@ export function MenuManager() {
       </div>
 
       {isFormOpen && (
-        <CraftCard className="bg-lemon/40 p-4">
+        <CraftCard className="p-4">
           <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-            <h2 className="text-base font-bold text-ink">
+            <h2 className="text-base font-bold text-fg">
               {editingId ? "Ubah Menu" : "Tambah Menu Baru"}
             </h2>
             <CraftInput
@@ -259,7 +259,7 @@ export function MenuManager() {
             />
 
             <div className="flex flex-col gap-1.5">
-              <span className="text-sm font-semibold text-ink">
+              <span className="text-sm font-semibold text-fg">
                 Foto Menu (opsional, maks 4 MB)
               </span>
               <div className="flex items-center gap-3">
@@ -289,7 +289,7 @@ export function MenuManager() {
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <span className="text-sm font-semibold text-ink">Status Stok</span>
+              <span className="text-sm font-semibold text-fg">Status Stok</span>
               <div className="grid grid-cols-3 gap-2">
                 {STOCK_OPTIONS.map((opt) => (
                   <button
@@ -348,7 +348,7 @@ export function MenuManager() {
       {!isLoading && !isError && items && items.length === 0 && (
         <CraftCard className="flex flex-col items-center gap-2 p-6 text-center">
           <UtensilsCrossed className="h-8 w-8 text-muted" strokeWidth={2} />
-          <p className="text-base font-bold text-ink">Belum ada menu</p>
+          <p className="text-base font-bold text-fg">Belum ada menu</p>
           <p className="text-sm text-muted">
             Tambahkan menu pertama Anda agar pembeli bisa menemukan dagangan Anda.
           </p>
@@ -385,7 +385,7 @@ export function MenuManager() {
                   {item.tags.map((tag) => (
                     <span
                       key={tag}
-                      className="rounded-md border border-ink bg-base px-2 py-0.5 text-xs font-medium text-ink"
+                      className="rounded-md border border-line bg-base px-2 py-0.5 text-xs font-medium text-fg"
                     >
                       {tag}
                     </span>
@@ -393,7 +393,7 @@ export function MenuManager() {
                 </div>
               )}
 
-              <div className="flex flex-wrap items-center justify-between gap-2 border-t-2 border-ink/10 pt-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
                 <div className="flex items-center gap-1.5">
                   {STOCK_OPTIONS.map((opt) => (
                     <button
