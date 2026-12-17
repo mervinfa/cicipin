@@ -1,4 +1,2 @@
 import "server-only";
-// Ekspor publik server untuk fitur live-map.
-export {};
-
+export { getMapVendors } from "./server/get-map-vendors";

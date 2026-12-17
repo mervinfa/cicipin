@@ -1,3 +1,1 @@
-// Ekspor publik client untuk fitur search.
-export {};
-
+export { SearchClient } from "./components/SearchClient";

@@ -1,3 +1,1 @@
-// Ekspor publik client untuk fitur menu.
-export {};
-
+export { MenuManager } from "./components/MenuManager";
