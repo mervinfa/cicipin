@@ -188,7 +188,7 @@ export function HomeMapClient() {
   );
 
   return (
-    <main className="fixed inset-x-0 top-0 bottom-[calc(3.75rem+env(safe-area-inset-bottom))] flex flex-col bg-base md:static md:h-[100dvh]">
+    <main className="fixed inset-x-0 top-0 bottom-[calc(3.75rem+env(safe-area-inset-bottom))] flex flex-col bg-base md:relative md:inset-auto md:h-[100dvh]">
       {/* Header Mobile: logo cicipin di kiri, notifikasi, toggle tema & avatar profil bulat di pojok kanan */}
       <header className="z-20 border-b border-line bg-nav px-4 py-3 md:hidden">
         <div className="flex items-center justify-between gap-2">
@@ -461,22 +461,34 @@ export function HomeMapClient() {
         />
 
         <div className="absolute left-3 top-3 z-20 flex flex-wrap gap-2 md:left-auto md:right-16">
-          <button
-            type="button"
-            onClick={() => setMapSheet("demand")}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line bg-pink px-3.5 text-xs font-extrabold text-ink shadow-[var(--shadow-craft-sm)] transition-transform active:scale-95"
-          >
-            <Flame size={15} strokeWidth={2} aria-hidden="true" />
-            Request Jajan
-          </button>
-          <button
-            type="button"
-            onClick={() => setMapSheet("crowd")}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line bg-lemon px-3.5 text-xs font-extrabold text-ink shadow-[var(--shadow-craft-sm)] transition-transform active:scale-95"
-          >
-            <MapPin size={15} strokeWidth={2} aria-hidden="true" />
-            Lapor Pedagang
-          </button>
+          {me?.role === "VENDOR" ? (
+            <Link
+              href="/vendor/permintaan"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line bg-pink px-3.5 text-xs font-extrabold text-ink shadow-[var(--shadow-craft-sm)] transition-transform active:scale-95"
+            >
+              <Flame size={15} strokeWidth={2} aria-hidden="true" />
+              Heatmap Permintaan
+            </Link>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={() => setMapSheet("demand")}
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line bg-pink px-3.5 text-xs font-extrabold text-ink shadow-[var(--shadow-craft-sm)] transition-transform active:scale-95"
+              >
+                <Flame size={15} strokeWidth={2} aria-hidden="true" />
+                Request Jajan
+              </button>
+              <button
+                type="button"
+                onClick={() => setMapSheet("crowd")}
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line bg-lemon px-3.5 text-xs font-extrabold text-ink shadow-[var(--shadow-craft-sm)] transition-transform active:scale-95"
+              >
+                <MapPin size={15} strokeWidth={2} aria-hidden="true" />
+                Lapor Pedagang
+              </button>
+            </>
+          )}
         </div>
 
         <button

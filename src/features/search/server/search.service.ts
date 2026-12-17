@@ -14,13 +14,19 @@ export async function searchVendors(input: SearchQueryInput, now = new Date()) {
 
   const mobilityConditions = [];
   if (!input.mobility || input.mobility === "MOBILE") {
-    mobilityConditions.push({
-      mobility: "MOBILE" as const,
-      isOpen: true,
-      shareExpiresAt: { gt: now },
-      liveLat: { gte: bbox.minLat, lte: bbox.maxLat },
-      liveLng: { gte: bbox.minLng, lte: bbox.maxLng },
-    });
+    mobilityConditions.push(
+      {
+        mobility: "MOBILE" as const,
+        isOpen: true,
+        shareExpiresAt: { gt: now },
+        liveLat: { gte: bbox.minLat, lte: bbox.maxLat },
+        liveLng: { gte: bbox.minLng, lte: bbox.maxLng },
+      },
+      {
+        mobility: "MOBILE" as const,
+        isOpen: false,
+      },
+    );
   }
   if (!input.mobility || input.mobility === "STATIONARY") {
     mobilityConditions.push({

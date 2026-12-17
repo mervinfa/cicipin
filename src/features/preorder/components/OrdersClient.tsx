@@ -99,8 +99,17 @@ export function OrdersClient({ mode }: { mode: "CUSTOMER" | "VENDOR" }) {
         throw new Error(json.error?.message ?? "Gagal mengubah status pesanan.");
       }
     },
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ["preorders"] });
+    onSuccess: (_data, variables) => {
+      queryClient.setQueryData<PreOrderDto[]>(["preorders", mode], (prev) =>
+        prev
+          ? prev.map((order) =>
+              order.id === variables.id
+                ? { ...order, status: variables.status }
+                : order,
+            )
+          : prev,
+      );
+      void queryClient.invalidateQueries({ queryKey: ["preorders"] });
     },
   });
 

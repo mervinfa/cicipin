@@ -15,6 +15,17 @@ Dokumen ini mencatat seluruh perubahan kode, skema, dan konfigurasi yang dilakuk
 
 ## Log Perubahan
 
+### [2026-12-18 06:15 WIB] - Adi - dev-adi
+
+- **Area/Fitur:** Perbaikan Layout Desktop Peta, Penyatuan Menu Pesanan Pedagang, Cache Status Pesanan, dan Pencarian Pedagang Keliling Tutup
+- **Ringkasan:** Memperbaiki `HomeMapClient.tsx` dari `md:static` menjadi `md:relative md:inset-auto` agar panel peta tidak menumpuk di atas `SideNav`. Menyatukan menu `Order` dan `Pesanan` untuk pedagang menjadi satu menu `Pesanan` (`/vendor/pesanan`) di `SideNav.tsx` dan `BottomNav.tsx`, serta menambahkan menu `Permintaan` di `SideNav.tsx`. Membedakan tombol peta untuk `VENDOR` (`Heatmap Permintaan`) vs `CUSTOMER` (`Request Jajan` dan `Lapor Pedagang`). Memperbarui cache status pre-order langsung di `OrdersClient.tsx` saat transisi status berhasil. Mengizinkan pedagang keliling (`MOBILE`) yang sedang tutup tetap muncul pada pencarian `/cari` (`search.service.ts` dan `ranking.ts`) agar pembeli tetap dapat melihat profil, menu, dan ulasan.
+- **Berkas Terkait:**
+  - `src/features/live-map/components/HomeMapClient.tsx`
+  - `src/shared/shell/SideNav.tsx`, `src/shared/shell/BottomNav.tsx`
+  - `src/features/preorder/components/OrdersClient.tsx`
+  - `src/features/search/server/search.service.ts`, `src/features/search/server/ranking.ts`
+  - `CHANGELOG.md`
+
 ### [2026-12-18 05:25 WIB] - Adi - dev-adi
 
 - **Area/Fitur:** Perbaikan Layout Peta Mobile, ReviewForm Pesanan, Request Jajan & Laporan Warga di Peta, Sinkronisasi Favorit, dan Tautan UMKM di Komunitas
