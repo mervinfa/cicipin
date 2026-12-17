@@ -15,6 +15,16 @@ Dokumen ini mencatat seluruh perubahan kode, skema, dan konfigurasi yang dilakuk
 
 ## Log Perubahan
 
+### [2026-12-17 11:42 WIB] - Irsyad - dev-irsyad
+
+- **Area/Fitur:** Manajemen Menu, Pencarian & Ranking, dan Detail UMKM
+- **Ringkasan:** Mengimplementasikan CRUD menu beserta status stok 3 tingkat, API & UI pencarian dengan algoritma peringkat (`rankSearchCandidates`), unit test `U-RNK-01` sampai `U-RNK-04`, serta halaman dan API detail UMKM.
+- **Berkas Terkait:**
+  - `src/features/{menu,search,vendor-detail}/**`
+  - `src/app/(main)/{cari,umkm,vendor/menu}/**`
+  - `src/app/api/{menu-items,search,vendors/[id]}/**`
+  - `tests/unit/search/ranking.test.ts`
+
 ### [2026-12-16 21:00 WIB] - Mervin - dev-mervin-foundation-radar
 
 - **Area/Fitur:** Pembaruan Konvensi Branch, Fondasi v2.0, Auth, Profil UMKM, Upload Gambar, Live Radar, dan Peta Leaflet
