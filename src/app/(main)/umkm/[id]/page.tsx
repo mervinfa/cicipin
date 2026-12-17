@@ -1,20 +1,21 @@
-import { FavoriteButton } from "@/features/favorites";
+import { notFound } from "next/navigation";
+import { AppError } from "@/shared/lib/http";
+import { getVendorDetail } from "@/features/vendor-detail/server";
+import { VendorDetailView } from "@/features/vendor-detail";
 
-export default async function VendorDetailPage({
-  params,
-}: {
+type PageProps = {
   params: Promise<{ id: string }>;
-}) {
+};
+
+export default async function VendorDetailPage({ params }: PageProps) {
   const { id } = await params;
-
-  return (
-    <main className="mx-auto max-w-2xl p-4">
-      <div className="flex items-center justify-between">
-        <h1 className="text-xl font-bold text-navy">Detail UMKM</h1>
-        <FavoriteButton vendorId={id} />
-      </div>
-      <p className="mt-2 text-sm text-slate-600">ID lapak: {id} (Irsyad).</p>
-    </main>
-  );
+  try {
+    const detail = await getVendorDetail(id);
+    return <VendorDetailView detail={detail} />;
+  } catch (err) {
+    if (err instanceof AppError && err.status === 404) {
+      notFound();
+    }
+    throw err;
+  }
 }
-
