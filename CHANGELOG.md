@@ -15,6 +15,16 @@ Dokumen ini mencatat seluruh perubahan kode, skema, dan konfigurasi yang dilakuk
 
 ## Log Perubahan
 
+### [2026-12-17 17:38 WIB] - Mervin - dev-mervin-foundation-radar
+
+- **Area/Fitur:** Pemisahan Changelog per Developer
+- **Ringkasan:** Memisahkan isi catatan perubahan berdasarkan nama developer ke `changelog/changelog-adi/CHANGELOG.md`, `changelog/changelog-irsyad/CHANGELOG.md`, dan `changelog/changelog-mervin/CHANGELOG.md`.
+- **Berkas Terkait:**
+  - `changelog/changelog-adi/CHANGELOG.md`
+  - `changelog/changelog-irsyad/CHANGELOG.md`
+  - `changelog/changelog-mervin/CHANGELOG.md`
+  - `CHANGELOG.md`
+
 ### [2026-12-17 11:10 WIB] - Mervin - dev-mervin-foundation-radar
 
 - **Area/Fitur:** Posisi Tombol Profil di Header Mobile
