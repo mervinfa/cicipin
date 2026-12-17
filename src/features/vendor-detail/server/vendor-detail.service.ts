@@ -25,9 +25,9 @@ export async function getVendorDetail(
       photoUrl: true,
       liveLat: true,
       liveLng: true,
-      fixedLat: true,
-      fixedLng: true,
-      addressText: true,
+      baseLat: true,
+      baseLng: true,
+      addressNote: true,
       menuItems: {
         orderBy: [{ stockStatus: "asc" }, { name: "asc" }],
         select: {
@@ -72,8 +72,8 @@ export async function getVendorDetail(
     if (effectivelyOpen && vendor.liveLat !== null && vendor.liveLng !== null) {
       location = { lat: vendor.liveLat, lng: vendor.liveLng };
     }
-  } else if (vendor.fixedLat !== null && vendor.fixedLng !== null) {
-    location = { lat: vendor.fixedLat, lng: vendor.fixedLng };
+  } else if (vendor.baseLat !== null && vendor.baseLng !== null) {
+    location = { lat: vendor.baseLat, lng: vendor.baseLng };
   }
 
   const distanceM =
@@ -97,7 +97,7 @@ export async function getVendorDetail(
     mobility: vendor.mobility,
     isOpen: effectivelyOpen,
     photoUrl: vendor.photoUrl,
-    addressText: vendor.addressText,
+    addressText: vendor.addressNote,
     location,
     distanceM,
     shareExpiresAt: vendor.shareExpiresAt ? vendor.shareExpiresAt.toISOString() : null,

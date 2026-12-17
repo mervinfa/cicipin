@@ -25,8 +25,8 @@ export async function searchVendors(input: SearchQueryInput, now = new Date()) {
   if (!input.mobility || input.mobility === "STATIONARY") {
     mobilityConditions.push({
       mobility: "STATIONARY" as const,
-      fixedLat: { gte: bbox.minLat, lte: bbox.maxLat },
-      fixedLng: { gte: bbox.minLng, lte: bbox.maxLng },
+      baseLat: { gte: bbox.minLat, lte: bbox.maxLat },
+      baseLng: { gte: bbox.minLng, lte: bbox.maxLng },
     });
   }
 
@@ -65,8 +65,8 @@ export async function searchVendors(input: SearchQueryInput, now = new Date()) {
       photoUrl: true,
       liveLat: true,
       liveLng: true,
-      fixedLat: true,
-      fixedLng: true,
+      baseLat: true,
+      baseLng: true,
       menuItems: {
         select: {
           id: true,
@@ -79,13 +79,20 @@ export async function searchVendors(input: SearchQueryInput, now = new Date()) {
     },
   });
 
-  const ranked = rankSearchCandidates(candidates, {
-    q: input.q,
-    lat: input.lat,
-    lng: input.lng,
-    radiusM: input.radiusM,
-    now,
-  });
+  const ranked = rankSearchCandidates(
+    candidates.map((c) => ({
+      ...c,
+      fixedLat: c.baseLat,
+      fixedLng: c.baseLng,
+    })),
+    {
+      q: input.q,
+      lat: input.lat,
+      lng: input.lng,
+      radiusM: input.radiusM,
+      now,
+    },
+  );
 
   const total = ranked.length;
   const start = (input.page - 1) * input.pageSize;

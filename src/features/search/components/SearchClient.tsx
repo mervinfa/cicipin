@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { MapPin, RefreshCw, Search } from "lucide-react";
 import {
-  Badge,
   CraftButton,
   CraftCard,
   CraftInput,
@@ -230,9 +229,7 @@ export function SearchClient() {
                       {vendor.distanceM !== null ? ` - ${vendor.distanceM} m` : ""}
                     </p>
                   </div>
-                  <Badge variant={vendor.isOpen ? "mint" : "danger"}>
-                    {vendor.isOpen ? "Buka" : "Tutup"}
-                  </Badge>
+<StockLabel tone={vendor.isOpen ? "BUKA" : "TUTUP"} />
                 </div>
 
                 {matchedItems.length > 0 && (
@@ -242,7 +239,7 @@ export function SearchClient() {
                         <span className="font-semibold text-ink">
                           {item.name} ({formatRupiah(item.price)})
                         </span>
-                        <StockLabel status={item.stockStatus} />
+                        <StockLabel tone={item.stockStatus} />
                       </div>
                     ))}
                   </div>

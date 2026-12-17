@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowLeft, Clock, MapPin, Star } from "lucide-react";
-import { Badge, CraftCard, StockLabel } from "@/shared/ui";
+import { CraftCard, StockLabel } from "@/shared/ui";
 import type { FoodCategory, MobilityType, StockStatus } from "@/shared/contracts";
 
 export type VendorDetailDto = {
@@ -64,9 +64,7 @@ export function VendorDetailView({ detail }: { detail: VendorDetailDto }) {
               {detail.mobility === "MOBILE" ? "Pedagang Keliling" : "Warung Menetap"}
             </p>
           </div>
-          <Badge variant={detail.isOpen ? "mint" : "danger"}>
-            {detail.isOpen ? "Buka" : "Tutup"}
-          </Badge>
+<StockLabel tone={detail.isOpen ? "BUKA" : "TUTUP"} />
         </div>
 
         {detail.description && <p className="text-sm text-ink">{detail.description}</p>}
@@ -123,7 +121,7 @@ export function VendorDetailView({ detail }: { detail: VendorDetailDto }) {
                     <p className="text-xs text-muted">{item.description}</p>
                   )}
                 </div>
-                <StockLabel status={item.stockStatus} />
+                <StockLabel tone={item.stockStatus} />
               </CraftCard>
             ))}
           </div>

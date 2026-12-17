@@ -302,7 +302,7 @@ export function MenuManager() {
                     <p className="mt-1 text-xs text-muted">{item.description}</p>
                   )}
                 </div>
-                <StockLabel status={item.stockStatus} />
+                <StockLabel tone={item.stockStatus} />
               </div>
 
               {item.tags.length > 0 && (
@@ -350,7 +350,8 @@ export function MenuManager() {
                   </CraftButton>
                   <CraftButton
                     type="button"
-                    variant="danger"
+                    variant="secondary"
+                    className="text-danger"
                     disabled={deleteMutation.isPending}
                     onClick={() => deleteMutation.mutate(item.id)}
                     aria-label={`Hapus ${item.name}`}
