@@ -15,6 +15,14 @@ Dokumen ini mencatat seluruh perubahan kode, skema, dan konfigurasi yang dilakuk
 
 ## Log Perubahan
 
+### [2026-12-17 23:32 WIB] - Mervin - dev-mervin-foundation-radar
+
+- **Area/Fitur:** Penyesuaian Varian & Ukuran Logo (`inline`, `full`, `icon`)
+- **Ringkasan:** Menambahkan varian `inline` pada `Logo.tsx` (ikon `logo_cicipin.png` `size-11` dengan tulisan samping `cicipin` `font-logo text-3xl` untuk header halaman), memperbesar `variant="icon"` di `SideNav.tsx` menjadi `size-14`, serta memperbesar `variant="full"` (`logo_cicipin_tulisan.png`) di `/login` dan `/register` menjadi `h-24`.
+- **Berkas Terkait:**
+  - `src/shared/ui/Logo.tsx`, `src/shared/shell/SideNav.tsx`
+  - `src/app/(auth)/{login,register}/page.tsx`
+
 ### [2026-12-17 23:22 WIB] - Mervin - dev-mervin-foundation-radar
 
 - **Area/Fitur:** Ukuran Logo Aplikasi
