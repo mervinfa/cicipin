@@ -10,6 +10,7 @@ import {
   Skeleton,
   StockLabel,
 } from "@/shared/ui";
+import { ProfileButton } from "@/shared/shell";
 import type { StockStatus } from "@/shared/contracts";
 import { createMenuItemSchema } from "../schemas";
 
@@ -207,19 +208,22 @@ export function MenuManager() {
         <div>
           <h1 className="text-xl font-bold text-fg">Kelola Menu</h1>
         </div>
-        {!isFormOpen && (
-          <CraftButton
-            type="button"
-            variant="primary"
-            onClick={() => {
-              resetForm();
-              setIsFormOpen(true);
-            }}
-          >
-            <Plus className="h-4 w-4" strokeWidth={2} />
-            Tambah Menu
-          </CraftButton>
-        )}
+        <div className="flex items-center gap-2">
+          {!isFormOpen && (
+            <CraftButton
+              type="button"
+              variant="primary"
+              onClick={() => {
+                resetForm();
+                setIsFormOpen(true);
+              }}
+            >
+              <Plus className="h-4 w-4" strokeWidth={2} />
+              Tambah Menu
+            </CraftButton>
+          )}
+          <ProfileButton />
+        </div>
       </div>
 
       {isFormOpen && (

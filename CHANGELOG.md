@@ -15,6 +15,16 @@ Dokumen ini mencatat seluruh perubahan kode, skema, dan konfigurasi yang dilakuk
 
 ## Log Perubahan
 
+### [2026-12-18 00:45 WIB] - Mervin - dev-mervin-foundation-radar
+
+- **Area/Fitur:** Konsistensi Header Profil, Logo Kembali ke Peta, Layout Pesanan, Kontras Mode Gelap Cari, & Animasi Transisi Halaman
+- **Ringkasan:** Mengekstrak `ProfileButton` di `ProfileDrawer.tsx` dan menampilkannya di pojok kanan navbar/header seluruh halaman (`SearchClient`, `OrdersClient`, `komunitas`, `notifikasi`, `favorit`, `MenuManager`, `VendorDashboardClient`, `HomeMapClient`), menjadikan logo `cicipin` tautan kembali ke `/`, menata ulang header `/pesanan` dengan `/assets/logo_cicipin.png` di tengah serta `Pesanan Saya` dan `ProfileButton` di kanan, memperbaiki kontras mode gelap (`text-fg`) di `SearchClient.tsx`, dan meningkatkan animasi transisi halaman pada `PageTransition.tsx` (`y: 16 -> 0` + fade).
+- **Berkas Terkait:**
+  - `src/shared/shell/{ProfileDrawer,PageTransition,index}.ts[x]`
+  - `src/features/search/components/SearchClient.tsx`, `src/features/preorder/components/OrdersClient.tsx`
+  - `src/features/live-map/components/HomeMapClient.tsx`, `src/features/vendor-profile/components/VendorDashboardClient.tsx`, `src/features/menu/components/MenuManager.tsx`
+  - `src/app/(main)/{komunitas,notifikasi,favorit}/page.tsx`
+
 ### [2026-12-18 00:25 WIB] - Mervin - dev-mervin-foundation-radar
 
 - **Area/Fitur:** Sidebar Profil Geser, Posisi Notifikasi, Penyederhanaan Teks UX, & Kontras Mode Gelap

@@ -10,6 +10,7 @@ import {
   type NotificationItem,
 } from "@/features/notifications";
 import { Badge, CraftButton, CraftCard, Skeleton } from "@/shared/ui";
+import { ProfileButton } from "@/shared/shell";
 
 function getNotificationHref(item: NotificationItem): string | null {
   if ((item.type === "VENDOR_OPENED" || item.type === "VENDOR_SHARELOC") && item.vendorId) {
@@ -39,16 +40,19 @@ export default function NotificationsPage() {
             <Badge className="bg-cyan">{data.unreadCount} baru</Badge>
           ) : null}
         </div>
-        <CraftButton
-          type="button"
-          variant="secondary"
-          isLoading={markAllRead.isPending}
-          disabled={!data || data.unreadCount === 0}
-          onClick={() => markAllRead.mutate()}
-        >
-          <CheckCheck size={16} strokeWidth={2} className="mr-1.5" aria-hidden="true" />
-          Tandai semua dibaca
-        </CraftButton>
+        <div className="flex items-center gap-2">
+          <CraftButton
+            type="button"
+            variant="secondary"
+            isLoading={markAllRead.isPending}
+            disabled={!data || data.unreadCount === 0}
+            onClick={() => markAllRead.mutate()}
+          >
+            <CheckCheck size={16} strokeWidth={2} className="mr-1.5" aria-hidden="true" />
+            Tandai semua dibaca
+          </CraftButton>
+          <ProfileButton />
+        </div>
       </div>
 
       {isLoading ? (

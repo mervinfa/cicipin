@@ -11,6 +11,7 @@ import {
   Skeleton,
   StockLabel,
 } from "@/shared/ui";
+import { ProfileButton } from "@/shared/shell";
 import type { FoodCategory, MobilityType, StockStatus, VendorSummary } from "@/shared/contracts";
 
 type SearchResultItem = {
@@ -122,11 +123,14 @@ export function SearchClient() {
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 px-4 py-5 pb-24">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-xl font-bold text-ink">Cari Jajanan</h1>
-        <p className="text-sm text-muted">
-          Temukan UMKM terdekat berdasarkan menu, nama usaha, atau tag.
-        </p>
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex flex-col gap-1">
+          <h1 className="text-xl font-bold text-fg">Cari Jajanan</h1>
+          <p className="text-sm text-muted">
+            Temukan UMKM terdekat berdasarkan menu, nama usaha, atau tag.
+          </p>
+        </div>
+        <ProfileButton />
       </div>
 
       <CraftCard className="p-4">
@@ -241,7 +245,7 @@ export function SearchClient() {
 
       {!isLoading && !isError && submittedQuery.length >= 2 && data && data.items.length === 0 && (
         <CraftCard className="p-6 text-center">
-          <p className="text-base font-bold text-ink">Tidak ada hasil</p>
+          <p className="text-base font-bold text-fg">Tidak ada hasil</p>
           <p className="mt-1 text-sm text-muted">
             Coba kata kunci lain atau ubah filter kategori.
           </p>
@@ -255,7 +259,7 @@ export function SearchClient() {
               <CraftCard className="flex flex-col gap-2.5 p-4 transition-transform active:translate-x-[1px] active:translate-y-[1px]">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <h2 className="text-base font-bold text-ink">{vendor.businessName}</h2>
+                    <h2 className="text-base font-bold text-fg">{vendor.businessName}</h2>
                     <p className="text-xs text-muted">
                       {vendor.mobility === "MOBILE" ? "Pedagang Keliling" : "Warung Menetap"}
                       {vendor.distanceM !== null ? ` - ${vendor.distanceM} m` : ""}
@@ -265,10 +269,10 @@ export function SearchClient() {
                 </div>
 
                 {matchedItems.length > 0 && (
-                  <div className="flex flex-col gap-1.5 border-t-2 border-ink/10 pt-2">
+                  <div className="flex flex-col gap-1.5 border-t border-line pt-2">
                     {matchedItems.slice(0, 3).map((item) => (
                       <div key={item.id} className="flex items-center justify-between gap-2 text-xs">
-                        <span className="font-semibold text-ink">
+                        <span className="font-semibold text-fg">
                           {item.name} ({formatRupiah(item.price)})
                         </span>
                         <StockLabel tone={item.stockStatus} />

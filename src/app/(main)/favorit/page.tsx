@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Heart, MapPin } from "lucide-react";
 import { FavoriteButton, useFavorites } from "@/features/favorites";
 import { Badge, CraftButton, CraftCard, Skeleton } from "@/shared/ui";
+import { ProfileButton } from "@/shared/shell";
 
 export default function FavoritesPage() {
   const [page, setPage] = useState(1);
@@ -14,7 +15,10 @@ export default function FavoritesPage() {
     <main className="mx-auto max-w-2xl px-4 py-4 pb-24">
       <div className="mb-4 flex items-center justify-between gap-2">
         <h1 className="text-xl font-extrabold text-fg">UMKM Favorit</h1>
-        <Badge className="bg-pink">Ikuti Lapak</Badge>
+        <div className="flex items-center gap-2">
+          <Badge className="bg-pink">Ikuti Lapak</Badge>
+          <ProfileButton />
+        </div>
       </div>
 
       {isLoading ? (

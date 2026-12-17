@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Power, Radar, RefreshCw, Upload } from "lucide-react";
@@ -13,6 +14,7 @@ import {
   Skeleton,
   StockLabel,
 } from "@/shared/ui";
+import { ProfileButton } from "@/shared/shell";
 
 type VendorProfileData = {
   id: string;
@@ -334,13 +336,18 @@ export function VendorDashboardClient() {
     <main className="mx-auto max-w-2xl space-y-5 p-4">
       <header className="flex items-center justify-between border-b border-line pb-3">
         <div className="flex items-center gap-3">
-          <Logo />
+          <Link href="/" aria-label="Kembali ke Peta">
+            <Logo />
+          </Link>
           <div>
             <h1 className="text-lg font-extrabold text-fg">Dasbor Lapak</h1>
             <p className="text-xs font-medium text-muted">{vendor.businessName}</p>
           </div>
         </div>
-        <StockLabel tone={vendor.isOpen ? "BUKA" : "TUTUP"} />
+        <div className="flex items-center gap-2">
+          <StockLabel tone={vendor.isOpen ? "BUKA" : "TUTUP"} />
+          <ProfileButton />
+        </div>
       </header>
 
       {actionError && (

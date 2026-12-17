@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, Clock, RefreshCw, ShoppingBag, X } from "lucide-react";
+import { ProfileButton } from "@/shared/shell";
 import { Badge, CraftButton, CraftCard, Logo, Skeleton } from "@/shared/ui";
 
 type PreOrderItemDto = {
@@ -141,12 +142,20 @@ export function OrdersClient({ mode }: { mode: "CUSTOMER" | "VENDOR" }) {
 
   return (
     <main className="mx-auto max-w-2xl space-y-4 p-4 pb-24">
-      <header className="flex items-center justify-between border-b border-line pb-3">
-        <div className="flex items-center gap-3">
-          <Logo />
-          <h1 className="text-lg font-extrabold text-fg">
+      <header className="grid grid-cols-3 items-center border-b border-line pb-3">
+        <div />
+        <Link
+          href="/"
+          aria-label="Kembali ke Peta"
+          className="justify-self-center transition-transform active:scale-95"
+        >
+          <Logo variant="icon" className="size-11" />
+        </Link>
+        <div className="flex items-center gap-2 justify-self-end">
+          <h1 className="text-sm font-extrabold text-fg sm:text-base">
             {mode === "VENDOR" ? "Pesanan Masuk" : "Pesanan Saya"}
           </h1>
+          <ProfileButton />
         </div>
       </header>
 

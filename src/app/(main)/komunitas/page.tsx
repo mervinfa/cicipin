@@ -33,6 +33,7 @@ import {
   Logo,
   Skeleton,
 } from "@/shared/ui";
+import { ProfileButton } from "@/shared/shell";
 
 const DEFAULT_CENTER = { lat: -6.9932, lng: 110.4203 };
 
@@ -214,13 +215,18 @@ export default function CommunityPage() {
   return (
     <main className="mx-auto max-w-2xl px-4 py-4 pb-24">
       <header className="mb-4 flex items-center justify-between gap-2 border-b border-line pb-3">
-        <Logo />
-        {(locationStatus === "denied" || locationStatus === "error") && (
-          <CraftButton type="button" variant="accent" onClick={requestLocation}>
-            <MapPin size={16} strokeWidth={2} className="mr-1.5" aria-hidden="true" />
-            Gunakan Lokasi
-          </CraftButton>
-        )}
+        <Link href="/" aria-label="Kembali ke Peta">
+          <Logo />
+        </Link>
+        <div className="flex items-center gap-2">
+          {(locationStatus === "denied" || locationStatus === "error") && (
+            <CraftButton type="button" variant="accent" onClick={requestLocation}>
+              <MapPin size={16} strokeWidth={2} className="mr-1.5" aria-hidden="true" />
+              Gunakan Lokasi
+            </CraftButton>
+          )}
+          <ProfileButton />
+        </div>
       </header>
 
       {/* Composer bergaya Twitter / X */}

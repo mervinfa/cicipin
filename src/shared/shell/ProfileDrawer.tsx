@@ -1,10 +1,44 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { LogIn, LogOut, Pencil, User, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { signOut } from "next-auth/react";
 import { useMe } from "@/features/auth";
+
+export function ProfileButton({ side = "right" }: { side?: "left" | "right" }) {
+  const { data: me } = useMe();
+  const [open, setOpen] = useState(false);
+  const photoUrl = me?.vendor?.photoUrl;
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        aria-label={me ? `Menu profil ${me.name}` : "Menu profil"}
+        className="inline-flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full border border-line bg-card text-fg shadow-[var(--shadow-craft-sm)] transition-transform duration-150 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+      >
+        {photoUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={photoUrl}
+            alt={me.name}
+            className="h-full w-full object-cover"
+          />
+        ) : me ? (
+          <span className="flex h-full w-full items-center justify-center bg-cyan text-sm font-extrabold text-ink">
+            {me.name.slice(0, 1).toUpperCase()}
+          </span>
+        ) : (
+          <User size={18} strokeWidth={2} aria-hidden="true" />
+        )}
+      </button>
+      <ProfileDrawer open={open} onClose={() => setOpen(false)} side={side} />
+    </>
+  );
+}
 
 export function ProfileDrawer({
   open,
