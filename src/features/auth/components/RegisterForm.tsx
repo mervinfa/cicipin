@@ -141,8 +141,8 @@ export function RegisterForm() {
           <button
             type="button"
             onClick={() => setRole("CUSTOMER")}
-            className={`min-h-11 rounded-lg border-2 border-ink px-3 text-sm font-bold text-ink transition-colors duration-150 ${
-              role === "CUSTOMER" ? "bg-cyan" : "bg-white"
+            className={`min-h-11 rounded-xl border border-line px-3 text-sm font-bold transition-colors duration-150 ${
+              role === "CUSTOMER" ? "bg-cyan text-ink" : "bg-card text-fg"
             }`}
           >
             Pembeli
@@ -150,8 +150,8 @@ export function RegisterForm() {
           <button
             type="button"
             onClick={() => setRole("VENDOR")}
-            className={`min-h-11 rounded-lg border-2 border-ink px-3 text-sm font-bold text-ink transition-colors duration-150 ${
-              role === "VENDOR" ? "bg-cyan" : "bg-white"
+            className={`min-h-11 rounded-xl border border-line px-3 text-sm font-bold transition-colors duration-150 ${
+              role === "VENDOR" ? "bg-cyan text-ink" : "bg-card text-fg"
             }`}
           >
             Pedagang UMKM
@@ -190,7 +190,7 @@ export function RegisterForm() {
         />
 
         {role === "VENDOR" && (
-          <div className="space-y-4 rounded-xl border-2 border-ink bg-lemon p-4">
+          <div className="space-y-4 rounded-2xl border border-line bg-lemon p-4 text-ink">
             <h2 className="text-sm font-extrabold text-ink">Data Usaha Kuliner</h2>
 
             <CraftInput
@@ -210,7 +210,7 @@ export function RegisterForm() {
                 id="reg-cat"
                 value={category}
                 onChange={(e) => setCategory(e.target.value as FoodCategory)}
-                className="min-h-11 w-full rounded-lg border-2 border-ink bg-white px-3 text-sm font-medium text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                className="min-h-11 w-full rounded-xl border border-line bg-white px-3 text-sm font-medium text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
               >
                 {CATEGORY_OPTIONS.map((opt) => (
                   <option key={opt.value} value={opt.value}>
@@ -226,7 +226,7 @@ export function RegisterForm() {
                 <button
                   type="button"
                   onClick={() => setMobility("STATIONARY")}
-                  className={`min-h-11 rounded-lg border-2 border-ink px-3 text-xs font-bold text-ink ${
+                  className={`min-h-11 rounded-xl border border-line px-3 text-xs font-bold text-ink ${
                     mobility === "STATIONARY" ? "bg-cyan" : "bg-white"
                   }`}
                 >
@@ -235,7 +235,7 @@ export function RegisterForm() {
                 <button
                   type="button"
                   onClick={() => setMobility("MOBILE")}
-                  className={`min-h-11 rounded-lg border-2 border-ink px-3 text-xs font-bold text-ink ${
+                  className={`min-h-11 rounded-xl border border-line px-3 text-xs font-bold text-ink ${
                     mobility === "MOBILE" ? "bg-cyan" : "bg-white"
                   }`}
                 >
@@ -245,7 +245,7 @@ export function RegisterForm() {
             </div>
 
             {mobility === "STATIONARY" && (
-              <div className="space-y-2 rounded-lg border-2 border-ink bg-white p-3">
+              <div className="space-y-2 rounded-xl border border-line bg-white p-3">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-bold text-ink">Lokasi Tetap</span>
                   <CraftButton
@@ -311,7 +311,7 @@ export function RegisterForm() {
         {errorMsg && (
           <p
             role="alert"
-            className="rounded-lg border-2 border-danger bg-white px-3 py-2 text-xs font-bold text-danger"
+            className="rounded-xl border border-danger/60 bg-card px-3 py-2 text-xs font-bold text-danger"
           >
             {errorMsg}
           </p>
@@ -323,7 +323,7 @@ export function RegisterForm() {
 
         <p className="text-center text-sm font-medium text-muted">
           Sudah punya akun?{" "}
-          <Link href="/login" className="font-bold text-ink underline">
+          <Link href="/login" className="font-bold text-fg underline">
             Masuk di sini
           </Link>
         </p>

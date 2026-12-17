@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Heart, MapPin } from "lucide-react";
 import { FavoriteButton, useFavorites } from "@/features/favorites";
 import { Badge, CraftButton, CraftCard, Skeleton } from "@/shared/ui";
+import { ProfileButton } from "@/shared/shell";
 
 export default function FavoritesPage() {
   const [page, setPage] = useState(1);
@@ -13,8 +14,11 @@ export default function FavoritesPage() {
   return (
     <main className="mx-auto max-w-2xl px-4 py-4 pb-24">
       <div className="mb-4 flex items-center justify-between gap-2">
-        <h1 className="text-xl font-extrabold text-ink">UMKM Favorit</h1>
-        <Badge className="bg-pink">Ikuti Lapak</Badge>
+        <h1 className="text-xl font-extrabold text-fg">UMKM Favorit</h1>
+        <div className="flex items-center gap-2">
+          <Badge className="bg-pink">Ikuti Lapak</Badge>
+          <ProfileButton />
+        </div>
       </div>
 
       {isLoading ? (
@@ -34,7 +38,7 @@ export default function FavoritesPage() {
       ) : !data || data.items.length === 0 ? (
         <CraftCard className="flex flex-col items-center gap-2 py-8 text-center">
           <Heart size={24} strokeWidth={2} className="text-muted" aria-hidden="true" />
-          <p className="text-sm font-bold text-ink">Belum ada UMKM favorit</p>
+          <p className="text-sm font-bold text-fg">Belum ada UMKM favorit</p>
           <p className="text-xs text-muted">
             Simpan pedagang favorit agar mendapat notifikasi saat mereka buka atau menyalakan Live Radar.
           </p>
@@ -53,7 +57,7 @@ export default function FavoritesPage() {
                 <div className="flex flex-wrap items-center gap-2">
                   <Link
                     href={`/umkm/${vendor.id}`}
-                    className="truncate text-base font-extrabold text-ink underline-offset-2 hover:underline"
+                    className="truncate text-base font-extrabold text-fg underline-offset-2 hover:underline"
                   >
                     {vendor.businessName}
                   </Link>
@@ -70,7 +74,7 @@ export default function FavoritesPage() {
                 <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
                   <span>{vendor.mobility === "MOBILE" ? "Pedagang Keliling" : "Mangkal"}</span>
                   {vendor.location ? (
-                    <span className="inline-flex items-center gap-1 text-ink">
+                    <span className="inline-flex items-center gap-1 text-fg">
                       <MapPin size={14} strokeWidth={2} aria-hidden="true" />
                       Lokasi tersedia
                     </span>
