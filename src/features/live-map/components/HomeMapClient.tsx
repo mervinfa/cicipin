@@ -2,7 +2,16 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ChevronRight, MapPin, Radar, RefreshCw, User, X } from "lucide-react";
+import {
+  ChevronRight,
+  ExternalLink,
+  MapPin,
+  Navigation,
+  Radar,
+  RefreshCw,
+  User,
+  X,
+} from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useMe } from "@/features/auth";
 import type { FoodCategory, VendorSummary } from "@/shared/contracts";
@@ -10,6 +19,7 @@ import type { LatLng } from "@/shared/lib/geo";
 import { Badge, CraftCard, Logo, StockLabel, ThemeToggle } from "@/shared/ui";
 import { MapView } from "./MapView";
 import { useMapVendors } from "../hooks/useMapVendors";
+import { useRouteToVendor } from "../hooks/useRouteToVendor";
 import { useUserLocation } from "../hooks/useUserLocation";
 
 const DEFAULT_CENTER: LatLng = { lat: -6.9932, lng: 110.4203 };
@@ -22,6 +32,13 @@ const CATEGORIES: { value: FoodCategory | "ALL"; label: string }[] = [
   { value: "KUE_ROTI", label: "Kue & Roti" },
   { value: "LAINNYA", label: "Lainnya" },
 ];
+
+function formatDistance(meters: number): string {
+  if (meters >= 1000) {
+    return `${(meters / 1000).toFixed(1)} km`;
+  }
+  return `${meters} m`;
+}
 
 function ProfileLinkButton() {
   const { data: me } = useMe();
@@ -56,6 +73,7 @@ export function HomeMapClient() {
   const [category, setCategory] = useState<FoodCategory | undefined>(undefined);
   const [openOnly, setOpenOnly] = useState(false);
   const [selectedVendor, setSelectedVendor] = useState<VendorSummary | null>(null);
+  const [showRoute, setShowRoute] = useState(false);
 
   const activeCenter = location ?? DEFAULT_CENTER;
   const { vendors, isLoading, isError, refetch } = useMapVendors({
@@ -64,6 +82,22 @@ export function HomeMapClient() {
     category,
     openOnly,
   });
+
+  const routeQuery = useRouteToVendor(
+    activeCenter,
+    selectedVendor?.location ?? null,
+    showRoute,
+  );
+
+  function selectVendor(v: VendorSummary | null) {
+    setSelectedVendor(v);
+    setShowRoute(false);
+  }
+
+  const googleMapsUrl =
+    selectedVendor?.location
+      ? `https://www.google.com/maps/dir/?api=1&origin=${activeCenter.lat},${activeCenter.lng}&destination=${selectedVendor.location.lat},${selectedVendor.location.lng}`
+      : null;
 
   const filterBar = (
     <div className="flex items-center gap-2 overflow-x-auto pb-1 md:flex-wrap md:overflow-visible">
@@ -137,23 +171,18 @@ export function HomeMapClient() {
       {/* Panel Kiri Mode Web/Desktop ala Google Maps */}
       <aside
         aria-label="Panel kontrol peta"
-        className="hidden md:flex md:w-96 md:shrink-0 md:flex-col md:border-r md:border-line md:bg-card"
+        className="hidden md:flex md:w-88 lg:w-96 md:shrink-0 md:flex-col md:border-r md:border-line md:bg-card"
       >
         <div className="space-y-3 border-b border-line bg-nav p-4">
           <div className="flex items-center justify-between gap-2">
             <Logo className="text-3xl" />
-            <div className="flex items-center gap-2">
-              <ThemeToggle />
-              <ProfileLinkButton />
-            </div>
-          </div>
-
-          <div className="text-xs font-semibold text-muted">
-            {status === "granted"
-              ? "Lokasi aktif otomatis"
-              : status === "denied"
-                ? "Ketuk peta untuk pilih lokasi"
-                : "Mendeteksi lokasi..."}
+            <span className="text-xs font-semibold text-muted">
+              {status === "granted"
+                ? "Lokasi aktif otomatis"
+                : status === "denied"
+                  ? "Ketuk peta untuk pilih lokasi"
+                  : "Mendeteksi lokasi..."}
+            </span>
           </div>
 
           {filterBar}
@@ -194,7 +223,7 @@ export function HomeMapClient() {
                 initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.15, delay: Math.min(idx, 8) * 0.03 }}
-                onClick={() => setSelectedVendor(v)}
+                onClick={() => selectVendor(v)}
                 className={`w-full rounded-2xl border border-line p-3.5 text-left transition-colors ${
                   selected
                     ? "bg-lemon text-ink shadow-[var(--shadow-craft)]"
@@ -216,7 +245,7 @@ export function HomeMapClient() {
                   {v.distanceM !== null && (
                     <span className="inline-flex items-center gap-1">
                       <MapPin size={14} strokeWidth={2} aria-hidden="true" />
-                      {v.distanceM} m
+                      {formatDistance(v.distanceM)}
                     </span>
                   )}
                 </div>
@@ -232,7 +261,7 @@ export function HomeMapClient() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 12 }}
               transition={{ duration: 0.18 }}
-              className="border-t border-line bg-lemon p-4 text-ink"
+              className="space-y-2.5 border-t border-line bg-lemon p-4 text-ink"
             >
               <div className="flex items-center justify-between gap-2">
                 <h2 className="truncate text-sm font-extrabold text-ink">
@@ -241,15 +270,51 @@ export function HomeMapClient() {
                 <button
                   type="button"
                   aria-label="Tutup pilihan"
-                  onClick={() => setSelectedVendor(null)}
+                  onClick={() => selectVendor(null)}
                   className="inline-flex size-10 items-center justify-center rounded-full border border-line bg-white text-ink"
                 >
                   <X size={16} strokeWidth={2} aria-hidden="true" />
                 </button>
               </div>
+
+              {showRoute && routeQuery.data && (
+                <p className="rounded-xl border border-line bg-white px-3 py-2 text-xs font-bold text-ink">
+                  Estimasi rute: {formatDistance(routeQuery.data.distanceM)} (sekitar{" "}
+                  {routeQuery.data.durationMin} menit)
+                </p>
+              )}
+
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowRoute((prev) => !prev)}
+                  className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-line px-3 text-xs font-extrabold text-ink shadow-[var(--shadow-craft-sm)] ${
+                    showRoute ? "bg-cyan" : "bg-white"
+                  }`}
+                >
+                  <Navigation size={15} strokeWidth={2} aria-hidden="true" />
+                  {routeQuery.isFetching
+                    ? "Memuat..."
+                    : showRoute
+                      ? "Tutup Rute"
+                      : "Rute di Peta"}
+                </button>
+                {googleMapsUrl && (
+                  <a
+                    href={googleMapsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-line bg-white px-3 text-xs font-extrabold text-ink shadow-[var(--shadow-craft-sm)]"
+                  >
+                    <ExternalLink size={15} strokeWidth={2} aria-hidden="true" />
+                    Google Maps
+                  </a>
+                )}
+              </div>
+
               <Link
                 href={`/umkm/${selectedVendor.id}`}
-                className="mt-2 inline-flex min-h-11 w-full items-center justify-center gap-1 rounded-xl border border-line bg-tangerine px-4 text-sm font-extrabold text-ink shadow-[var(--shadow-craft-sm)]"
+                className="inline-flex min-h-11 w-full items-center justify-center gap-1 rounded-xl border border-line bg-tangerine px-4 text-sm font-extrabold text-ink shadow-[var(--shadow-craft-sm)]"
               >
                 Lihat Menu &amp; Detail
                 <ChevronRight size={16} strokeWidth={2} aria-hidden="true" />
@@ -265,7 +330,9 @@ export function HomeMapClient() {
           center={activeCenter}
           vendors={vendors}
           selectedVendorId={selectedVendor?.id ?? null}
-          onSelectVendor={(v) => setSelectedVendor(v)}
+          routePositions={showRoute ? routeQuery.data?.positions : undefined}
+          routeIsFallback={routeQuery.data?.isFallback ?? false}
+          onSelectVendor={(v) => selectVendor(v)}
           onPickLocation={(coords) => setLocation(coords)}
         />
 
@@ -313,7 +380,7 @@ export function HomeMapClient() {
                       {selectedVendor.distanceM !== null && (
                         <Badge tone="white">
                           <MapPin size={16} strokeWidth={2} className="mr-1" aria-hidden="true" />
-                          {selectedVendor.distanceM} m
+                          {formatDistance(selectedVendor.distanceM)}
                         </Badge>
                       )}
                     </div>
@@ -321,11 +388,46 @@ export function HomeMapClient() {
                   <button
                     type="button"
                     aria-label="Tutup detail"
-                    onClick={() => setSelectedVendor(null)}
+                    onClick={() => selectVendor(null)}
                     className="inline-flex size-10 items-center justify-center rounded-full border border-line bg-base text-fg"
                   >
                     <X size={18} strokeWidth={2} aria-hidden="true" />
                   </button>
+                </div>
+
+                {showRoute && routeQuery.data && (
+                  <p className="rounded-xl border border-line bg-lemon px-3 py-2 text-xs font-bold text-ink">
+                    Estimasi rute: {formatDistance(routeQuery.data.distanceM)} (sekitar{" "}
+                    {routeQuery.data.durationMin} menit)
+                  </p>
+                )}
+
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowRoute((prev) => !prev)}
+                    className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-line px-3 text-xs font-extrabold shadow-[var(--shadow-craft-sm)] ${
+                      showRoute ? "bg-cyan text-ink" : "bg-base text-fg"
+                    }`}
+                  >
+                    <Navigation size={15} strokeWidth={2} aria-hidden="true" />
+                    {routeQuery.isFetching
+                      ? "Memuat..."
+                      : showRoute
+                        ? "Tutup Rute"
+                        : "Rute di Peta"}
+                  </button>
+                  {googleMapsUrl && (
+                    <a
+                      href={googleMapsUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-line bg-base px-3 text-xs font-extrabold text-fg shadow-[var(--shadow-craft-sm)]"
+                    >
+                      <ExternalLink size={15} strokeWidth={2} aria-hidden="true" />
+                      Google Maps
+                    </a>
+                  )}
                 </div>
 
                 <Link

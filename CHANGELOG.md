@@ -15,6 +15,16 @@ Dokumen ini mencatat seluruh perubahan kode, skema, dan konfigurasi yang dilakuk
 
 ## Log Perubahan
 
+### [2026-12-17 21:58 WIB] - Mervin - dev-mervin-foundation-radar
+
+- **Area/Fitur:** Navbar Rail Desktop ala Google Maps dan Rute Pembeli ke Penjual
+- **Ringkasan:** Menambahkan `SideNav` rail di `(main)/layout.tsx` agar seluruh menu navigasi (Peta, Cari, Komunitas, Pesanan, Favorit, Notifikasi, serta Lapak untuk pedagang, ThemeToggle, dan Profil) tersedia di mode desktop. Menambahkan `useRouteToVendor` (OSRM dengan cadangan garis lurus Haversine), `Polyline` rute pada `MapViewInner.tsx`, serta tombol `Rute di Peta` dan `Google Maps` di `HomeMapClient.tsx`.
+- **Berkas Terkait:**
+  - `src/app/(main)/layout.tsx`
+  - `src/shared/shell/SideNav.tsx`
+  - `src/features/live-map/hooks/useRouteToVendor.ts`
+  - `src/features/live-map/components/{MapViewInner,HomeMapClient}.tsx`
+
 ### [2026-12-17 21:42 WIB] - Mervin - dev-mervin-foundation-radar
 
 - **Area/Fitur:** Penggantian Tile Peta ke OpenStreetMap Standar

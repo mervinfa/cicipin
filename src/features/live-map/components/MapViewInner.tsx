@@ -6,6 +6,7 @@ import { useEffect, useMemo } from "react";
 import {
   MapContainer,
   Marker,
+  Polyline,
   TileLayer,
   useMap,
   useMapEvents,
@@ -17,6 +18,8 @@ type MapViewInnerProps = {
   vendors?: VendorSummary[];
   center?: LatLng;
   selectedVendorId?: string | null;
+  routePositions?: [number, number][];
+  routeIsFallback?: boolean;
   onSelectVendor?: (vendor: VendorSummary) => void;
   onPickLocation?: (coords: LatLng) => void;
 };
@@ -65,11 +68,23 @@ function createVendorIcon(isOpen: boolean, isMobile: boolean, selected: boolean)
   });
 }
 
-function RecenterMap({ center }: { center: LatLng }) {
+function RecenterMap({
+  center,
+  routePositions,
+}: {
+  center: LatLng;
+  routePositions?: [number, number][];
+}) {
   const map = useMap();
+
   useEffect(() => {
+    if (routePositions && routePositions.length >= 2) {
+      map.fitBounds(routePositions, { padding: [48, 48], maxZoom: 16 });
+      return;
+    }
     map.setView([center.lat, center.lng]);
-  }, [center.lat, center.lng, map]);
+  }, [center.lat, center.lng, routePositions, map]);
+
   return null;
 }
 
@@ -92,6 +107,8 @@ export default function MapViewInner({
   vendors = [],
   center = DEFAULT_CENTER,
   selectedVendorId = null,
+  routePositions,
+  routeIsFallback = false,
   onSelectVendor,
   onPickLocation,
 }: MapViewInnerProps) {
@@ -118,8 +135,20 @@ export default function MapViewInner({
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
-      <RecenterMap center={center} />
+      <RecenterMap center={center} routePositions={routePositions} />
       <MapClickHandler onPickLocation={onPickLocation} />
+
+      {routePositions && routePositions.length >= 2 && (
+        <Polyline
+          positions={routePositions}
+          pathOptions={{
+            color: "#FFAE4C",
+            weight: 5,
+            opacity: 0.95,
+            ...(routeIsFallback ? { dashArray: "8 8" } : {}),
+          }}
+        />
+      )}
 
       <Marker position={[center.lat, center.lng]} icon={USER_PIN_ICON} />
 
