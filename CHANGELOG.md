@@ -15,6 +15,13 @@ Dokumen ini mencatat seluruh perubahan kode, skema, dan konfigurasi yang dilakuk
 
 ## Log Perubahan
 
+### [2026-12-17 23:35 WIB] - Mervin - dev-mervin-foundation-radar
+
+- **Area/Fitur:** Logo Header Mobile (`logo-cicipin-samping.png`)
+- **Ringkasan:** Memperbarui `Logo.tsx` varian `inline` agar memakai aset `/assets/logo-cicipin-samping.png` dengan ukuran `h-14` agar terlihat besar dan jelas di mode mobile, serta menambahkan `scale-125` pada `variant="icon"` di `SideNav`.
+- **Berkas Terkait:**
+  - `public/assets/logo-cicipin-samping.png`, `src/shared/ui/Logo.tsx`
+
 ### [2026-12-17 23:32 WIB] - Mervin - dev-mervin-foundation-radar
 
 - **Area/Fitur:** Penyesuaian Varian & Ukuran Logo (`inline`, `full`, `icon`)
