@@ -11,16 +11,19 @@ import {
   useMap,
   useMapEvents,
 } from "react-leaflet";
+import type { CrowdPinItem } from "@/features/crowd-pins";
 import type { FoodCategory, VendorSummary } from "@/shared/contracts";
 import { haversineMeters, type LatLng } from "@/shared/lib/geo";
 
 type MapViewInnerProps = {
   vendors?: VendorSummary[];
+  crowdPins?: CrowdPinItem[];
   center?: LatLng;
   selectedVendorId?: string | null;
   routePositions?: [number, number][];
   routeIsFallback?: boolean;
   onSelectVendor?: (vendor: VendorSummary) => void;
+  onSelectCrowdPin?: (pin: CrowdPinItem) => void;
   onPickLocation?: (coords: LatLng) => void;
 };
 
@@ -42,6 +45,15 @@ const USER_PIN_ICON = L.divIcon({
   html: `<div class="relative flex h-7 w-7 items-center justify-center">
     <span class="absolute inset-0 rounded-full border-2 border-ink bg-cyan/50 animate-[radar_2.2s_cubic-bezier(0,0,0.2,1)_infinite]"></span>
     <span class="relative h-4 w-4 rounded-full border-2 border-ink bg-cyan shadow-[1px_1px_0_0_#0F172A]"></span>
+  </div>`,
+});
+
+const CROWD_PIN_ICON = L.divIcon({
+  className: "bg-transparent border-0",
+  iconSize: [36, 36],
+  iconAnchor: [18, 18],
+  html: `<div class="flex h-9 w-9 items-center justify-center rounded-full border-2 border-dashed border-ink bg-tangerine text-ink shadow-sm">
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>
   </div>`,
 });
 
@@ -138,11 +150,13 @@ function MapClickHandler({
 
 const MapViewInner = memo(function MapViewInner({
   vendors = [],
+  crowdPins = [],
   center = DEFAULT_CENTER,
   selectedVendorId = null,
   routePositions,
   routeIsFallback = false,
   onSelectVendor,
+  onSelectCrowdPin,
   onPickLocation,
 }: MapViewInnerProps) {
   return (
@@ -194,6 +208,17 @@ const MapViewInner = memo(function MapViewInner({
           />
         );
       })}
+
+      {crowdPins.map((pin) => (
+        <Marker
+          key={`crowd-${pin.id}`}
+          position={[pin.lat, pin.lng]}
+          icon={CROWD_PIN_ICON}
+          eventHandlers={{
+            click: () => onSelectCrowdPin?.(pin),
+          }}
+        />
+      ))}
     </MapContainer>
   );
 });

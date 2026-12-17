@@ -15,6 +15,19 @@ Dokumen ini mencatat seluruh perubahan kode, skema, dan konfigurasi yang dilakuk
 
 ## Log Perubahan
 
+### [2026-12-18 05:25 WIB] - Adi - dev-adi
+
+- **Area/Fitur:** Perbaikan Layout Peta Mobile, ReviewForm Pesanan, Request Jajan & Laporan Warga di Peta, Sinkronisasi Favorit, dan Tautan UMKM di Komunitas
+- **Ringkasan:** Menghapus celah kosong di bawah peta dan di atas `BottomNav` pada tampilan mobile (`HomeMapClient.tsx`). Menambahkan `ReviewForm` pada pre-order berstatus `COMPLETED` di `OrdersClient.tsx`. Mengintegrasikan tombol dan sheet `RequestJajanCard`, `CrowdPinReportForm`, `CrowdPinStatusCard`, pin laporan warga di `MapViewInner.tsx`, serta `FavoriteButton` di peta utama. Menyinkronkan status awal `FavoriteButton` dengan `/api/favorites` dan menambahkan pilihan tautan nama pedagang (`vendorId`) pada form postingan di `/komunitas`.
+- **Berkas Terkait:**
+  - `src/features/live-map/components/HomeMapClient.tsx`
+  - `src/features/live-map/components/MapViewInner.tsx`
+  - `src/features/preorder/components/OrdersClient.tsx`
+  - `src/features/favorites/components/FavoriteButton.tsx`
+  - `src/features/favorites/hooks/useFavorites.ts`
+  - `src/app/(main)/komunitas/page.tsx`
+  - `CHANGELOG.md`
+
 ### [2026-12-18 01:38 WIB] - Mervin - dev-mervin-foundation-radar
 
 - **Area/Fitur:** Portal Drawer Profil, Menu di Profil, Scroll Komunitas, & Aturan Radar Keliling vs Menetap
