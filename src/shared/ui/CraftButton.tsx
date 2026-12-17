@@ -1,36 +1,50 @@
 "use client";
 
-import type { ButtonHTMLAttributes } from "react";
+import { cva, type VariantProps } from "class-variance-authority";
+import { motion, type HTMLMotionProps } from "motion/react";
+import { cn } from "@/shared/lib/cn";
 
-type CraftButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
-  variant?: "primary" | "secondary" | "accent";
-  isLoading?: boolean;
-};
+const craftButtonVariants = cva(
+  "inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border-2 border-ink px-4 py-2 text-sm font-bold text-ink shadow-[var(--shadow-craft)] transition-colors duration-150 active:shadow-[var(--shadow-craft-sm)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:pointer-events-none disabled:opacity-50",
+  {
+    variants: {
+      variant: {
+        primary: "bg-tangerine",
+        secondary: "bg-white",
+        accent: "bg-cyan",
+        pink: "bg-pink",
+        mint: "bg-mint",
+      },
+    },
+    defaultVariants: {
+      variant: "primary",
+    },
+  },
+);
+
+type CraftButtonProps = Omit<HTMLMotionProps<"button">, "children"> &
+  VariantProps<typeof craftButtonVariants> & {
+    isLoading?: boolean;
+    children: React.ReactNode;
+  };
 
 export function CraftButton({
-  variant = "primary",
+  variant,
   isLoading = false,
   disabled,
-  className = "",
+  className,
   children,
   ...props
 }: CraftButtonProps) {
-  const base =
-    "inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border-2 border-ink px-4 py-2 text-sm font-bold text-ink shadow-[var(--shadow-craft)] transition-transform duration-150 active:translate-x-0.5 active:translate-y-0.5 active:shadow-[var(--shadow-craft-sm)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:pointer-events-none disabled:opacity-50";
-
-  const bg = {
-    primary: "bg-tangerine",
-    secondary: "bg-white",
-    accent: "bg-cyan",
-  }[variant];
-
   return (
-    <button
+    <motion.button
+      whileTap={{ scale: 0.97, x: 2, y: 2 }}
+      transition={{ duration: 0.12 }}
       disabled={disabled || isLoading}
-      className={`${base} ${bg} ${className}`}
+      className={cn(craftButtonVariants({ variant }), className)}
       {...props}
     >
       {isLoading ? "Memproses..." : children}
-    </button>
+    </motion.button>
   );
 }

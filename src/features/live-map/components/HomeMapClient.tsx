@@ -1,11 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { ChevronRight, LocateFixed, MapPin, Radar, RefreshCw, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { animate } from "animejs";
+import { ChevronRight, MapPin, Radar, RefreshCw, User, X } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+import { useMe } from "@/features/auth";
 import type { FoodCategory, VendorSummary } from "@/shared/contracts";
 import type { LatLng } from "@/shared/lib/geo";
-import { Badge, CraftButton, CraftCard, Logo, StockLabel } from "@/shared/ui";
+import { Badge, CraftCard, Logo, StockLabel } from "@/shared/ui";
 import { MapView } from "./MapView";
 import { useMapVendors } from "../hooks/useMapVendors";
 import { useUserLocation } from "../hooks/useUserLocation";
@@ -21,11 +24,39 @@ const CATEGORIES: { value: FoodCategory | "ALL"; label: string }[] = [
   { value: "LAINNYA", label: "Lainnya" },
 ];
 
+function ProfileLinkButton() {
+  const { data: me } = useMe();
+  const photoUrl = me?.vendor?.photoUrl;
+
+  return (
+    <Link
+      href="/profil"
+      aria-label={me ? `Profil ${me.name}` : "Profil"}
+      className="inline-flex min-h-11 items-center gap-2 rounded-lg border-2 border-ink bg-white px-2.5 text-xs font-bold text-ink shadow-[var(--shadow-craft)] transition-transform duration-150 active:translate-x-0.5 active:translate-y-0.5 active:shadow-[var(--shadow-craft-sm)]"
+    >
+      {photoUrl ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={photoUrl}
+          alt={me.name}
+          className="size-6 rounded-full border border-ink object-cover"
+        />
+      ) : (
+        <span className="flex size-6 items-center justify-center rounded-full border border-ink bg-cyan text-[11px] font-extrabold text-ink">
+          {me ? me.name.slice(0, 1).toUpperCase() : <User size={14} strokeWidth={2} aria-hidden="true" />}
+        </span>
+      )}
+      <span>Profil</span>
+    </Link>
+  );
+}
+
 export function HomeMapClient() {
-  const { location, setLocation, status, requestLocation } = useUserLocation();
+  const { location, setLocation, status } = useUserLocation(true);
   const [category, setCategory] = useState<FoodCategory | undefined>(undefined);
   const [openOnly, setOpenOnly] = useState(false);
   const [selectedVendor, setSelectedVendor] = useState<VendorSummary | null>(null);
+  const countRef = useRef<HTMLSpanElement | null>(null);
 
   const activeCenter = location ?? DEFAULT_CENTER;
   const { vendors, isLoading, isError, refetch } = useMapVendors({
@@ -35,68 +66,72 @@ export function HomeMapClient() {
     openOnly,
   });
 
-  return (
-    <main className="relative flex h-[calc(100dvh-5rem)] flex-col bg-base md:h-[100dvh]">
-      <header className="z-20 border-b-2 border-ink bg-white px-4 py-3">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5">
-            <Logo />
-            <Badge tone="lemon">{vendors.length} lapak</Badge>
-          </div>
+  useEffect(() => {
+    const el = countRef.current;
+    if (!el) return;
+    if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
+    animate(el, {
+      scale: [0.92, 1.05, 1],
+      duration: 320,
+      ease: "outQuad",
+    });
+  }, [vendors.length]);
 
-          <div className="flex items-center gap-2">
-            <Link
-              href="/login"
-              className="inline-flex min-h-11 items-center rounded-lg border-2 border-ink bg-white px-3 text-xs font-bold text-ink shadow-[var(--shadow-craft)] transition-transform duration-150 active:translate-x-0.5 active:translate-y-0.5 active:shadow-[var(--shadow-craft-sm)]"
-            >
-              Masuk
-            </Link>
-            <CraftButton
-              type="button"
-              variant="accent"
-              onClick={requestLocation}
-              isLoading={status === "loading"}
-              className="px-3 text-xs"
-            >
-              <LocateFixed size={16} strokeWidth={2} className="mr-1.5" aria-hidden="true" />
-              Lokasi Saya
-            </CraftButton>
-          </div>
-        </div>
-
-        <div className="mt-2.5 flex items-center gap-2 overflow-x-auto pb-1">
-          {CATEGORIES.map((cat) => {
-            const active =
-              (cat.value === "ALL" && !category) || cat.value === category;
-            return (
-              <button
-                key={cat.value}
-                type="button"
-                onClick={() =>
-                  setCategory(cat.value === "ALL" ? undefined : cat.value)
-                }
-                className={`min-h-11 shrink-0 rounded-full border-2 border-ink px-3.5 text-xs font-bold text-ink transition-colors duration-150 ${
-                  active ? "bg-cyan" : "bg-white"
-                }`}
-              >
-                {cat.label}
-              </button>
-            );
-          })}
-          <button
+  const filterBar = (
+    <div className="flex items-center gap-2 overflow-x-auto pb-1 md:flex-wrap md:overflow-visible">
+      {CATEGORIES.map((cat) => {
+        const active =
+          (cat.value === "ALL" && !category) || cat.value === category;
+        return (
+          <motion.button
+            key={cat.value}
             type="button"
-            onClick={() => setOpenOnly((prev) => !prev)}
+            whileTap={{ scale: 0.96 }}
+            onClick={() =>
+              setCategory(cat.value === "ALL" ? undefined : cat.value)
+            }
             className={`min-h-11 shrink-0 rounded-full border-2 border-ink px-3.5 text-xs font-bold text-ink transition-colors duration-150 ${
-              openOnly ? "bg-mint" : "bg-white"
+              active ? "bg-cyan" : "bg-white"
             }`}
           >
-            Buka Saja
-          </button>
+            {cat.label}
+          </motion.button>
+        );
+      })}
+      <motion.button
+        type="button"
+        whileTap={{ scale: 0.96 }}
+        onClick={() => setOpenOnly((prev) => !prev)}
+        className={`min-h-11 shrink-0 rounded-full border-2 border-ink px-3.5 text-xs font-bold text-ink transition-colors duration-150 ${
+          openOnly ? "bg-mint" : "bg-white"
+        }`}
+      >
+        Buka Saja
+      </motion.button>
+    </div>
+  );
+
+  return (
+    <main className="relative flex h-[calc(100dvh-5rem)] flex-col bg-base md:h-[100dvh] md:flex-row">
+      {/* Header Mobile: Profil paling kiri, logo cicipin di sampingnya, jumlah lapak di kanan */}
+      <header className="z-20 border-b-2 border-ink bg-white px-4 py-3 md:hidden">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5">
+            <ProfileLinkButton />
+            <Logo />
+          </div>
+          <span ref={countRef} className="inline-flex">
+            <Badge tone="lemon">{vendors.length} lapak</Badge>
+          </span>
         </div>
+
+        <div className="mt-2.5">{filterBar}</div>
 
         {status === "denied" && (
           <p className="mt-2 rounded-lg border-2 border-ink bg-lemon px-3 py-2 text-xs font-semibold text-ink">
-            Izin lokasi ditolak. Ketuk titik mana saja di peta untuk memilih lokasi secara manual.
+            Izin lokasi ditolak. Ketuk titik mana saja di peta untuk memilih lokasi.
           </p>
         )}
 
@@ -115,6 +150,128 @@ export function HomeMapClient() {
         )}
       </header>
 
+      {/* Panel Kiri Mode Web/Desktop ala Google Maps */}
+      <aside
+        aria-label="Panel kontrol peta"
+        className="hidden md:flex md:w-96 md:shrink-0 md:flex-col md:border-r-2 md:border-ink md:bg-white"
+      >
+        <div className="space-y-3 border-b-2 border-ink p-4">
+          <div className="flex items-center justify-between gap-2">
+            <Logo className="text-3xl" />
+            <ProfileLinkButton />
+          </div>
+
+          <div className="flex items-center justify-between text-xs font-semibold text-muted">
+            <span>
+              {status === "granted"
+                ? "Lokasi aktif otomatis"
+                : status === "denied"
+                  ? "Ketuk peta untuk pilih lokasi"
+                  : "Mendeteksi lokasi..."}
+            </span>
+            <Badge tone="lemon">{vendors.length} lapak</Badge>
+          </div>
+
+          {filterBar}
+        </div>
+
+        <div className="flex-1 space-y-3 overflow-y-auto p-4">
+          {isError && (
+            <div className="flex items-center justify-between rounded-lg border-2 border-danger bg-white px-3 py-2 text-xs font-bold text-danger">
+              <span>Gagal memuat lapak.</span>
+              <button
+                type="button"
+                onClick={() => refetch()}
+                className="inline-flex min-h-11 items-center gap-1 underline"
+              >
+                Coba Lagi
+              </button>
+            </div>
+          )}
+
+          {isLoading && vendors.length === 0 && (
+            <p className="rounded-xl border-2 border-ink bg-lemon p-3 text-xs font-bold text-ink">
+              Memuat lapak terdekat...
+            </p>
+          )}
+
+          {!isLoading && !isError && vendors.length === 0 && (
+            <p className="rounded-xl border-2 border-dashed border-ink p-4 text-center text-xs font-semibold text-muted">
+              Belum ada lapak di sekitar titik ini.
+            </p>
+          )}
+
+          {vendors.map((v, idx) => {
+            const selected = selectedVendor?.id === v.id;
+            return (
+              <motion.button
+                key={v.id}
+                type="button"
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.15, delay: Math.min(idx, 8) * 0.03 }}
+                onClick={() => setSelectedVendor(v)}
+                className={`w-full rounded-xl border-2 border-ink p-3 text-left transition-colors ${
+                  selected
+                    ? "bg-lemon shadow-[var(--shadow-craft)]"
+                    : "bg-white hover:bg-base"
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="truncate text-sm font-extrabold text-ink">
+                    {v.businessName}
+                  </span>
+                  <StockLabel tone={v.isOpen ? "BUKA" : "TUTUP"} />
+                </div>
+                <div className="mt-2 flex flex-wrap items-center gap-2 text-xs font-semibold text-muted">
+                  <span>{v.mobility === "MOBILE" ? "Keliling" : "Menetap"}</span>
+                  {v.distanceM !== null && (
+                    <span className="inline-flex items-center gap-1 text-ink">
+                      <MapPin size={14} strokeWidth={2} aria-hidden="true" />
+                      {v.distanceM} m
+                    </span>
+                  )}
+                </div>
+              </motion.button>
+            );
+          })}
+        </div>
+
+        <AnimatePresence>
+          {selectedVendor && (
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 12 }}
+              transition={{ duration: 0.18 }}
+              className="border-t-2 border-ink bg-lemon p-4"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="truncate text-sm font-extrabold text-ink">
+                  {selectedVendor.businessName}
+                </h2>
+                <button
+                  type="button"
+                  aria-label="Tutup pilihan"
+                  onClick={() => setSelectedVendor(null)}
+                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border-2 border-ink bg-white text-ink"
+                >
+                  <X size={16} strokeWidth={2} aria-hidden="true" />
+                </button>
+              </div>
+              <Link
+                href={`/umkm/${selectedVendor.id}`}
+                className="mt-2 inline-flex min-h-11 w-full items-center justify-center gap-1 rounded-lg border-2 border-ink bg-tangerine px-4 text-sm font-extrabold text-ink shadow-[var(--shadow-craft)]"
+              >
+                Lihat Menu &amp; Detail
+                <ChevronRight size={16} strokeWidth={2} aria-hidden="true" />
+              </Link>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </aside>
+
+      {/* Area Peta Utama */}
       <div className="relative flex-1">
         <MapView
           center={activeCenter}
@@ -125,68 +282,75 @@ export function HomeMapClient() {
         />
 
         {isLoading && vendors.length === 0 && (
-          <div className="pointer-events-none absolute inset-x-4 top-4 rounded-xl border-2 border-ink bg-lemon px-4 py-3 text-center text-xs font-bold text-ink shadow-[var(--shadow-craft)]">
+          <div className="pointer-events-none absolute inset-x-4 top-4 rounded-xl border-2 border-ink bg-lemon px-4 py-3 text-center text-xs font-bold text-ink shadow-[var(--shadow-craft)] md:hidden">
             Memuat lapak terdekat...
           </div>
         )}
 
         {!isLoading && !isError && vendors.length === 0 && (
-          <div className="pointer-events-none absolute inset-x-4 top-4 rounded-xl border-2 border-ink bg-white px-4 py-3 text-center text-xs font-semibold text-muted shadow-[var(--shadow-craft)]">
+          <div className="pointer-events-none absolute inset-x-4 top-4 rounded-xl border-2 border-ink bg-white px-4 py-3 text-center text-xs font-semibold text-muted shadow-[var(--shadow-craft)] md:hidden">
             Belum ada lapak yang cocok di sekitar titik ini.
           </div>
         )}
 
-        {selectedVendor && (
-          <section
-            aria-label={`Ringkasan ${selectedVendor.businessName}`}
-            className="absolute inset-x-3 bottom-3 z-20 md:left-auto md:right-4 md:w-96"
-          >
-            <CraftCard className="flex flex-col gap-3">
-              <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="truncate text-base font-extrabold text-ink">
-                      {selectedVendor.businessName}
-                    </h2>
-                    <StockLabel tone={selectedVendor.isOpen ? "BUKA" : "TUTUP"} />
+        {/* Bottom Sheet Detail Singkat di Mobile */}
+        <AnimatePresence>
+          {selectedVendor && (
+            <motion.section
+              aria-label={`Ringkasan ${selectedVendor.businessName}`}
+              initial={{ opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 24 }}
+              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              className="absolute inset-x-3 bottom-3 z-20 md:hidden"
+            >
+              <CraftCard className="flex flex-col gap-3">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h2 className="truncate text-base font-extrabold text-ink">
+                        {selectedVendor.businessName}
+                      </h2>
+                      <StockLabel tone={selectedVendor.isOpen ? "BUKA" : "TUTUP"} />
+                    </div>
+                    <div className="mt-2 flex flex-wrap items-center gap-2">
+                      {selectedVendor.mobility === "MOBILE" ? (
+                        <Badge tone="tangerine">
+                          <Radar size={16} strokeWidth={2} className="mr-1" aria-hidden="true" />
+                          Keliling
+                        </Badge>
+                      ) : (
+                        <Badge tone="mint">Menetap</Badge>
+                      )}
+                      {selectedVendor.distanceM !== null && (
+                        <Badge tone="white">
+                          <MapPin size={16} strokeWidth={2} className="mr-1" aria-hidden="true" />
+                          {selectedVendor.distanceM} m
+                        </Badge>
+                      )}
+                    </div>
                   </div>
-                  <div className="mt-2 flex flex-wrap items-center gap-2">
-                    {selectedVendor.mobility === "MOBILE" ? (
-                      <Badge tone="tangerine">
-                        <Radar size={16} strokeWidth={2} className="mr-1" aria-hidden="true" />
-                        Keliling
-                      </Badge>
-                    ) : (
-                      <Badge tone="mint">Menetap</Badge>
-                    )}
-                    {selectedVendor.distanceM !== null && (
-                      <Badge tone="white">
-                        <MapPin size={16} strokeWidth={2} className="mr-1" aria-hidden="true" />
-                        {selectedVendor.distanceM} m
-                      </Badge>
-                    )}
-                  </div>
+                  <button
+                    type="button"
+                    aria-label="Tutup detail"
+                    onClick={() => setSelectedVendor(null)}
+                    className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border-2 border-ink bg-white text-ink"
+                  >
+                    <X size={20} strokeWidth={2} aria-hidden="true" />
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  aria-label="Tutup detail"
-                  onClick={() => setSelectedVendor(null)}
-                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border-2 border-ink bg-white text-ink"
-                >
-                  <X size={20} strokeWidth={2} aria-hidden="true" />
-                </button>
-              </div>
 
-              <Link
-                href={`/umkm/${selectedVendor.id}`}
-                className="inline-flex min-h-11 w-full items-center justify-center gap-1 rounded-lg border-2 border-ink bg-tangerine px-4 text-sm font-extrabold text-ink shadow-[var(--shadow-craft)] transition-transform duration-150 active:translate-x-0.5 active:translate-y-0.5 active:shadow-[var(--shadow-craft-sm)]"
-              >
-                Lihat Menu & Detail
-                <ChevronRight size={16} strokeWidth={2} aria-hidden="true" />
-              </Link>
-            </CraftCard>
-          </section>
-        )}
+                <Link
+                  href={`/umkm/${selectedVendor.id}`}
+                  className="inline-flex min-h-11 w-full items-center justify-center gap-1 rounded-lg border-2 border-ink bg-tangerine px-4 text-sm font-extrabold text-ink shadow-[var(--shadow-craft)]"
+                >
+                  Lihat Menu &amp; Detail
+                  <ChevronRight size={16} strokeWidth={2} aria-hidden="true" />
+                </Link>
+              </CraftCard>
+            </motion.section>
+          )}
+        </AnimatePresence>
       </div>
     </main>
   );

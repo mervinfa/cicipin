@@ -15,6 +15,16 @@ Dokumen ini mencatat seluruh perubahan kode, skema, dan konfigurasi yang dilakuk
 
 ## Log Perubahan
 
+### [2026-12-17 11:00 WIB] - Mervin - dev-mervin-foundation-radar
+
+- **Area/Fitur:** Tata Letak Google Maps Desktop, Header Mobile Auto-GPS, Profil & Edit Profil, serta Motion/Anime.js/shadcn
+- **Ringkasan:** Memperbarui `PRD.md` dan `TDD.md` untuk penggunaan `motion`, `animejs`, dan `shadcn/ui`. Menambahkan panel kontrol kiri ala Google Maps pada mode desktop, mengubah header mobile menjadi tombol `Profil` di paling kiri, menghapus tombol Lokasi Saya dan menggantinya dengan tracking lokasi otomatis saat membuka peta, menambahkan endpoint `PATCH /api/me` serta halaman `/profil` (tampilan foto & edit profil), dan menerapkan animasi `motion/react` serta `animejs`.
+- **Berkas Terkait:**
+  - `PRD.md`, `TDD.md`, `docs/PRD.md`, `docs/TDD.md`, `package.json`, `package-lock.json`
+  - `src/shared/lib/cn.ts`, `src/app/providers.tsx`, `src/shared/ui/CraftButton.tsx`, `src/shared/ui/CraftCard.tsx`
+  - `src/app/api/me/route.ts`, `src/features/auth/hooks/useMe.ts`, `src/features/auth/components/ProfileClient.tsx`, `src/app/(auth)/profil/page.tsx`, `src/features/auth/index.ts`
+  - `src/features/live-map/hooks/useUserLocation.ts`, `src/features/live-map/components/HomeMapClient.tsx`
+
 ### [2026-12-16 22:25 WIB] - Mervin - dev-mervin-foundation-radar
 
 - **Area/Fitur:** Migration Awal Database Supabase dan Constraint Geospasial
