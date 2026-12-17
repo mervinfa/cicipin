@@ -15,6 +15,13 @@ Dokumen ini mencatat seluruh perubahan kode, skema, dan konfigurasi yang dilakuk
 
 ## Log Perubahan
 
+### [2026-12-17 11:05 WIB] - Mervin - dev-mervin-foundation-radar
+
+- **Area/Fitur:** Ikon Pin Peta Leaflet (`Bike`, `Store`, dan Pin Lokasi Pengguna)
+- **Ringkasan:** Menambahkan ikon SVG statis `Bike` (pedagang keliling), `Store` (pedagang menetap), dan pin lokasi pengguna berdenyut `cyan` pada `MapViewInner.tsx` tanpa menyisipkan teks pengguna ke HTML `L.divIcon`.
+- **Berkas Terkait:**
+  - `src/features/live-map/components/MapViewInner.tsx`
+
 ### [2026-12-17 11:00 WIB] - Mervin - dev-mervin-foundation-radar
 
 - **Area/Fitur:** Tata Letak Google Maps Desktop, Header Mobile Auto-GPS, Profil & Edit Profil, serta Motion/Anime.js/shadcn
