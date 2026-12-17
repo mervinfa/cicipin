@@ -1,7 +1,7 @@
 # Cicipin: Technical Design Document (TDD)
 
 Versi: 2.0
-Stack: Next.js 15 (App Router), TypeScript strict, Tailwind CSS v4, Prisma ORM, PostgreSQL (Supabase), Auth.js v5 (NextAuth), Leaflet, TanStack Query v5, Zod, Lucide React, Vitest, Playwright. Package manager: `npm`.
+Stack: Next.js 15 (App Router), TypeScript strict, Tailwind CSS v4, shadcn/ui, Motion (`motion`), Anime.js (`animejs`), Prisma ORM, PostgreSQL (Supabase), Auth.js v5 (NextAuth), Leaflet, TanStack Query v5, Zod, Lucide React, Vitest, Playwright. Package manager: `npm`.
 
 Dokumen ini adalah sumber kebenaran untuk skema database, kontrak API, aturan lokasi, algoritma, dan komponen desain. Jika kode berbeda dari dokumen ini, perbarui dokumen dengan persetujuan tim terlebih dahulu, lalu ubah kode. Kebutuhan produk ada di `PRD.md`.
 
@@ -21,7 +21,7 @@ Dokumen ini adalah sumber kebenaran untuk skema database, kontrak API, aturan lo
 | 8 | Perubahan status pre-order hanya lewat `transitionPreOrder()` dengan `updateMany` bersyarat `where status = from` | Mencegah race condition |
 | 9 | Notifikasi dan pembaruan peta memakai polling (peta 20 detik, notifikasi 30 detik, detail pre-order 10 detik) | Tanpa infrastruktur WebSocket |
 | 10 | Server state hanya di TanStack Query, tidak disalin ke `useState` | Satu sumber data |
-| 11 | Animasi dengan CSS transition pada `transform` dan `opacity`. Framer Motion tidak dipakai kecuali disetujui tim | Dependensi lebih sedikit, 60fps |
+| 11 | Animasi menggunakan `Motion` (`motion/react`), `Anime.js` (`animejs`), dan transisi CSS pada `transform` dan `opacity`, menghormati `prefers-reduced-motion` | Interaksi halus dan konsisten di 60fps |
 | 12 | Upload dua langkah: `POST /api/uploads` mengembalikan URL, URL dikirim di body JSON | Validasi berkas terpusat |
 | 13 | Impor antarfitur hanya dari `index.ts` (client) dan `server.ts` (server) | Tiga developer bekerja paralel tanpa konflik |
 
@@ -679,7 +679,8 @@ $$);
 |-----------------|-------|------------|
 | `POST /api/auth/register` | Publik, 5/menit/IP | Buat akun, dan `Vendor` bila role `VENDOR` |
 | `POST /api/auth/callback/credentials` | Publik, 10/menit | Disediakan Auth.js |
-| `GET /api/me` | Auth | Profil dan `vendorId` |
+| `GET /api/me` | Auth | Profil, `vendorId`, dan ringkasan usaha |
+| `PATCH /api/me` | Auth | `{ name }` untuk ubah nama profil |
 
 ```json
 // POST /api/auth/register
@@ -1031,12 +1032,11 @@ Bottom bar pembeli: Peta (`Map`), Cari (`Search`), Komunitas (`MessagesSquare`),
 
 | Interaksi | Implementasi |
 |-----------|--------------|
-| Perpindahan tab | Fade `opacity` 150 ms |
-| Bottom sheet | `translateY`, 200 ms ease-out |
-| Marker peta | `L.divIcon` dengan animasi pada elemen anak, bukan kontainer yang diposisikan Leaflet |
-| Cincin radar | `transform: scale` dan `opacity`, 2 detik berulang |
-| Filter pencarian | Hasil lama dipertahankan (`placeholderData`), fade hasil baru |
-| Like dan favorit | `scale` 1 ke 1,15 ke 1, 150 ms |
+| Perpindahan tab & panel | `Motion` (`motion/react`), fade `opacity` 150 ms |
+| Bottom sheet & panel kiri | `Motion` `translateY` / `translateX`, 200 ms ease-out |
+| Marker peta & cincin radar | `L.divIcon` dengan `Anime.js` / CSS keyframe pada elemen anak (`transform: scale` dan `opacity`) |
+| Filter pencarian | Hasil lama dipertahankan (`placeholderData`), `Motion` fade hasil baru |
+| Like, favorit, dan tombol aksi | `Motion` `whileTap` / `scale` 1 ke 1,15 ke 1, 150 ms |
 
 ### 4.6 Leaflet SSR-Safe
 

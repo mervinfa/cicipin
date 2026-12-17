@@ -1,19 +1,34 @@
-# CHANGELOG: Catatan Perubahan Proyek Cicipin
+# CHANGELOG: Catatan Perubahan Mervin (Proyek Cicipin)
 
-Dokumen ini mencatat seluruh perubahan kode, skema, dan konfigurasi yang dilakukan oleh setiap anggota tim (**Mervin**, **Irsyad**, **Adi**) secara kronologis.
-
-## Aturan Penulisan Anti-Konflik
-
-1. **Baca Sebelum Bekerja:** Setiap developer dan AI Agent wajib membaca file ini terlebih dahulu sebelum memulai tugas baru untuk mengetahui status terkini di branch `staging`.
-2. **Urutan Penambahan:** Tambahkan entri baru tepat di bawah heading tanggal hari ini (bagian paling atas dari daftar log). Jangan mengedit entri milik anggota tim lain.
-3. **Tarik Sebelum Push:** Selalu jalankan `git pull origin staging` sebelum membuat PR ke `dev`. Jika terjadi konflik pada `CHANGELOG.md`, pertahankan semua blok entri dari setiap developer dan urutkan berdasarkan jam WIB terbaru di atas.
-4. **Format Baku Entri:**
-   - Baris header: `### [YYYY-MM-DD HH:mm WIB] - [Nama Developer] - [dev-nama-fitur]`
-   - Poin **Area/Fitur**, **Ringkasan**, dan **Berkas Terkait**.
+Dokumen ini mencatat perubahan kode, skema, dan konfigurasi yang dikerjakan oleh **Mervin** (`[M]`).
 
 ---
 
 ## Log Perubahan
+
+### [2026-12-17 11:10 WIB] - Mervin - dev-mervin-foundation-radar
+
+- **Area/Fitur:** Posisi Tombol Profil di Header Mobile
+- **Ringkasan:** Memindahkan tombol `Profil` ke pojok kanan atas header mobile pada `HomeMapClient.tsx`, dengan logo `cicipin` dan badge jumlah lapak di sebelah kiri.
+- **Berkas Terkait:**
+  - `src/features/live-map/components/HomeMapClient.tsx`
+
+### [2026-12-17 11:05 WIB] - Mervin - dev-mervin-foundation-radar
+
+- **Area/Fitur:** Ikon Pin Peta Leaflet (`Bike`, `Store`, dan Pin Lokasi Pengguna)
+- **Ringkasan:** Menambahkan ikon SVG statis `Bike` (pedagang keliling), `Store` (pedagang menetap), dan pin lokasi pengguna berdenyut `cyan` pada `MapViewInner.tsx` tanpa menyisipkan teks pengguna ke HTML `L.divIcon`.
+- **Berkas Terkait:**
+  - `src/features/live-map/components/MapViewInner.tsx`
+
+### [2026-12-17 11:00 WIB] - Mervin - dev-mervin-foundation-radar
+
+- **Area/Fitur:** Tata Letak Google Maps Desktop, Header Mobile Auto-GPS, Profil & Edit Profil, serta Motion/Anime.js/shadcn
+- **Ringkasan:** Memperbarui `PRD.md` dan `TDD.md` untuk penggunaan `motion`, `animejs`, dan `shadcn/ui`. Menambahkan panel kontrol kiri ala Google Maps pada mode desktop, mengubah header mobile menjadi tombol `Profil` di pojok kanan, menghapus tombol Lokasi Saya dan menggantinya dengan tracking lokasi otomatis saat membuka peta, menambahkan endpoint `PATCH /api/me` serta halaman `/profil` (tampilan foto & edit profil), dan menerapkan animasi `motion/react` serta `animejs`.
+- **Berkas Terkait:**
+  - `PRD.md`, `TDD.md`, `docs/PRD.md`, `docs/TDD.md`, `package.json`, `package-lock.json`
+  - `src/shared/lib/cn.ts`, `src/app/providers.tsx`, `src/shared/ui/CraftButton.tsx`, `src/shared/ui/CraftCard.tsx`
+  - `src/app/api/me/route.ts`, `src/features/auth/hooks/useMe.ts`, `src/features/auth/components/ProfileClient.tsx`, `src/app/(auth)/profil/page.tsx`, `src/features/auth/index.ts`
+  - `src/features/live-map/hooks/useUserLocation.ts`, `src/features/live-map/components/HomeMapClient.tsx`
 
 ### [2026-12-16 22:25 WIB] - Mervin - dev-mervin-foundation-radar
 
@@ -36,33 +51,6 @@ Dokumen ini mencatat seluruh perubahan kode, skema, dan konfigurasi yang dilakuk
   - `src/features/{auth,vendor-profile,live-map}/**`, `src/app/(auth)/**`, `src/app/(main)/page.tsx`, `src/app/(main)/vendor/dashboard/page.tsx`
   - `src/app/api/{auth,me,uploads,cron,map,vendors/me}/**`
   - `tests/unit/{geo,vendor-status,auth-schemas,storage}.test.ts`
-
-### [2026-12-16 22:30 WIB] - Adi - dev-adi-design-system-shell
-
-- **Area/Fitur:** Sistem Desain Art Craft / FigCraft, Tipografi, dan Shared UI Shell
-- **Ringkasan:** Mengonfigurasi token warna baru (`#9EF7FF`, `#FFFFAF`, `#FFAE4C`, `#D6FFE5`, `#FF9FD2`, `#0F172A`, `#FFFFFF`, `#F8FAFC`, `#64748B`, `#B91C1C`) dan bayangan hard-offset `shadow-craft` di `globals.css`. Menambahkan konfigurasi font lokal `TokyoMatcha.woff2` khusus komponen `Logo` ("cicipin") dan `Plus Jakarta Sans` untuk tipografi global. Membangun komponen dasar `CraftCard`, `CraftButton`, `CraftInput`, `Badge`, `StockLabel`, `BottomSheet`, `Skeleton`, dan navigasi `BottomNav`.
-- **Berkas Terkait:**
-  - `src/app/globals.css`
-  - `src/shared/fonts/index.ts`
-  - `src/shared/fonts/TokyoMatcha.woff2`
-  - `src/shared/ui/Logo.tsx`
-  - `src/shared/ui/CraftCard.tsx`
-  - `src/shared/ui/CraftButton.tsx`
-  - `src/shared/ui/CraftInput.tsx`
-  - `src/shared/ui/Badge.tsx`
-  - `src/shared/ui/StockLabel.tsx`
-  - `src/shared/ui/BottomSheet.tsx`
-  - `src/shared/ui/Skeleton.tsx`
-  - `src/shared/shell/BottomNav.tsx`
-
-### [2026-12-16 21:15 WIB] - Irsyad - dev-irsyad-search-ranking-seed
-
-- **Area/Fitur:** Algoritma Peringkat Pencarian & Data Seed Menu
-- **Ringkasan:** Mengimplementasikan fungsi murni `rankSearchCandidates` dengan bobot status buka (100), kecocokan kata kunci (50), jarak Haversine (40), serta penalti status stok 3 tingkat (`TERSEDIA` 1.0, `MENIPIS` 0.9, `HABIS` 0.5). Menambahkan unit test `U-RNK-01` sampai `U-RNK-04` dan menyiapkan data seed UMKM kuliner realistis.
-- **Berkas Terkait:**
-  - `src/features/search/server/ranking.ts`
-  - `tests/unit/search/ranking.test.ts`
-  - `prisma/seed.ts`
 
 ### [2026-12-16 20:00 WIB] - Mervin - dev-mervin-foundation-ci
 
