@@ -15,6 +15,13 @@ Dokumen ini mencatat seluruh perubahan kode, skema, dan konfigurasi yang dilakuk
 
 ## Log Perubahan
 
+### [2026-12-17 23:52 WIB] - Mervin - dev-mervin-foundation-radar
+
+- **Area/Fitur:** Header Halaman Komunitas
+- **Ringkasan:** Menghapus teks judul `Komunitas` dan tombol `Lokasi Aktif` dari header `/komunitas` agar hanya menampilkan logo (serta tombol `Gunakan Lokasi` hanya saat izin lokasi ditolak/galat).
+- **Berkas Terkait:**
+  - `src/app/(main)/komunitas/page.tsx`
+
 ### [2026-12-17 23:48 WIB] - Mervin - dev-mervin-foundation-radar
 
 - **Area/Fitur:** Penyederhanaan Navigasi Desktop & Panel Mengambang Peta
