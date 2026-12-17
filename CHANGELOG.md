@@ -15,6 +15,13 @@ Dokumen ini mencatat seluruh perubahan kode, skema, dan konfigurasi yang dilakuk
 
 ## Log Perubahan
 
+### [2026-12-18 01:12 WIB] - Mervin - dev-mervin-foundation-radar
+
+- **Area/Fitur:** Konsistensi Tipografi Plus Jakarta Sans
+- **Ringkasan:** Memastikan `html`, `body`, `input`, `textarea`, `select`, dan `button` selalu mewarisi `--font-sans` (Plus Jakarta Sans) di `globals.css`, serta mengganti `font-mono` pada timer Live Radar di `VendorDashboardClient.tsx` menjadi `font-sans`.
+- **Berkas Terkait:**
+  - `src/app/globals.css`, `src/features/vendor-profile/components/VendorDashboardClient.tsx`
+
 ### [2026-12-18 01:05 WIB] - Mervin - dev-mervin-foundation-radar
 
 - **Area/Fitur:** Pemisahan Edit Profil Pribadi vs Dasbor Usaha, Update Lokasi Radar Pedagang Keliling, & Header Pesanan/Dasbor

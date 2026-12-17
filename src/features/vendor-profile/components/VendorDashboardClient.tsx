@@ -393,7 +393,7 @@ export function VendorDashboardClient() {
                   Sisa waktu siaran
                 </span>
                 <span
-                  className="font-mono text-4xl font-extrabold tabular-nums text-ink"
+                  className="font-sans text-4xl font-extrabold tabular-nums text-ink"
                   role="timer"
                   aria-live="off"
                 >

@@ -64,11 +64,18 @@
 }
 
 @layer base {
-  html {
+  html,
+  body {
     background: var(--c-base);
     color: var(--c-fg);
     font-family: var(--font-sans);
     transition: background-color 200ms ease, color 200ms ease;
+  }
+  input,
+  textarea,
+  select,
+  button {
+    font-family: inherit;
   }
   @media (prefers-reduced-motion: reduce) {
     *,
