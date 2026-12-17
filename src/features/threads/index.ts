@@ -1,3 +1,10 @@
-// Ekspor publik client untuk fitur threads.
-export {};
-
+export {
+  useCreateThread,
+  useCreateThreadReply,
+  useDeleteThread,
+  useThreadReplies,
+  useThreads,
+  useToggleThreadLike,
+  type ThreadItem,
+  type ThreadReplyItem,
+} from "./hooks/useThreads";

@@ -68,6 +68,18 @@ Dokumen ini mencatat seluruh perubahan kode, skema, dan konfigurasi yang dilakuk
   - `prisma/migrations/20261216152202_init/migration.sql`
   - `prisma/migrations/20261216152255_constraints_and_geo_index/migration.sql`
 
+### [2026-12-16 22:20 WIB] - Adi - dev-adi
+
+- **Area/Fitur:** Shared UI/Shell lanjutan, Notifikasi, Favorit, Forum Komunitas, Request Jajan & Demand Heatmap, Crowdsourced Pin, dan Ulasan Terverifikasi
+- **Ringkasan:** Melengkapi komponen `BottomSheet`, `Toast`, `SideNav`, dan `PageTransition`. Mengimplementasikan seluruh fitur milik Adi beserta service server, validasi Zod `.strict()`, rate limit, proteksi privasi grid (`0.0025` derajat), API routes, hooks TanStack Query, halaman UI (`notifikasi`, `favorit`, `komunitas`, `vendor/permintaan`), serta unit test (`U-GEO-03`, `U-NTF-01`, dan validasi skema).
+- **Berkas Terkait:**
+  - `src/shared/ui/{BottomSheet,Toast,index}.ts`, `src/shared/shell/{SideNav,PageTransition,index}.ts`
+  - `src/features/{notifications,favorites,threads,demand,crowd-pins,reviews}/**`
+  - `src/app/api/{notifications,favorites,threads,demand-pins,crowd-pins,reviews}/**`
+  - `src/app/api/map/{demand,pins}/route.ts`, `src/app/api/vendors/[id]/{favorite,reviews}/route.ts`
+  - `src/app/(main)/{notifikasi,favorit,komunitas,vendor/permintaan}/page.tsx`
+  - `tests/unit/demand/grid-cell.test.ts`, `tests/unit/notifications/cooldown.test.ts`, `tests/unit/adi-schemas.test.ts`
+
 ### [2026-12-16 21:00 WIB] - Mervin - dev-mervin-foundation-radar
 
 - **Area/Fitur:** Pembaruan Konvensi Branch, Fondasi v2.0, Auth, Profil UMKM, Upload Gambar, Live Radar, dan Peta Leaflet
