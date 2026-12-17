@@ -44,7 +44,7 @@ export function SideNav({ role = "CUSTOMER" }: SideNavProps) {
   return (
     <aside
       aria-label="Navigasi samping"
-      className="hidden w-56 shrink-0 flex-col gap-4 border-r-2 border-ink bg-white p-4 md:flex"
+      className="hidden w-56 shrink-0 flex-col gap-4 border-r border-line bg-card p-4 md:flex"
     >
       <Link href="/" className="inline-flex min-h-11 items-center px-2">
         <Logo />
@@ -58,13 +58,15 @@ export function SideNav({ role = "CUSTOMER" }: SideNavProps) {
               <li key={item.href} className="relative">
                 <Link
                   href={item.href}
-                  className="relative flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-sm font-bold text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                  className={`relative flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-sm font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${
+                    active ? "text-ink" : "text-fg hover:bg-base"
+                  }`}
                 >
                   {active && (
                     <motion.span
                       layoutId="side-nav-active"
                       transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                      className="absolute inset-0 rounded-lg border-2 border-ink bg-cyan shadow-[var(--shadow-craft-sm)]"
+                      className="absolute inset-0 rounded-xl border border-line bg-cyan shadow-[var(--shadow-craft-sm)]"
                       aria-hidden="true"
                     />
                   )}

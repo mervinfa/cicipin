@@ -8,4 +8,5 @@ export { Input } from "./Input";
 export { Logo } from "./Logo";
 export { Skeleton } from "./Skeleton";
 export { StockLabel } from "./StockLabel";
+export { ThemeToggle } from "./ThemeToggle";
 export { Toast } from "./Toast";

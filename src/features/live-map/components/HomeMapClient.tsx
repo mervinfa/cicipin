@@ -8,7 +8,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useMe } from "@/features/auth";
 import type { FoodCategory, VendorSummary } from "@/shared/contracts";
 import type { LatLng } from "@/shared/lib/geo";
-import { Badge, CraftCard, Logo, StockLabel } from "@/shared/ui";
+import { Badge, CraftCard, Logo, StockLabel, ThemeToggle } from "@/shared/ui";
 import { MapView } from "./MapView";
 import { useMapVendors } from "../hooks/useMapVendors";
 import { useUserLocation } from "../hooks/useUserLocation";
@@ -32,21 +32,22 @@ function ProfileLinkButton() {
     <Link
       href="/profil"
       aria-label={me ? `Profil ${me.name}` : "Profil"}
-      className="inline-flex min-h-11 items-center gap-2 rounded-lg border-2 border-ink bg-white px-2.5 text-xs font-bold text-ink shadow-[var(--shadow-craft)] transition-transform duration-150 active:translate-x-0.5 active:translate-y-0.5 active:shadow-[var(--shadow-craft-sm)]"
+      className="inline-flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full border border-line bg-card text-fg shadow-[var(--shadow-craft-sm)] transition-transform duration-150 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
     >
       {photoUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={photoUrl}
           alt={me.name}
-          className="size-6 rounded-full border border-ink object-cover"
+          className="h-full w-full object-cover"
         />
-      ) : (
-        <span className="flex size-6 items-center justify-center rounded-full border border-ink bg-cyan text-[11px] font-extrabold text-ink">
-          {me ? me.name.slice(0, 1).toUpperCase() : <User size={14} strokeWidth={2} aria-hidden="true" />}
+      ) : me ? (
+        <span className="flex h-full w-full items-center justify-center bg-cyan text-sm font-extrabold text-ink">
+          {me.name.slice(0, 1).toUpperCase()}
         </span>
+      ) : (
+        <User size={18} strokeWidth={2} aria-hidden="true" />
       )}
-      <span>Profil</span>
     </Link>
   );
 }
@@ -69,7 +70,10 @@ export function HomeMapClient() {
   useEffect(() => {
     const el = countRef.current;
     if (!el) return;
-    if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
       return;
     }
     animate(el, {
@@ -92,8 +96,8 @@ export function HomeMapClient() {
             onClick={() =>
               setCategory(cat.value === "ALL" ? undefined : cat.value)
             }
-            className={`min-h-11 shrink-0 rounded-full border-2 border-ink px-3.5 text-xs font-bold text-ink transition-colors duration-150 ${
-              active ? "bg-cyan" : "bg-white"
+            className={`min-h-11 shrink-0 rounded-full border border-line px-3.5 text-xs font-bold transition-colors duration-150 ${
+              active ? "bg-cyan text-ink" : "bg-card text-fg hover:bg-base"
             }`}
           >
             {cat.label}
@@ -104,8 +108,8 @@ export function HomeMapClient() {
         type="button"
         whileTap={{ scale: 0.96 }}
         onClick={() => setOpenOnly((prev) => !prev)}
-        className={`min-h-11 shrink-0 rounded-full border-2 border-ink px-3.5 text-xs font-bold text-ink transition-colors duration-150 ${
-          openOnly ? "bg-mint" : "bg-white"
+        className={`min-h-11 shrink-0 rounded-full border border-line px-3.5 text-xs font-bold transition-colors duration-150 ${
+          openOnly ? "bg-mint text-ink" : "bg-card text-fg hover:bg-base"
         }`}
       >
         Buka Saja
@@ -115,8 +119,8 @@ export function HomeMapClient() {
 
   return (
     <main className="relative flex h-[calc(100dvh-5rem)] flex-col bg-base md:h-[100dvh] md:flex-row">
-      {/* Header Mobile: logo cicipin + jumlah lapak di kiri, Profil di pojok kanan */}
-      <header className="z-20 border-b-2 border-ink bg-white px-4 py-3 md:hidden">
+      {/* Header Mobile: logo cicipin + jumlah lapak di kiri, toggle tema & avatar profil bulat di pojok kanan */}
+      <header className="z-20 border-b border-line bg-card/95 backdrop-blur-md px-4 py-3 md:hidden">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
             <Logo />
@@ -124,19 +128,22 @@ export function HomeMapClient() {
               <Badge tone="lemon">{vendors.length} lapak</Badge>
             </span>
           </div>
-          <ProfileLinkButton />
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <ProfileLinkButton />
+          </div>
         </div>
 
         <div className="mt-2.5">{filterBar}</div>
 
         {status === "denied" && (
-          <p className="mt-2 rounded-lg border-2 border-ink bg-lemon px-3 py-2 text-xs font-semibold text-ink">
+          <p className="mt-2 rounded-xl border border-line bg-lemon px-3 py-2 text-xs font-semibold text-ink">
             Izin lokasi ditolak. Ketuk titik mana saja di peta untuk memilih lokasi.
           </p>
         )}
 
         {isError && (
-          <div className="mt-2 flex items-center justify-between rounded-lg border-2 border-danger bg-white px-3 py-2 text-xs font-bold text-danger">
+          <div className="mt-2 flex items-center justify-between rounded-xl border border-danger/60 bg-card px-3 py-2 text-xs font-bold text-danger">
             <span>Gagal memuat lapak terdekat.</span>
             <button
               type="button"
@@ -153,12 +160,15 @@ export function HomeMapClient() {
       {/* Panel Kiri Mode Web/Desktop ala Google Maps */}
       <aside
         aria-label="Panel kontrol peta"
-        className="hidden md:flex md:w-96 md:shrink-0 md:flex-col md:border-r-2 md:border-ink md:bg-white"
+        className="hidden md:flex md:w-96 md:shrink-0 md:flex-col md:border-r md:border-line md:bg-card"
       >
-        <div className="space-y-3 border-b-2 border-ink p-4">
+        <div className="space-y-3 border-b border-line p-4">
           <div className="flex items-center justify-between gap-2">
             <Logo className="text-3xl" />
-            <ProfileLinkButton />
+            <div className="flex items-center gap-2">
+              <ThemeToggle />
+              <ProfileLinkButton />
+            </div>
           </div>
 
           <div className="flex items-center justify-between text-xs font-semibold text-muted">
@@ -175,9 +185,9 @@ export function HomeMapClient() {
           {filterBar}
         </div>
 
-        <div className="flex-1 space-y-3 overflow-y-auto p-4">
+        <div className="flex-1 space-y-2.5 overflow-y-auto p-4">
           {isError && (
-            <div className="flex items-center justify-between rounded-lg border-2 border-danger bg-white px-3 py-2 text-xs font-bold text-danger">
+            <div className="flex items-center justify-between rounded-xl border border-danger/60 bg-card px-3 py-2 text-xs font-bold text-danger">
               <span>Gagal memuat lapak.</span>
               <button
                 type="button"
@@ -190,13 +200,13 @@ export function HomeMapClient() {
           )}
 
           {isLoading && vendors.length === 0 && (
-            <p className="rounded-xl border-2 border-ink bg-lemon p-3 text-xs font-bold text-ink">
+            <p className="rounded-2xl border border-line bg-lemon p-3 text-xs font-bold text-ink">
               Memuat lapak terdekat...
             </p>
           )}
 
           {!isLoading && !isError && vendors.length === 0 && (
-            <p className="rounded-xl border-2 border-dashed border-ink p-4 text-center text-xs font-semibold text-muted">
+            <p className="rounded-2xl border border-dashed border-line p-4 text-center text-xs font-semibold text-muted">
               Belum ada lapak di sekitar titik ini.
             </p>
           )}
@@ -211,22 +221,26 @@ export function HomeMapClient() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.15, delay: Math.min(idx, 8) * 0.03 }}
                 onClick={() => setSelectedVendor(v)}
-                className={`w-full rounded-xl border-2 border-ink p-3 text-left transition-colors ${
+                className={`w-full rounded-2xl border border-line p-3.5 text-left transition-colors ${
                   selected
-                    ? "bg-lemon shadow-[var(--shadow-craft)]"
-                    : "bg-white hover:bg-base"
+                    ? "bg-lemon text-ink shadow-[var(--shadow-craft)]"
+                    : "bg-card text-fg hover:bg-base"
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="truncate text-sm font-extrabold text-ink">
+                  <span className="truncate text-sm font-extrabold">
                     {v.businessName}
                   </span>
                   <StockLabel tone={v.isOpen ? "BUKA" : "TUTUP"} />
                 </div>
-                <div className="mt-2 flex flex-wrap items-center gap-2 text-xs font-semibold text-muted">
+                <div
+                  className={`mt-2 flex flex-wrap items-center gap-2 text-xs font-semibold ${
+                    selected ? "text-ink/80" : "text-muted"
+                  }`}
+                >
                   <span>{v.mobility === "MOBILE" ? "Keliling" : "Menetap"}</span>
                   {v.distanceM !== null && (
-                    <span className="inline-flex items-center gap-1 text-ink">
+                    <span className="inline-flex items-center gap-1">
                       <MapPin size={14} strokeWidth={2} aria-hidden="true" />
                       {v.distanceM} m
                     </span>
@@ -244,7 +258,7 @@ export function HomeMapClient() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 12 }}
               transition={{ duration: 0.18 }}
-              className="border-t-2 border-ink bg-lemon p-4"
+              className="border-t border-line bg-lemon p-4 text-ink"
             >
               <div className="flex items-center justify-between gap-2">
                 <h2 className="truncate text-sm font-extrabold text-ink">
@@ -254,14 +268,14 @@ export function HomeMapClient() {
                   type="button"
                   aria-label="Tutup pilihan"
                   onClick={() => setSelectedVendor(null)}
-                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border-2 border-ink bg-white text-ink"
+                  className="inline-flex size-10 items-center justify-center rounded-full border border-line bg-white text-ink"
                 >
                   <X size={16} strokeWidth={2} aria-hidden="true" />
                 </button>
               </div>
               <Link
                 href={`/umkm/${selectedVendor.id}`}
-                className="mt-2 inline-flex min-h-11 w-full items-center justify-center gap-1 rounded-lg border-2 border-ink bg-tangerine px-4 text-sm font-extrabold text-ink shadow-[var(--shadow-craft)]"
+                className="mt-2 inline-flex min-h-11 w-full items-center justify-center gap-1 rounded-xl border border-line bg-tangerine px-4 text-sm font-extrabold text-ink shadow-[var(--shadow-craft-sm)]"
               >
                 Lihat Menu &amp; Detail
                 <ChevronRight size={16} strokeWidth={2} aria-hidden="true" />
@@ -282,13 +296,13 @@ export function HomeMapClient() {
         />
 
         {isLoading && vendors.length === 0 && (
-          <div className="pointer-events-none absolute inset-x-4 top-4 rounded-xl border-2 border-ink bg-lemon px-4 py-3 text-center text-xs font-bold text-ink shadow-[var(--shadow-craft)] md:hidden">
+          <div className="pointer-events-none absolute inset-x-4 top-4 rounded-2xl border border-line bg-lemon px-4 py-3 text-center text-xs font-bold text-ink shadow-[var(--shadow-craft)] md:hidden">
             Memuat lapak terdekat...
           </div>
         )}
 
         {!isLoading && !isError && vendors.length === 0 && (
-          <div className="pointer-events-none absolute inset-x-4 top-4 rounded-xl border-2 border-ink bg-white px-4 py-3 text-center text-xs font-semibold text-muted shadow-[var(--shadow-craft)] md:hidden">
+          <div className="pointer-events-none absolute inset-x-4 top-4 rounded-2xl border border-line bg-card px-4 py-3 text-center text-xs font-semibold text-muted shadow-[var(--shadow-craft)] md:hidden">
             Belum ada lapak yang cocok di sekitar titik ini.
           </div>
         )}
@@ -308,7 +322,7 @@ export function HomeMapClient() {
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="truncate text-base font-extrabold text-ink">
+                      <h2 className="truncate text-base font-extrabold text-fg">
                         {selectedVendor.businessName}
                       </h2>
                       <StockLabel tone={selectedVendor.isOpen ? "BUKA" : "TUTUP"} />
@@ -334,15 +348,15 @@ export function HomeMapClient() {
                     type="button"
                     aria-label="Tutup detail"
                     onClick={() => setSelectedVendor(null)}
-                    className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border-2 border-ink bg-white text-ink"
+                    className="inline-flex size-10 items-center justify-center rounded-full border border-line bg-base text-fg"
                   >
-                    <X size={20} strokeWidth={2} aria-hidden="true" />
+                    <X size={18} strokeWidth={2} aria-hidden="true" />
                   </button>
                 </div>
 
                 <Link
                   href={`/umkm/${selectedVendor.id}`}
-                  className="inline-flex min-h-11 w-full items-center justify-center gap-1 rounded-lg border-2 border-ink bg-tangerine px-4 text-sm font-extrabold text-ink shadow-[var(--shadow-craft)]"
+                  className="inline-flex min-h-11 w-full items-center justify-center gap-1 rounded-xl border border-line bg-tangerine px-4 text-sm font-extrabold text-ink shadow-[var(--shadow-craft-sm)]"
                 >
                   Lihat Menu &amp; Detail
                   <ChevronRight size={16} strokeWidth={2} aria-hidden="true" />

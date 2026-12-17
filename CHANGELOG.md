@@ -15,6 +15,18 @@ Dokumen ini mencatat seluruh perubahan kode, skema, dan konfigurasi yang dilakuk
 
 ## Log Perubahan
 
+### [2026-12-17 21:20 WIB] - Mervin - dev-mervin-foundation-radar
+
+- **Area/Fitur:** Avatar Profil Bulat, Border Halus, dan Mode Gelap (Dark Mode)
+- **Ringkasan:** Mengubah tombol profil pada peta menjadi avatar bulat saja (`size-11 rounded-full`), memperhalus seluruh garis border dan bayangan kartu/navigasi (`border-line` dan `shadow-craft` lembut), serta menambahkan mode gelap (`ThemeToggle` + variabel `.dark` di `globals.css`).
+- **Berkas Terkait:**
+  - `src/app/globals.css`, `src/app/layout.tsx`, `src/app/providers.tsx`
+  - `src/shared/ui/{ThemeToggle,CraftCard,CraftButton,CraftInput,Badge,StockLabel,Logo,index}.tsx`
+  - `src/shared/shell/{BottomNav,SideNav}.tsx`
+  - `src/features/live-map/components/HomeMapClient.tsx`
+  - `src/features/auth/components/{ProfileClient,LoginForm,RegisterForm}.tsx`
+  - `src/app/(auth)/{login,register}/page.tsx`, `src/features/vendor-profile/components/VendorDashboardClient.tsx`
+
 ### [2026-12-17 21:05 WIB] - Mervin - dev-mervin-foundation-radar
 
 - **Area/Fitur:** Halaman Pesanan (`/pesanan`) dan Animasi Navigasi Shell (`Motion` + `Anime.js`)

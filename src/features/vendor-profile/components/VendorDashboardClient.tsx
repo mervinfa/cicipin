@@ -371,11 +371,11 @@ export function VendorDashboardClient() {
 
   return (
     <main className="mx-auto max-w-2xl space-y-5 p-4">
-      <header className="flex items-center justify-between border-b-2 border-ink pb-3">
+      <header className="flex items-center justify-between border-b border-line pb-3">
         <div className="flex items-center gap-3">
           <Logo />
           <div>
-            <h1 className="text-lg font-extrabold text-ink">Dasbor Lapak</h1>
+            <h1 className="text-lg font-extrabold text-fg">Dasbor Lapak</h1>
             <p className="text-xs font-medium text-muted">{vendor.businessName}</p>
           </div>
         </div>
@@ -526,7 +526,7 @@ export function VendorDashboardClient() {
         </CraftCard>
       ) : (
         <CraftCard className="space-y-3">
-          <h2 className="text-sm font-extrabold text-ink">Status Operasional</h2>
+          <h2 className="text-sm font-extrabold text-fg">Status Operasional</h2>
           <CraftButton
             type="button"
             disabled={busy}
@@ -541,7 +541,7 @@ export function VendorDashboardClient() {
 
       <CraftCard>
         <form onSubmit={handleSaveProfile} className="space-y-4">
-          <h2 className="text-sm font-extrabold text-ink">Profil Usaha</h2>
+          <h2 className="text-sm font-extrabold text-fg">Profil Usaha</h2>
 
           <CraftInput
             id="dash-biz"
@@ -566,12 +566,12 @@ export function VendorDashboardClient() {
           />
 
           <div>
-            <span className="mb-1 block text-sm font-bold text-ink">
+            <span className="mb-1 block text-sm font-bold text-fg">
               Foto Usaha (JPEG/PNG/WebP, maks 4 MB)
             </span>
             <label
               htmlFor="dash-photo"
-              className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border-2 border-ink bg-white px-4 text-xs font-bold text-ink shadow-[var(--shadow-craft)]"
+              className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-line bg-base px-4 text-xs font-bold text-fg shadow-[var(--shadow-craft-sm)]"
             >
               <Upload size={16} strokeWidth={2} aria-hidden="true" />
               Pilih Foto Baru

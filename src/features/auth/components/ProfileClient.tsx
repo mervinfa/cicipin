@@ -12,6 +12,7 @@ import {
   CraftInput,
   Logo,
   Skeleton,
+  ThemeToggle,
 } from "@/shared/ui";
 import { useMe } from "../hooks/useMe";
 
@@ -134,19 +135,22 @@ export function ProfileClient() {
         <div className="mb-4 flex items-center justify-between">
           <Link
             href="/"
-            className="inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-ink underline"
+            className="inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-fg underline"
           >
             <ArrowLeft size={16} strokeWidth={2} aria-hidden="true" />
             Kembali ke Peta
           </Link>
-          <Logo />
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <Logo />
+          </div>
         </div>
         <CraftCard className="space-y-4 text-center">
-          <div className="mx-auto flex size-16 items-center justify-center rounded-full border-2 border-ink bg-cyan">
+          <div className="mx-auto flex size-16 items-center justify-center rounded-full border border-line bg-cyan text-ink">
             <User size={28} strokeWidth={2} aria-hidden="true" />
           </div>
           <div>
-            <h1 className="text-xl font-extrabold text-ink">Profil Pengguna</h1>
+            <h1 className="text-xl font-extrabold text-fg">Profil Pengguna</h1>
             <p className="mt-1 text-sm font-medium text-muted">
               Masuk atau daftar untuk melihat dan mengelola profil Anda.
             </p>
@@ -154,13 +158,13 @@ export function ProfileClient() {
           <div className="grid grid-cols-2 gap-2">
             <Link
               href="/login"
-              className="inline-flex min-h-11 items-center justify-center rounded-lg border-2 border-ink bg-tangerine px-4 text-sm font-bold text-ink shadow-[var(--shadow-craft)]"
+              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-line bg-tangerine px-4 text-sm font-bold text-ink shadow-[var(--shadow-craft-sm)]"
             >
               Masuk
             </Link>
             <Link
               href="/register"
-              className="inline-flex min-h-11 items-center justify-center rounded-lg border-2 border-ink bg-white px-4 text-sm font-bold text-ink shadow-[var(--shadow-craft)]"
+              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-line bg-card px-4 text-sm font-bold text-fg shadow-[var(--shadow-craft-sm)]"
             >
               Daftar
             </Link>
@@ -172,27 +176,30 @@ export function ProfileClient() {
 
   return (
     <main className="mx-auto max-w-lg space-y-5 p-4 pb-10">
-      <header className="flex items-center justify-between border-b-2 border-ink pb-3">
+      <header className="flex items-center justify-between border-b border-line pb-3">
         <Link
           href="/"
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border-2 border-ink bg-white px-3 text-xs font-bold text-ink shadow-[var(--shadow-craft)]"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-line bg-card px-3 text-xs font-bold text-fg shadow-[var(--shadow-craft-sm)]"
         >
           <ArrowLeft size={16} strokeWidth={2} aria-hidden="true" />
           Peta
         </Link>
         <Logo />
-        <button
-          type="button"
-          onClick={() => signOut({ callbackUrl: "/" })}
-          className="inline-flex min-h-11 items-center gap-1 rounded-lg border-2 border-ink bg-white px-3 text-xs font-bold text-danger shadow-[var(--shadow-craft)]"
-        >
-          <LogOut size={16} strokeWidth={2} aria-hidden="true" />
-          Keluar
-        </button>
+        <div className="flex items-center gap-2">
+          <ThemeToggle />
+          <button
+            type="button"
+            onClick={() => signOut({ callbackUrl: "/" })}
+            className="inline-flex min-h-11 items-center gap-1 rounded-xl border border-line bg-card px-3 text-xs font-bold text-danger shadow-[var(--shadow-craft-sm)]"
+          >
+            <LogOut size={16} strokeWidth={2} aria-hidden="true" />
+            Keluar
+          </button>
+        </div>
       </header>
 
       <CraftCard variant="highlight" className="flex items-center gap-4">
-        <div className="relative size-20 shrink-0 overflow-hidden rounded-xl border-2 border-ink bg-white">
+        <div className="relative size-20 shrink-0 overflow-hidden rounded-full border border-line bg-white">
           {photoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
@@ -208,7 +215,7 @@ export function ProfileClient() {
         </div>
         <div className="min-w-0 flex-1">
           <h1 className="truncate text-lg font-extrabold text-ink">{me.name}</h1>
-          <p className="truncate text-xs font-medium text-muted">{me.email}</p>
+          <p className="truncate text-xs font-medium text-ink/70">{me.email}</p>
           <div className="mt-2 flex flex-wrap gap-1.5">
             <Badge tone={me.role === "VENDOR" ? "tangerine" : "mint"}>
               {me.role === "VENDOR" ? "Pedagang UMKM" : "Pembeli"}
@@ -225,7 +232,7 @@ export function ProfileClient() {
       {me.role === "VENDOR" && (
         <Link
           href="/vendor/dashboard"
-          className="flex min-h-12 items-center justify-between rounded-xl border-2 border-ink bg-cyan px-4 py-3 text-sm font-extrabold text-ink shadow-[var(--shadow-craft)]"
+          className="flex min-h-12 items-center justify-between rounded-2xl border border-line bg-cyan px-4 py-3 text-sm font-extrabold text-ink shadow-[var(--shadow-craft)]"
         >
           <span className="inline-flex items-center gap-2">
             <Radar size={20} strokeWidth={2} aria-hidden="true" />
@@ -238,20 +245,20 @@ export function ProfileClient() {
       {errorMsg && (
         <p
           role="alert"
-          className="rounded-lg border-2 border-danger bg-white px-4 py-3 text-xs font-bold text-danger"
+          className="rounded-xl border border-danger/60 bg-card px-4 py-3 text-xs font-bold text-danger"
         >
           {errorMsg}
         </p>
       )}
       {successMsg && (
-        <p className="rounded-lg border-2 border-ink bg-mint px-4 py-3 text-xs font-bold text-ink">
+        <p className="rounded-xl border border-line bg-mint px-4 py-3 text-xs font-bold text-ink">
           {successMsg}
         </p>
       )}
 
       <CraftCard>
         <form onSubmit={handleSave} className="space-y-4">
-          <h2 className="text-base font-extrabold text-ink">Edit Profil</h2>
+          <h2 className="text-base font-extrabold text-fg">Edit Profil</h2>
 
           <CraftInput
             id="prof-name"
@@ -286,12 +293,12 @@ export function ProfileClient() {
               />
 
               <div>
-                <span className="mb-1 block text-sm font-bold text-ink">
+                <span className="mb-1.5 block text-sm font-bold text-fg">
                   Foto Profil / Lapak (maks 4 MB)
                 </span>
                 <label
                   htmlFor="prof-photo"
-                  className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border-2 border-ink bg-white px-4 text-xs font-bold text-ink shadow-[var(--shadow-craft)]"
+                  className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-line bg-base px-4 text-xs font-bold text-fg shadow-[var(--shadow-craft-sm)]"
                 >
                   <Upload size={16} strokeWidth={2} aria-hidden="true" />
                   Ganti Foto

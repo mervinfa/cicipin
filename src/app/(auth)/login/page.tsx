@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { LoginForm } from "@/features/auth";
-import { Logo } from "@/shared/ui";
+import { Logo, ThemeToggle } from "@/shared/ui";
 
 export default function LoginPage() {
   return (
@@ -9,8 +9,9 @@ export default function LoginPage() {
         <Link href="/">
           <Logo className="text-3xl" />
         </Link>
+        <ThemeToggle />
       </div>
-      <h1 className="mt-4 text-2xl font-extrabold text-ink">Masuk</h1>
+      <h1 className="mt-4 text-2xl font-extrabold text-fg">Masuk</h1>
       <p className="mt-1 text-sm font-medium text-muted">
         Masuk sebagai pembeli atau pedagang UMKM kuliner.
       </p>
