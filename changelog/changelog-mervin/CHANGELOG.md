@@ -6,6 +6,15 @@ Dokumen ini mencatat perubahan kode, skema, dan konfigurasi yang dikerjakan oleh
 
 ## Log Perubahan
 
+### [2026-12-18 01:38 WIB] - Mervin - dev-mervin-foundation-radar
+
+- **Area/Fitur:** Portal Drawer Profil, Menu di Profil, Scroll Komunitas, & Aturan Radar Keliling vs Menetap
+- **Ringkasan:** Merender `ProfileDrawer.tsx` melalui `createPortal` agar tidak tertutup tombol peta (`LocateFixed`), mengubah label `Dasbor Lapak` menjadi `Dashboard` dan memindahkan tautan `Menu` (`/vendor/menu`) ke dalam drawer profil (menghapus `Lapak` dan `Menu` dari `SideNav.tsx`), membuat header dan composer `/komunitas` tetap diam dengan feed yang dapat di-scroll di dalamnya, menyembunyikan tombol `Radar` untuk pedagang menetap (`STATIONARY`) di `BottomNav` dan `SideNav` serta menghapus cincin biru aktif pada tombol `Radar`, menyembunyikan pedagang keliling (`MOBILE`) yang tutup dari peta (`get-map-vendors.ts`) sambil tetap menampilkannya di `/cari`, dan menambahkan alert `"Toko sedang tutup"` jika pedagang keliling menekan Radar saat Live Radar nonaktif (`HomeMapClient.tsx`).
+- **Berkas Terkait:**
+  - `src/shared/shell/{ProfileDrawer,BottomNav,SideNav}.tsx`
+  - `src/features/live-map/server/get-map-vendors.ts`, `src/features/live-map/components/HomeMapClient.tsx`
+  - `src/app/(main)/komunitas/page.tsx`
+
 ### [2026-12-18 01:12 WIB] - Mervin - dev-mervin-foundation-radar
 
 - **Area/Fitur:** Konsistensi Tipografi Plus Jakarta Sans

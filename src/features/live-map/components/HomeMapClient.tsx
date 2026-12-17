@@ -53,6 +53,7 @@ export function HomeMapClient() {
   const [selectedVendor, setSelectedVendor] = useState<VendorSummary | null>(null);
   const [showRoute, setShowRoute] = useState(false);
   const [panelOpen, setPanelOpen] = useState(true);
+  const [radarAlert, setRadarAlert] = useState<string | null>(null);
 
   const activeCenter = location ?? DEFAULT_CENTER;
   const { vendors, isLoading, isError, refetch } = useMapVendors({
@@ -66,6 +67,7 @@ export function HomeMapClient() {
     const onRadarFocus = () => {
       setSelectedVendor(null);
       setShowRoute(false);
+      setRadarAlert(null);
       requestLocation();
       if (
         me?.role === "VENDOR" &&
@@ -75,16 +77,26 @@ export function HomeMapClient() {
       ) {
         navigator.geolocation.getCurrentPosition(
           async (pos) => {
-            await fetch("/api/vendors/me/share/location", {
-              method: "PATCH",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                lat: pos.coords.latitude,
-                lng: pos.coords.longitude,
-                accuracyM: pos.coords.accuracy,
-              }),
-            }).catch(() => undefined);
-            void refetch();
+            try {
+              const res = await fetch("/api/vendors/me/share/location", {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  lat: pos.coords.latitude,
+                  lng: pos.coords.longitude,
+                  accuracyM: pos.coords.accuracy,
+                }),
+              });
+              if (!res.ok) {
+                setRadarAlert(
+                  "Toko sedang tutup. Buka Live Radar di Dashboard terlebih dahulu.",
+                );
+              } else {
+                void refetch();
+              }
+            } catch {
+              setRadarAlert("Gagal memperbarui lokasi Live Radar.");
+            }
           },
           () => undefined,
           { enableHighAccuracy: false, maximumAge: 60_000, timeout: 10_000 },
@@ -267,7 +279,32 @@ export function HomeMapClient() {
               </div>
             )}
 
-            {isLoading && vendors.length === 0 && (
+            {radarAlert && (
+          <div
+            role="alert"
+            className="absolute inset-x-3 top-3 z-20 flex items-center justify-between gap-2 rounded-2xl border border-line bg-lemon px-3.5 py-2.5 text-xs font-bold text-ink shadow-[var(--shadow-craft)] md:left-auto md:right-16 md:max-w-md"
+          >
+            <span>{radarAlert}</span>
+            <div className="flex shrink-0 items-center gap-1.5">
+              <Link
+                href="/vendor/dashboard"
+                className="rounded-lg border border-line bg-tangerine px-2.5 py-1 text-[11px] font-extrabold text-ink"
+              >
+                Buka Dashboard
+              </Link>
+              <button
+                type="button"
+                aria-label="Tutup peringatan"
+                onClick={() => setRadarAlert(null)}
+                className="inline-flex size-7 items-center justify-center rounded-full border border-line bg-white text-ink"
+              >
+                <X size={14} strokeWidth={2} aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+        )}
+
+        {isLoading && vendors.length === 0 && (
               <p className="rounded-2xl border border-line bg-lemon p-3 text-xs font-bold text-ink">
                 Memuat lapak terdekat...
               </p>
@@ -416,6 +453,31 @@ export function HomeMapClient() {
             aria-hidden="true"
           />
         </button>
+
+        {radarAlert && (
+          <div
+            role="alert"
+            className="absolute inset-x-3 top-3 z-20 flex items-center justify-between gap-2 rounded-2xl border border-line bg-lemon px-3.5 py-2.5 text-xs font-bold text-ink shadow-[var(--shadow-craft)] md:left-auto md:right-16 md:max-w-md"
+          >
+            <span>{radarAlert}</span>
+            <div className="flex shrink-0 items-center gap-1.5">
+              <Link
+                href="/vendor/dashboard"
+                className="rounded-lg border border-line bg-tangerine px-2.5 py-1 text-[11px] font-extrabold text-ink"
+              >
+                Buka Dashboard
+              </Link>
+              <button
+                type="button"
+                aria-label="Tutup peringatan"
+                onClick={() => setRadarAlert(null)}
+                className="inline-flex size-7 items-center justify-center rounded-full border border-line bg-white text-ink"
+              >
+                <X size={14} strokeWidth={2} aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+        )}
 
         {isLoading && vendors.length === 0 && (
           <div className="pointer-events-none absolute inset-x-4 top-4 rounded-2xl border border-line bg-lemon px-4 py-3 text-center text-xs font-bold text-ink shadow-[var(--shadow-craft)] md:hidden">

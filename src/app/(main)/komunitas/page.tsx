@@ -213,8 +213,8 @@ export default function CommunityPage() {
       : (threadsQuery.data?.items ?? []);
 
   return (
-    <main className="mx-auto max-w-2xl px-4 py-4 pb-24">
-      <header className="mb-4 flex items-center justify-between gap-2 border-b border-line pb-3">
+    <main className="mx-auto flex h-[calc(100dvh-5rem)] max-w-2xl flex-col overflow-hidden px-4 pt-4 md:h-[100dvh]">
+      <header className="mb-3 flex shrink-0 items-center justify-between gap-2 border-b border-line pb-3">
         <Link href="/" aria-label="Kembali ke Peta">
           <Logo />
         </Link>
@@ -230,7 +230,7 @@ export default function CommunityPage() {
       </header>
 
       {/* Composer bergaya Twitter / X */}
-      <CraftCard className="mb-4">
+      <CraftCard className="mb-3 shrink-0">
         <form onSubmit={handleCreate} className="flex gap-3">
           <div className="size-11 shrink-0 overflow-hidden rounded-full border border-line bg-cyan">
             {me?.vendor?.photoUrl ? (
@@ -328,7 +328,8 @@ export default function CommunityPage() {
         </form>
       </CraftCard>
 
-      {pendingNewCount > 0 && (
+      <div className="min-h-0 flex-1 overflow-y-auto pb-6 pr-0.5">
+        {pendingNewCount > 0 && (
         <button
           type="button"
           onClick={() => setVisibleCount(totalItems)}
@@ -491,6 +492,8 @@ export default function CommunityPage() {
           ) : null}
         </div>
       )}
+
+      </div>
 
       <ReplySheet thread={selectedThread} onClose={() => setSelectedThread(null)} />
     </main>

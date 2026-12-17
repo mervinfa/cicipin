@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { LogIn, LogOut, Pencil, Store, User, X } from "lucide-react";
+import { createPortal } from "react-dom";
+import { LogIn, LogOut, Pencil, Store, User, UtensilsCrossed, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { signOut } from "next-auth/react";
 import { useMe } from "@/features/auth";
@@ -53,7 +54,7 @@ export function ProfileDrawer({
   const photoUrl = me?.vendor?.photoUrl;
   const fromX = side === "left" ? -320 : 320;
 
-  return (
+  const content = (
     <AnimatePresence>
       {open && (
         <div className="fixed inset-0 z-50 flex">
@@ -133,14 +134,24 @@ export function ProfileDrawer({
                       Edit Profil
                     </Link>
                     {me.role === "VENDOR" && (
-                      <Link
-                        href="/vendor/dashboard"
-                        onClick={onClose}
-                        className="inline-flex min-h-11 items-center gap-3 rounded-xl border border-line bg-base px-3.5 text-sm font-bold text-fg transition-colors hover:bg-cyan hover:text-ink"
-                      >
-                        <Store size={16} strokeWidth={2} aria-hidden="true" />
-                        Dasbor Lapak
-                      </Link>
+                      <>
+                        <Link
+                          href="/vendor/dashboard"
+                          onClick={onClose}
+                          className="inline-flex min-h-11 items-center gap-3 rounded-xl border border-line bg-base px-3.5 text-sm font-bold text-fg transition-colors hover:bg-cyan hover:text-ink"
+                        >
+                          <Store size={16} strokeWidth={2} aria-hidden="true" />
+                          Dashboard
+                        </Link>
+                        <Link
+                          href="/vendor/menu"
+                          onClick={onClose}
+                          className="inline-flex min-h-11 items-center gap-3 rounded-xl border border-line bg-base px-3.5 text-sm font-bold text-fg transition-colors hover:bg-cyan hover:text-ink"
+                        >
+                          <UtensilsCrossed size={16} strokeWidth={2} aria-hidden="true" />
+                          Menu
+                        </Link>
+                      </>
                     )}
                     <button
                       type="button"
@@ -171,4 +182,7 @@ export function ProfileDrawer({
       )}
     </AnimatePresence>
   );
+
+  if (typeof document === "undefined") return null;
+  return createPortal(content, document.body);
 }

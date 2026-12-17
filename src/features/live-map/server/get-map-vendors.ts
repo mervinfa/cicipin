@@ -27,9 +27,8 @@ export async function getMapVendors(
         },
         {
           mobility: "MOBILE",
-          ...(input.openOnly
-            ? { isOpen: true, shareExpiresAt: { gt: now } }
-            : {}),
+          isOpen: true,
+          shareExpiresAt: { gt: now },
           liveLat: { gte: box.minLat, lte: box.maxLat },
           liveLng: { gte: box.minLng, lte: box.maxLng },
         },

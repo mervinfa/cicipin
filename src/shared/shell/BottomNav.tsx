@@ -4,11 +4,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Map, MessagesSquare, Radar, Search, ShoppingBag } from "lucide-react";
 import { motion } from "motion/react";
+import { useMe } from "@/features/auth";
 
 export function BottomNav() {
   const pathname = usePathname();
-
-  const radarActive = pathname === "/";
+  const { data: me } = useMe();
+  const showRadar = !(me?.role === "VENDOR" && me.vendor?.mobility === "STATIONARY");
 
   const triggerRadarFocus = () => {
     if (typeof window !== "undefined") {
@@ -31,7 +32,11 @@ export function BottomNav() {
       aria-label="Navigasi utama"
       className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-nav pb-[env(safe-area-inset-bottom)] md:hidden"
     >
-      <ul className="grid grid-cols-5 items-end gap-1 px-2 py-1.5">
+      <ul
+        className={`grid items-end gap-1 px-2 py-1.5 ${
+          showRadar ? "grid-cols-5" : "grid-cols-4"
+        }`}
+      >
         {leftItems.map((item) => {
           const Icon = item.icon;
           const active = pathname === item.href;
@@ -64,24 +69,24 @@ export function BottomNav() {
         })}
 
         {/* Tombol Utama Tengah: Live Radar */}
-        <li className="relative flex justify-center">
-          <Link
-            href="/"
-            onClick={triggerRadarFocus}
-            aria-label="Live Radar"
-            className="flex flex-col items-center justify-center gap-0.5"
-          >
-            <motion.span
-              whileTap={{ scale: 0.9 }}
-              className={`-mt-4 flex size-13 items-center justify-center rounded-full border-2 border-ink bg-tangerine text-ink shadow-[var(--shadow-craft)] transition-transform ${
-                radarActive ? "ring-4 ring-cyan" : ""
-              }`}
+        {showRadar && (
+          <li className="relative flex justify-center">
+            <Link
+              href="/"
+              onClick={triggerRadarFocus}
+              aria-label="Live Radar"
+              className="flex flex-col items-center justify-center gap-0.5"
             >
-              <Radar size={24} strokeWidth={2.25} aria-hidden="true" />
-            </motion.span>
-            <span className="text-[10px] font-extrabold text-fg">Radar</span>
-          </Link>
-        </li>
+              <motion.span
+                whileTap={{ scale: 0.9 }}
+                className="-mt-4 flex size-13 items-center justify-center rounded-full border-2 border-ink bg-tangerine text-ink shadow-[var(--shadow-craft)] transition-transform"
+              >
+                <Radar size={24} strokeWidth={2.25} aria-hidden="true" />
+              </motion.span>
+              <span className="text-[10px] font-extrabold text-fg">Radar</span>
+            </Link>
+          </li>
+        )}
 
         {rightItems.map((item) => {
           const Icon = item.icon;

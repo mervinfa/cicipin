@@ -10,9 +10,7 @@ import {
   MessagesSquare,
   Radar,
   ShoppingBag,
-  Store,
   User,
-  UtensilsCrossed,
 } from "lucide-react";
 import { motion } from "motion/react";
 import { useMe } from "@/features/auth";
@@ -26,6 +24,7 @@ export function SideNav() {
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   const photoUrl = me?.vendor?.photoUrl;
+  const showRadar = !(me?.role === "VENDOR" && me.vendor?.mobility === "STATIONARY");
 
   const triggerRadarFocus = () => {
     if (typeof window !== "undefined") {
@@ -44,11 +43,7 @@ export function SideNav() {
       ? [{ href: "/favorit", label: "Favorit", icon: Heart }]
       : []),
     ...(me?.role === "VENDOR"
-      ? [
-          { href: "/vendor/dashboard", label: "Lapak", icon: Store },
-          { href: "/vendor/menu", label: "Menu", icon: UtensilsCrossed },
-          { href: "/vendor/pesanan", label: "Order", icon: ShoppingBag },
-        ]
+      ? [{ href: "/vendor/pesanan", label: "Order", icon: ShoppingBag }]
       : []),
   ];
 
@@ -69,25 +64,25 @@ export function SideNav() {
         <nav aria-label="Menu samping" className="w-full px-1.5">
           <ul className="flex flex-col gap-1">
             {/* Paling Atas: Live Radar */}
-            <li className="my-1 flex justify-center">
-              <Link
-                href="/"
-                onClick={triggerRadarFocus}
-                aria-label="Live Radar"
-                className="flex flex-col items-center gap-0.5"
-              >
-                <motion.span
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.92 }}
-                  className={`flex size-12 items-center justify-center rounded-2xl border-2 border-ink bg-tangerine text-ink shadow-[var(--shadow-craft)] ${
-                    pathname === "/" ? "ring-2 ring-cyan" : ""
-                  }`}
+            {showRadar && (
+              <li className="my-1 flex justify-center">
+                <Link
+                  href="/"
+                  onClick={triggerRadarFocus}
+                  aria-label="Live Radar"
+                  className="flex flex-col items-center gap-0.5"
                 >
-                  <Radar size={22} strokeWidth={2.25} aria-hidden="true" />
-                </motion.span>
-                <span className="text-[10px] font-extrabold text-fg">Radar</span>
-              </Link>
-            </li>
+                  <motion.span
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.92 }}
+                    className="flex size-12 items-center justify-center rounded-2xl border-2 border-ink bg-tangerine text-ink shadow-[var(--shadow-craft)]"
+                  >
+                    <Radar size={22} strokeWidth={2.25} aria-hidden="true" />
+                  </motion.span>
+                  <span className="text-[10px] font-extrabold text-fg">Radar</span>
+                </Link>
+              </li>
+            )}
 
             {topItems.map((item) => {
               const Icon = item.icon;
