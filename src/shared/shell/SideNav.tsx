@@ -65,7 +65,7 @@ export function SideNav({ role = "CUSTOMER" }: SideNavProps) {
                   {active && (
                     <motion.span
                       layoutId="side-nav-active"
-                      transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                      transition={{ type: "spring", stiffness: 520, damping: 36, mass: 0.6 }}
                       className="absolute inset-0 rounded-xl border border-line bg-cyan shadow-[var(--shadow-craft-sm)]"
                       aria-hidden="true"
                     />

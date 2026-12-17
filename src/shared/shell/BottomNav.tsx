@@ -2,8 +2,6 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef } from "react";
-import { animate } from "animejs";
 import { Bell, Map, MessagesSquare, Search, ShoppingBag } from "lucide-react";
 import { motion } from "motion/react";
 
@@ -17,28 +15,11 @@ const navItems = [
 
 export function BottomNav() {
   const pathname = usePathname();
-  const activeIconRef = useRef<HTMLSpanElement | null>(null);
-
-  useEffect(() => {
-    const el = activeIconRef.current;
-    if (!el) return;
-    if (
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
-      return;
-    }
-    animate(el, {
-      scale: [0.82, 1.16, 1],
-      duration: 280,
-      ease: "outBack",
-    });
-  }, [pathname]);
 
   return (
     <nav
       aria-label="Navigasi utama"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-nav/95 backdrop-blur-md pb-[env(safe-area-inset-bottom)] md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-nav pb-[env(safe-area-inset-bottom)] md:hidden"
     >
       <ul className="grid grid-cols-5 gap-1 px-2 py-1.5">
         {navItems.map((item) => {
@@ -55,14 +36,13 @@ export function BottomNav() {
                 {active && (
                   <motion.span
                     layoutId="bottom-nav-active"
-                    transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                    transition={{ type: "spring", stiffness: 520, damping: 36, mass: 0.6 }}
                     className="absolute inset-0 rounded-xl border border-line bg-cyan shadow-[var(--shadow-craft-sm)]"
                     aria-hidden="true"
                   />
                 )}
                 <motion.span
-                  ref={active ? activeIconRef : undefined}
-                  whileTap={{ scale: 0.88 }}
+                  whileTap={{ scale: 0.92 }}
                   className="relative z-10 flex flex-col items-center gap-0.5"
                 >
                   <Icon size={20} strokeWidth={2} aria-hidden="true" />

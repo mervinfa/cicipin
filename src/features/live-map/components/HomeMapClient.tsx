@@ -102,7 +102,7 @@ export function HomeMapClient() {
   return (
     <main className="relative flex h-[calc(100dvh-5rem)] flex-col bg-base md:h-[100dvh] md:flex-row">
       {/* Header Mobile: logo cicipin di kiri, toggle tema & avatar profil bulat di pojok kanan */}
-      <header className="z-20 border-b border-line bg-nav/95 backdrop-blur-md px-4 py-3 md:hidden">
+      <header className="z-20 border-b border-line bg-nav px-4 py-3 md:hidden">
         <div className="flex items-center justify-between gap-2">
           <Logo />
           <div className="flex items-center gap-2">

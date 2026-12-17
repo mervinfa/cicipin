@@ -15,6 +15,14 @@ Dokumen ini mencatat seluruh perubahan kode, skema, dan konfigurasi yang dilakuk
 
 ## Log Perubahan
 
+### [2026-12-17 21:30 WIB] - Mervin - dev-mervin-foundation-radar
+
+- **Area/Fitur:** Optimasi Performa Transisi Tab dan Navbar
+- **Ringkasan:** Menghapus `backdrop-blur-md` di atas peta Leaflet serta animasi ganda `animejs` pada `BottomNav`, meringankan `PageTransition` menjadi transisi `opacity` 120 ms, dan mempercepat spring `layoutId` agar perpindahan tab tetap ringan.
+- **Berkas Terkait:**
+  - `src/shared/shell/{BottomNav,SideNav,PageTransition}.tsx`
+  - `src/features/live-map/components/HomeMapClient.tsx`
+
 ### [2026-12-17 21:25 WIB] - Mervin - dev-mervin-foundation-radar
 
 - **Area/Fitur:** Hapus Hitungan Lapak, Warna Navbar Mode Terang, dan Peta Leaflet Mode Gelap
