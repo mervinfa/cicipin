@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { motion } from "motion/react";
 import { useMe } from "@/features/auth";
+import { Logo } from "@/shared/ui";
 import { ThemeToggle } from "@/shared/ui/ThemeToggle";
 
 export function SideNav() {
@@ -58,13 +59,34 @@ export function SideNav() {
         <Link
           href="/"
           aria-label="Beranda Cicipin"
-          className="flex size-11 items-center justify-center rounded-xl border border-line bg-tangerine font-logo text-xl font-extrabold text-ink shadow-[var(--shadow-craft-sm)]"
+          className="flex items-center justify-center rounded-xl transition-transform hover:scale-105 active:scale-95"
         >
-          c
+          <Logo variant="icon" className="size-11" />
         </Link>
 
         <nav aria-label="Menu samping" className="w-full px-1.5">
           <ul className="flex flex-col gap-1">
+            {/* Paling Atas: Live Radar */}
+            <li className="my-1 flex justify-center">
+              <Link
+                href="/"
+                onClick={triggerRadarFocus}
+                aria-label="Live Radar"
+                className="flex flex-col items-center gap-0.5"
+              >
+                <motion.span
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.92 }}
+                  className={`flex size-12 items-center justify-center rounded-2xl border-2 border-ink bg-tangerine text-ink shadow-[var(--shadow-craft)] ${
+                    pathname === "/" ? "ring-2 ring-cyan" : ""
+                  }`}
+                >
+                  <Radar size={22} strokeWidth={2.25} aria-hidden="true" />
+                </motion.span>
+                <span className="text-[10px] font-extrabold text-fg">Radar</span>
+              </Link>
+            </li>
+
             {topItems.map((item) => {
               const Icon = item.icon;
               const active = pathname === item.href;
@@ -95,27 +117,6 @@ export function SideNav() {
                 </li>
               );
             })}
-
-            {/* Highlight Tengah: Live Radar */}
-            <li className="my-1 flex justify-center">
-              <Link
-                href="/"
-                onClick={triggerRadarFocus}
-                aria-label="Live Radar"
-                className="flex flex-col items-center gap-0.5"
-              >
-                <motion.span
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.92 }}
-                  className={`flex size-12 items-center justify-center rounded-2xl border-2 border-ink bg-tangerine text-ink shadow-[var(--shadow-craft)] ${
-                    pathname === "/" ? "ring-2 ring-cyan" : ""
-                  }`}
-                >
-                  <Radar size={22} strokeWidth={2.25} aria-hidden="true" />
-                </motion.span>
-                <span className="text-[10px] font-extrabold text-fg">Radar</span>
-              </Link>
-            </li>
 
             {bottomItems.map((item) => {
               const Icon = item.icon;

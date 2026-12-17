@@ -3,13 +3,16 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import {
+  ChevronDown,
   ChevronRight,
+  ChevronUp,
   ExternalLink,
   LocateFixed,
   MapPin,
   Navigation,
   Radar,
   RefreshCw,
+  Search,
   User,
   X,
 } from "lucide-react";
@@ -75,6 +78,7 @@ export function HomeMapClient() {
   const [openOnly, setOpenOnly] = useState(false);
   const [selectedVendor, setSelectedVendor] = useState<VendorSummary | null>(null);
   const [showRoute, setShowRoute] = useState(false);
+  const [panelOpen, setPanelOpen] = useState(true);
 
   const activeCenter = location ?? DEFAULT_CENTER;
   const { vendors, isLoading, isError, refetch } = useMapVendors({
@@ -155,7 +159,7 @@ export function HomeMapClient() {
   );
 
   return (
-    <main className="relative flex h-[calc(100dvh-5rem)] flex-col bg-base md:h-[100dvh] md:flex-row">
+    <main className="relative flex h-[calc(100dvh-5rem)] flex-col bg-base md:h-[100dvh]">
       {/* Header Mobile: logo cicipin di kiri, toggle tema & avatar profil bulat di pojok kanan */}
       <header className="z-20 border-b border-line bg-nav px-4 py-3 md:hidden">
         <div className="flex items-center justify-between gap-2">
@@ -200,101 +204,120 @@ export function HomeMapClient() {
         )}
       </header>
 
-      {/* Panel Kiri Mode Web/Desktop ala Google Maps */}
+      {/* Panel Mengambang Mode Web/Desktop ala Google Maps */}
       <aside
         aria-label="Panel kontrol peta"
-        className="hidden md:flex md:w-88 lg:w-96 md:shrink-0 md:flex-col md:border-r md:border-line md:bg-card"
+        className="pointer-events-none hidden md:absolute md:left-4 md:top-4 md:z-20 md:flex md:max-h-[calc(100dvh-2rem)] md:w-96 md:flex-col md:gap-2.5"
       >
-        <div className="space-y-3 border-b border-line bg-nav p-4">
-          <div className="flex items-center justify-between gap-2">
-            <Logo className="text-3xl" />
+        <div className="pointer-events-auto space-y-2.5 rounded-2xl border border-line bg-card/95 p-3.5 shadow-[var(--shadow-craft)] backdrop-blur-sm">
+          <div className="flex items-center gap-2">
+            <Link
+              href="/cari"
+              className="flex min-h-11 flex-1 items-center gap-2 rounded-full border border-line bg-base px-3.5 text-xs font-semibold text-muted transition-colors hover:bg-card hover:text-fg"
+            >
+              <Search size={16} strokeWidth={2} aria-hidden="true" />
+              <span className="truncate">Cari jajanan atau lapak...</span>
+            </Link>
+            <button
+              type="button"
+              onClick={() => setPanelOpen((prev) => !prev)}
+              aria-label={panelOpen ? "Sembunyikan daftar lapak" : "Tampilkan daftar lapak"}
+              className="inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-line bg-base text-fg transition-colors hover:bg-cyan hover:text-ink"
+            >
+              {panelOpen ? (
+                <ChevronUp size={18} strokeWidth={2} aria-hidden="true" />
+              ) : (
+                <ChevronDown size={18} strokeWidth={2} aria-hidden="true" />
+              )}
+            </button>
+          </div>
+
+          <div className="flex items-center justify-between gap-2 text-[11px]">
             {status === "granted" ? (
-              <span className="text-xs font-semibold text-muted">
-                Lokasi aktif otomatis
-              </span>
+              <span className="font-semibold text-muted">Lokasi aktif otomatis</span>
             ) : status === "denied" || status === "error" ? (
               <button
                 type="button"
                 onClick={requestLocation}
-                className="rounded-lg border border-line bg-lemon px-2.5 py-1 text-[11px] font-bold text-ink"
+                className="rounded-lg border border-line bg-lemon px-2.5 py-1 font-bold text-ink"
               >
                 Ketuk peta / Deteksi ulang
               </button>
             ) : (
-              <span className="text-xs font-semibold text-muted">
-                Mendeteksi lokasi...
-              </span>
+              <span className="font-semibold text-muted">Mendeteksi lokasi...</span>
             )}
           </div>
 
           {filterBar}
         </div>
 
-        <div className="flex-1 space-y-2.5 overflow-y-auto p-4">
-          {isError && (
-            <div className="flex items-center justify-between rounded-xl border border-danger/60 bg-card px-3 py-2 text-xs font-bold text-danger">
-              <span>Gagal memuat lapak.</span>
-              <button
-                type="button"
-                onClick={() => refetch()}
-                className="inline-flex min-h-11 items-center gap-1 underline"
-              >
-                Coba Lagi
-              </button>
-            </div>
-          )}
+        {panelOpen && (
+          <div className="pointer-events-auto flex-1 space-y-2.5 overflow-y-auto rounded-2xl border border-line bg-card/95 p-3 shadow-[var(--shadow-craft)] backdrop-blur-sm">
+            {isError && (
+              <div className="flex items-center justify-between rounded-xl border border-danger/60 bg-card px-3 py-2 text-xs font-bold text-danger">
+                <span>Gagal memuat lapak.</span>
+                <button
+                  type="button"
+                  onClick={() => refetch()}
+                  className="inline-flex min-h-11 items-center gap-1 underline"
+                >
+                  Coba Lagi
+                </button>
+              </div>
+            )}
 
-          {isLoading && vendors.length === 0 && (
-            <p className="rounded-2xl border border-line bg-lemon p-3 text-xs font-bold text-ink">
-              Memuat lapak terdekat...
-            </p>
-          )}
+            {isLoading && vendors.length === 0 && (
+              <p className="rounded-2xl border border-line bg-lemon p-3 text-xs font-bold text-ink">
+                Memuat lapak terdekat...
+              </p>
+            )}
 
-          {!isLoading && !isError && vendors.length === 0 && (
-            <p className="rounded-2xl border border-dashed border-line p-4 text-center text-xs font-semibold text-muted">
-              Belum ada lapak di sekitar titik ini.
-            </p>
-          )}
+            {!isLoading && !isError && vendors.length === 0 && (
+              <p className="rounded-2xl border border-dashed border-line p-4 text-center text-xs font-semibold text-muted">
+                Belum ada lapak di sekitar titik ini.
+              </p>
+            )}
 
-          {vendors.map((v, idx) => {
-            const selected = selectedVendor?.id === v.id;
-            return (
-              <motion.button
-                key={v.id}
-                type="button"
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.15, delay: Math.min(idx, 8) * 0.03 }}
-                onClick={() => selectVendor(v)}
-                className={`w-full rounded-2xl border border-line p-3.5 text-left transition-colors ${
-                  selected
-                    ? "bg-lemon text-ink shadow-[var(--shadow-craft)]"
-                    : "bg-card text-fg hover:bg-base"
-                }`}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="truncate text-sm font-extrabold">
-                    {v.businessName}
-                  </span>
-                  <StockLabel tone={v.isOpen ? "BUKA" : "TUTUP"} />
-                </div>
-                <div
-                  className={`mt-2 flex flex-wrap items-center gap-2 text-xs font-semibold ${
-                    selected ? "text-ink/80" : "text-muted"
+            {vendors.map((v, idx) => {
+              const selected = selectedVendor?.id === v.id;
+              return (
+                <motion.button
+                  key={v.id}
+                  type="button"
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.15, delay: Math.min(idx, 8) * 0.03 }}
+                  onClick={() => selectVendor(v)}
+                  className={`w-full rounded-2xl border border-line p-3.5 text-left transition-colors ${
+                    selected
+                      ? "bg-lemon text-ink shadow-[var(--shadow-craft)]"
+                      : "bg-card text-fg hover:bg-base"
                   }`}
                 >
-                  <span>{v.mobility === "MOBILE" ? "Keliling" : "Menetap"}</span>
-                  {v.distanceM !== null && (
-                    <span className="inline-flex items-center gap-1">
-                      <MapPin size={14} strokeWidth={2} aria-hidden="true" />
-                      {formatDistance(v.distanceM)}
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="truncate text-sm font-extrabold">
+                      {v.businessName}
                     </span>
-                  )}
-                </div>
-              </motion.button>
-            );
-          })}
-        </div>
+                    <StockLabel tone={v.isOpen ? "BUKA" : "TUTUP"} />
+                  </div>
+                  <div
+                    className={`mt-2 flex flex-wrap items-center gap-2 text-xs font-semibold ${
+                      selected ? "text-ink/80" : "text-muted"
+                    }`}
+                  >
+                    <span>{v.mobility === "MOBILE" ? "Keliling" : "Menetap"}</span>
+                    {v.distanceM !== null && (
+                      <span className="inline-flex items-center gap-1">
+                        <MapPin size={14} strokeWidth={2} aria-hidden="true" />
+                        {formatDistance(v.distanceM)}
+                      </span>
+                    )}
+                  </div>
+                </motion.button>
+              );
+            })}
+          </div>
+        )}
 
         <AnimatePresence>
           {selectedVendor && (
@@ -303,7 +326,7 @@ export function HomeMapClient() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 12 }}
               transition={{ duration: 0.18 }}
-              className="space-y-2.5 border-t border-line bg-lemon p-4 text-ink"
+              className="pointer-events-auto space-y-2.5 rounded-2xl border border-line bg-lemon p-4 text-ink shadow-[var(--shadow-craft)]"
             >
               <div className="flex items-center justify-between gap-2">
                 <h2 className="truncate text-sm font-extrabold text-ink">

@@ -15,6 +15,16 @@ Dokumen ini mencatat seluruh perubahan kode, skema, dan konfigurasi yang dilakuk
 
 ## Log Perubahan
 
+### [2026-12-17 23:12 WIB] - Mervin - dev-mervin-foundation-radar
+
+- **Area/Fitur:** Panel Cari Mengambang ala Google Maps, Posisi Radar di Atas Desktop, dan Aset Logo
+- **Ringkasan:** Mengubah panel kontrol peta desktop di `HomeMapClient.tsx` menjadi panel mengambang ala Google Maps (peta penuh di latar belakang dengan search pill ke `/cari`, filter kategori, dan daftar lapak yang bisa dilipat), memindahkan tombol Live Radar ke posisi paling atas di `SideNav.tsx` pada mode desktop, serta membuat aset logo di `public/assets/logo-icon.svg` (ikon tanpa tulisan untuk pojok kiri `SideNav`) dan `public/assets/logo-full.svg` serta memperbarui `Logo.tsx` dengan varian `icon` dan `full` untuk halaman `/login` dan `/register`.
+- **Berkas Terkait:**
+  - `public/assets/{logo-icon.svg,logo-full.svg}`
+  - `src/shared/ui/Logo.tsx`
+  - `src/shared/shell/SideNav.tsx`
+  - `src/features/live-map/components/HomeMapClient.tsx`
+
 ### [2026-12-17 22:50 WIB] - Mervin - dev-mervin-foundation-radar
 
 - **Area/Fitur:** Perbaikan Navigasi Live Radar, Deteksi Lokasi Geolocation, dan Rute Peta
