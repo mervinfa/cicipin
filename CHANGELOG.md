@@ -15,6 +15,16 @@ Dokumen ini mencatat seluruh perubahan kode, skema, dan konfigurasi yang dilakuk
 
 ## Log Perubahan
 
+### [2026-12-17 22:50 WIB] - Mervin - dev-mervin-foundation-radar
+
+- **Area/Fitur:** Perbaikan Navigasi Live Radar, Deteksi Lokasi Geolocation, dan Rute Peta
+- **Ringkasan:** Memperbaiki tombol Live Radar di `BottomNav` dan `SideNav` agar selalu membuka peta Live Radar (`/`) dan memicu event `cicipin:radar-focus` (tidak lagi mengalihkan vendor ke halaman edit profil `/vendor/dashboard`), menambahkan fallback `enableHighAccuracy: false` pada `useUserLocation` dan `VendorDashboardClient` agar deteksi lokasi tidak gagal karena timeout GPS di desktop/browser, menambahkan tombol deteksi ulang lokasi pada peta serta banner error lokasi dengan fallback klik peta manual, dan menambahkan timeout 5 detik dengan `AbortController` pada query rute OSRM di `useRouteToVendor`.
+- **Berkas Terkait:**
+  - `src/shared/shell/{BottomNav,SideNav}.tsx`
+  - `src/features/live-map/hooks/{useUserLocation,useRouteToVendor}.ts`
+  - `src/features/live-map/components/HomeMapClient.tsx`
+  - `src/features/vendor-profile/components/VendorDashboardClient.tsx`
+
 ### [2026-12-17 22:35 WIB] - Mervin - dev-mervin-foundation-radar
 
 - **Area/Fitur:** Stabilitas Peta Live Radar, Highlight Navigasi Radar, Pre-Order Penuh, Foto Menu, Komunitas ala X/Twitter, dan Saran Tab Cari

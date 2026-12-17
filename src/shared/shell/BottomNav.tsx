@@ -4,15 +4,17 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Map, MessagesSquare, Radar, Search, ShoppingBag } from "lucide-react";
 import { motion } from "motion/react";
-import { useMe } from "@/features/auth";
 
 export function BottomNav() {
   const pathname = usePathname();
-  const { data: me } = useMe();
 
-  const radarHref = me?.role === "VENDOR" ? "/vendor/dashboard" : "/";
-  const radarActive =
-    me?.role === "VENDOR" ? pathname === "/vendor/dashboard" : false;
+  const radarActive = pathname === "/";
+
+  const triggerRadarFocus = () => {
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent("cicipin:radar-focus"));
+    }
+  };
 
   const leftItems = [
     { href: "/", label: "Peta", icon: Map },
@@ -64,7 +66,8 @@ export function BottomNav() {
         {/* Tombol Utama Tengah: Live Radar */}
         <li className="relative flex justify-center">
           <Link
-            href={radarHref}
+            href="/"
+            onClick={triggerRadarFocus}
             aria-label="Live Radar"
             className="flex flex-col items-center justify-center gap-0.5"
           >

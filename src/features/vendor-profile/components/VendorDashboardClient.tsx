@@ -149,42 +149,55 @@ export function VendorDashboardClient() {
     }
 
     setBusy(true);
-    navigator.geolocation.getCurrentPosition(
-      async (pos) => {
-        try {
-          const res = await fetch("/api/vendors/me/share", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              lat: pos.coords.latitude,
-              lng: pos.coords.longitude,
-              durationHours: selectedHours,
-              accuracyM: pos.coords.accuracy,
-            }),
-          });
-          const json = (await res.json()) as { error?: { message?: string } };
-          if (!res.ok) {
-            setActionError(json.error?.message ?? "Gagal mengaktifkan Live Radar.");
-            return;
-          }
-          lastSentAtRef.current = Date.now();
-          lastSentPosRef.current = {
+    const submitShare = async (pos: GeolocationPosition) => {
+      try {
+        const res = await fetch("/api/vendors/me/share", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
             lat: pos.coords.latitude,
             lng: pos.coords.longitude,
-          };
-          setActionSuccess(`Live Radar aktif selama ${selectedHours} jam.`);
-          await queryClient.invalidateQueries({ queryKey: ["vendor-me"] });
-        } catch {
-          setActionError("Gagal mengaktifkan Live Radar.");
-        } finally {
-          setBusy(false);
+            durationHours: selectedHours,
+            accuracyM: pos.coords.accuracy,
+          }),
+        });
+        const json = (await res.json()) as { error?: { message?: string } };
+        if (!res.ok) {
+          setActionError(json.error?.message ?? "Gagal mengaktifkan Live Radar.");
+          return;
         }
-      },
-      () => {
-        setActionError("Izin lokasi ditolak. Aktifkan GPS untuk Live Radar.");
+        lastSentAtRef.current = Date.now();
+        lastSentPosRef.current = {
+          lat: pos.coords.latitude,
+          lng: pos.coords.longitude,
+        };
+        setActionSuccess(`Live Radar aktif selama ${selectedHours} jam.`);
+        await queryClient.invalidateQueries({ queryKey: ["vendor-me"] });
+      } catch {
+        setActionError("Gagal mengaktifkan Live Radar.");
+      } finally {
         setBusy(false);
+      }
+    };
+
+    navigator.geolocation.getCurrentPosition(
+      submitShare,
+      (err) => {
+        if (err.code === err.PERMISSION_DENIED) {
+          setActionError("Izin lokasi ditolak. Aktifkan izin lokasi browser untuk Live Radar.");
+          setBusy(false);
+          return;
+        }
+        navigator.geolocation.getCurrentPosition(
+          submitShare,
+          () => {
+            setActionError("Gagal mendeteksi lokasi perangkat. Pastikan layanan lokasi aktif.");
+            setBusy(false);
+          },
+          { enableHighAccuracy: false, maximumAge: 300_000, timeout: 12_000 },
+        );
       },
-      { enableHighAccuracy: true, timeout: 10_000 },
+      { enableHighAccuracy: true, maximumAge: 30_000, timeout: 6_000 },
     );
   }
 

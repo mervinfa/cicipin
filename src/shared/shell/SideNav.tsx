@@ -10,6 +10,7 @@ import {
   Radar,
   Search,
   ShoppingBag,
+  Store,
   User,
   UtensilsCrossed,
 } from "lucide-react";
@@ -21,8 +22,13 @@ export function SideNav() {
   const pathname = usePathname();
   const { data: me } = useMe();
 
-  const radarHref = me?.role === "VENDOR" ? "/vendor/dashboard" : "/";
   const photoUrl = me?.vendor?.photoUrl;
+
+  const triggerRadarFocus = () => {
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent("cicipin:radar-focus"));
+    }
+  };
 
   const topItems = [
     { href: "/", label: "Peta", icon: Map },
@@ -36,6 +42,7 @@ export function SideNav() {
     { href: "/notifikasi", label: "Notifikasi", icon: Bell },
     ...(me?.role === "VENDOR"
       ? [
+          { href: "/vendor/dashboard", label: "Lapak", icon: Store },
           { href: "/vendor/menu", label: "Menu", icon: UtensilsCrossed },
           { href: "/vendor/pesanan", label: "Order", icon: ShoppingBag },
         ]
@@ -92,7 +99,8 @@ export function SideNav() {
             {/* Highlight Tengah: Live Radar */}
             <li className="my-1 flex justify-center">
               <Link
-                href={radarHref}
+                href="/"
+                onClick={triggerRadarFocus}
                 aria-label="Live Radar"
                 className="flex flex-col items-center gap-0.5"
               >
@@ -100,7 +108,7 @@ export function SideNav() {
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.92 }}
                   className={`flex size-12 items-center justify-center rounded-2xl border-2 border-ink bg-tangerine text-ink shadow-[var(--shadow-craft)] ${
-                    pathname === "/vendor/dashboard" ? "ring-2 ring-cyan" : ""
+                    pathname === "/" ? "ring-2 ring-cyan" : ""
                   }`}
                 >
                   <Radar size={22} strokeWidth={2.25} aria-hidden="true" />

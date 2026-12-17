@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   ChevronRight,
   ExternalLink,
+  LocateFixed,
   MapPin,
   Navigation,
   Radar,
@@ -69,7 +70,7 @@ function ProfileLinkButton() {
 }
 
 export function HomeMapClient() {
-  const { location, setLocation, status } = useUserLocation(true);
+  const { location, setLocation, status, requestLocation } = useUserLocation(true);
   const [category, setCategory] = useState<FoodCategory | undefined>(undefined);
   const [openOnly, setOpenOnly] = useState(false);
   const [selectedVendor, setSelectedVendor] = useState<VendorSummary | null>(null);
@@ -82,6 +83,17 @@ export function HomeMapClient() {
     category,
     openOnly,
   });
+
+  useEffect(() => {
+    const onRadarFocus = () => {
+      setSelectedVendor(null);
+      setShowRoute(false);
+      requestLocation();
+      void refetch();
+    };
+    window.addEventListener("cicipin:radar-focus", onRadarFocus);
+    return () => window.removeEventListener("cicipin:radar-focus", onRadarFocus);
+  }, [requestLocation, refetch]);
 
   const routeQuery = useRouteToVendor(
     activeCenter,
@@ -96,7 +108,7 @@ export function HomeMapClient() {
 
   const handlePickLocation = useCallback(
     (coords: LatLng) => {
-      if (status === "denied" || status === "error") {
+      if (status !== "granted") {
         setLocation(coords);
       }
     },
@@ -156,10 +168,21 @@ export function HomeMapClient() {
 
         <div className="mt-2.5">{filterBar}</div>
 
-        {status === "denied" && (
-          <p className="mt-2 rounded-xl border border-line bg-lemon px-3 py-2 text-xs font-semibold text-ink">
-            Izin lokasi ditolak. Ketuk titik mana saja di peta untuk memilih lokasi.
-          </p>
+        {(status === "denied" || status === "error") && (
+          <div className="mt-2 flex items-center justify-between gap-2 rounded-xl border border-line bg-lemon px-3 py-2 text-xs font-semibold text-ink">
+            <span>
+              {status === "denied"
+                ? "Izin lokasi ditolak. Ketuk peta untuk memilih titikmu."
+                : "Lokasi belum terdeteksi. Ketuk peta untuk pilih titik atau coba lagi."}
+            </span>
+            <button
+              type="button"
+              onClick={requestLocation}
+              className="shrink-0 rounded-lg border border-line bg-white px-2.5 py-1 text-[11px] font-extrabold text-ink"
+            >
+              Coba Lagi
+            </button>
+          </div>
         )}
 
         {isError && (
@@ -185,13 +208,23 @@ export function HomeMapClient() {
         <div className="space-y-3 border-b border-line bg-nav p-4">
           <div className="flex items-center justify-between gap-2">
             <Logo className="text-3xl" />
-            <span className="text-xs font-semibold text-muted">
-              {status === "granted"
-                ? "Lokasi aktif otomatis"
-                : status === "denied"
-                  ? "Ketuk peta untuk pilih lokasi"
-                  : "Mendeteksi lokasi..."}
-            </span>
+            {status === "granted" ? (
+              <span className="text-xs font-semibold text-muted">
+                Lokasi aktif otomatis
+              </span>
+            ) : status === "denied" || status === "error" ? (
+              <button
+                type="button"
+                onClick={requestLocation}
+                className="rounded-lg border border-line bg-lemon px-2.5 py-1 text-[11px] font-bold text-ink"
+              >
+                Ketuk peta / Deteksi ulang
+              </button>
+            ) : (
+              <span className="text-xs font-semibold text-muted">
+                Mendeteksi lokasi...
+              </span>
+            )}
           </div>
 
           {filterBar}
@@ -344,6 +377,21 @@ export function HomeMapClient() {
           onSelectVendor={selectVendor}
           onPickLocation={handlePickLocation}
         />
+
+        <button
+          type="button"
+          onClick={requestLocation}
+          aria-label="Deteksi ulang lokasi saya"
+          title="Deteksi ulang lokasi saya"
+          className="absolute right-3 top-3 z-20 inline-flex size-11 items-center justify-center rounded-full border border-line bg-card text-fg shadow-[var(--shadow-craft-sm)] transition-transform active:scale-95"
+        >
+          <LocateFixed
+            size={18}
+            strokeWidth={2}
+            className={status === "loading" ? "animate-pulse text-tangerine" : ""}
+            aria-hidden="true"
+          />
+        </button>
 
         {isLoading && vendors.length === 0 && (
           <div className="pointer-events-none absolute inset-x-4 top-4 rounded-2xl border border-line bg-lemon px-4 py-3 text-center text-xs font-bold text-ink shadow-[var(--shadow-craft)] md:hidden">

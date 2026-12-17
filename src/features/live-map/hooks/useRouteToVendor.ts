@@ -41,9 +41,11 @@ export function useRouteToVendor(
         isFallback: true,
       };
 
+      const controller = new AbortController();
+      const timeoutId = window.setTimeout(() => controller.abort(), 5_000);
       try {
         const url = `https://router.project-osrm.org/route/v1/driving/${origin.lng},${origin.lat};${destination.lng},${destination.lat}?overview=full&geometries=geojson`;
-        const res = await fetch(url);
+        const res = await fetch(url, { signal: controller.signal });
         if (!res.ok) return fallback;
 
         const json = (await res.json()) as {
@@ -69,6 +71,8 @@ export function useRouteToVendor(
         };
       } catch {
         return fallback;
+      } finally {
+        window.clearTimeout(timeoutId);
       }
     },
   });
