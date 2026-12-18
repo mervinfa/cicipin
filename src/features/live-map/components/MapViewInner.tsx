@@ -20,6 +20,7 @@ type MapViewInnerProps = {
   vendors?: VendorSummary[];
   crowdPins?: CrowdPinItem[];
   center?: LatLng;
+  recenterTrigger?: number;
   selectedVendorId?: string | null;
   routePositions?: [number, number][];
   routeIsFallback?: boolean;
@@ -110,17 +111,29 @@ function getVendorIcon(
 
 function RecenterMap({
   center,
+  recenterTrigger = 0,
   routePositions,
 }: {
   center: LatLng;
+  recenterTrigger?: number;
   routePositions?: [number, number][];
 }) {
   const map = useMap();
   const lastCenteredRef = useRef<LatLng | null>(null);
+  const lastTriggerRef = useRef(0);
 
   useEffect(() => {
     if (routePositions && routePositions.length >= 2) {
       map.fitBounds(routePositions, { padding: [48, 48], maxZoom: 16 });
+      return;
+    }
+
+    if (recenterTrigger !== lastTriggerRef.current) {
+      lastTriggerRef.current = recenterTrigger;
+      lastCenteredRef.current = center;
+      map.setView([center.lat, center.lng], Math.max(map.getZoom(), 15), {
+        animate: true,
+      });
       return;
     }
 
@@ -129,7 +142,7 @@ function RecenterMap({
       lastCenteredRef.current = center;
       map.setView([center.lat, center.lng], map.getZoom(), { animate: true });
     }
-  }, [center, routePositions, map]);
+  }, [center, recenterTrigger, routePositions, map]);
 
   return null;
 }
@@ -153,6 +166,7 @@ const MapViewInner = memo(function MapViewInner({
   vendors = [],
   crowdPins = [],
   center = DEFAULT_CENTER,
+  recenterTrigger = 0,
   selectedVendorId = null,
   routePositions,
   routeIsFallback = false,
@@ -173,7 +187,11 @@ const MapViewInner = memo(function MapViewInner({
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
-      <RecenterMap center={center} routePositions={routePositions} />
+      <RecenterMap
+        center={center}
+        recenterTrigger={recenterTrigger}
+        routePositions={routePositions}
+      />
       <MapClickHandler onPickLocation={onPickLocation} />
 
       {routePositions && routePositions.length >= 2 && (

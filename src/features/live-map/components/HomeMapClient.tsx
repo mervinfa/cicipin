@@ -8,7 +8,6 @@ import {
   ChevronRight,
   ChevronUp,
   ExternalLink,
-  Flame,
   LocateFixed,
   MapPin,
   Navigation,
@@ -58,6 +57,7 @@ export function HomeMapClient() {
   const [pickingDemandPoint, setPickingDemandPoint] = useState(false);
   const [demandCoords, setDemandCoords] = useState<LatLng | null>(null);
   const [targetVendorId, setTargetVendorId] = useState<string | null>(null);
+  const [recenterTrigger, setRecenterTrigger] = useState(0);
   const [showRoute, setShowRoute] = useState(false);
   const [panelOpen, setPanelOpen] = useState(true);
   const [radarAlert, setRadarAlert] = useState<string | null>(null);
@@ -475,6 +475,7 @@ export function HomeMapClient() {
       <div className="relative flex-1">
         <MapView
           center={activeCenter}
+          recenterTrigger={recenterTrigger}
           vendors={vendors}
           selectedVendorId={selectedVendor?.id ?? null}
           routePositions={showRoute ? routeQuery.data?.positions : undefined}
@@ -483,30 +484,13 @@ export function HomeMapClient() {
           onPickLocation={handlePickLocation}
         />
 
-        <div className="absolute left-3 top-3 z-20 flex flex-wrap gap-2 md:left-auto md:right-16">
-          {me?.role === "VENDOR" ? (
-            <Link
-              href="/vendor/permintaan"
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line bg-pink px-3.5 text-xs font-extrabold text-ink shadow-[var(--shadow-craft-sm)] transition-transform active:scale-95"
-            >
-              <Flame size={15} strokeWidth={2} aria-hidden="true" />
-              Heatmap Permintaan
-            </Link>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setMapSheet("demand")}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line bg-pink px-3.5 text-xs font-extrabold text-ink shadow-[var(--shadow-craft-sm)] transition-transform active:scale-95"
-            >
-              <Flame size={15} strokeWidth={2} aria-hidden="true" />
-              Request Jajan
-            </button>
-          )}
-        </div>
-
         <button
           type="button"
-          onClick={requestLocation}
+          onClick={() => {
+            setShowRoute(false);
+            setRecenterTrigger((n) => n + 1);
+            requestLocation();
+          }}
           aria-label="Deteksi ulang lokasi saya"
           title="Deteksi ulang lokasi saya"
           className="absolute right-3 top-3 z-20 inline-flex size-11 items-center justify-center rounded-full border border-line bg-card text-fg shadow-[var(--shadow-craft-sm)] transition-transform active:scale-95"

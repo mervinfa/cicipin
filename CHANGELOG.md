@@ -15,6 +15,16 @@ Dokumen ini mencatat seluruh perubahan kode, skema, dan konfigurasi yang dilakuk
 
 ## Log Perubahan
 
+### [2026-12-18 17:32 WIB] - Adi - dev-adi
+
+- **Area/Fitur:** Pembersihan Tombol Peta, Recenter Lokasi Saat Ini, dan FYP Pedagang di Cari
+- **Ringkasan:** Menghapus tombol mengambang `Request Jajan` / `Heatmap Permintaan` dari peta utama (`HomeMapClient.tsx`) sehingga akses tetap melalui drawer profil (`ProfileDrawer.tsx`). Menambahkan prop `recenterTrigger` pada `MapViewInner.tsx` dan `HomeMapClient.tsx` agar tombol `LocateFixed` selalu mengarahkan peta kembali ke lokasi pengguna saat ini. Mengubah `GET /api/search/popular` dan `SearchClient.tsx` untuk menampilkan daftar pedagang yang sering dibeli pengguna dan terlaris (FYP) beserta status buka/tutup dan rating.
+- **Berkas Terkait:**
+  - `src/features/live-map/components/{HomeMapClient,MapViewInner}.tsx`
+  - `src/app/api/search/popular/route.ts`
+  - `src/features/search/components/SearchClient.tsx`
+  - `CHANGELOG.md`
+
 ### [2026-12-18 16:55 WIB] - Adi - dev-adi
 
 - **Area/Fitur:** ThemeToggle, Arahkan Komunitas & Tag Pedagang, Menu Populer di Cari, Warna Rute Peta, Foto & Edit Ulasan, Pilih Titik Request Jajan & Scroll BottomSheet, serta Penonaktifan UI Lapor Pedagang
