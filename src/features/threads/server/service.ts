@@ -92,8 +92,9 @@ export async function listThreads(
     .filter((entry) => entry.distanceM <= query.radiusM);
 
   withinRadius.sort((a, b) => {
-    if (a.distanceM !== b.distanceM) return a.distanceM - b.distanceM;
-    return b.thread.createdAt.getTime() - a.thread.createdAt.getTime();
+    const timeDiff = b.thread.createdAt.getTime() - a.thread.createdAt.getTime();
+    if (timeDiff !== 0) return timeDiff;
+    return a.distanceM - b.distanceM;
   });
 
   const total = withinRadius.length;

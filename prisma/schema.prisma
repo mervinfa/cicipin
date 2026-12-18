@@ -205,6 +205,7 @@ model CrowdsourcedPin {
   vendor     Vendor?               @relation(fields: [vendorId], references: [id], onDelete: Cascade)
   label      String?
   note       String?
+  imageUrl   String?
   lat        Float
   lng        Float
   expiresAt  DateTime

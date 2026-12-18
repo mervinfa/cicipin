@@ -15,6 +15,17 @@ Dokumen ini mencatat seluruh perubahan kode, skema, dan konfigurasi yang dilakuk
 
 ## Log Perubahan
 
+### [2026-12-18 11:55 WIB] - Mervin - dev-mervin-foundation-radar
+
+- **Area/Fitur:** Pembayaran Online Penuh, Pembatalan Setelah Diterima, Urutan & Nama Toko Komunitas, Foto & Pilih Titik Lapor Pedagang, & Scroll BottomSheet
+- **Ringkasan:** Menghapus opsi `Bayar di Tempat` di `PreOrderSection.tsx` dan `OrdersClient.tsx` sehingga semua pesanan memakai Midtrans, melarang pembatalan oleh pembeli setelah pesanan `ACCEPTED` (`state-machine.ts`) dan menampilkan pesan `"Mohon tunggu, pesanan sedang dibuat."`, menghapus dropdown pemilihan pedagang di composer `/komunitas` serta menampilkan nama toko untuk postingan pedagang dan mengurutkan feed terbaru paling atas (`threads/server/service.ts`), menambahkan unggah foto (`imageUrl` di `CrowdsourcedPin`) serta pemilihan titik langsung di peta pada `CrowdPinReportForm` dan `HomeMapClient.tsx`, dan memperbaiki scroll `BottomSheet.tsx` dengan memindahkan gesture geser tutup ke pegangan atas serta menambah padding bawah.
+- **Berkas Terkait:**
+  - `prisma/schema.prisma`, `prisma/migrations/20261218030000_crowd_pin_image/migration.sql`
+  - `src/shared/ui/BottomSheet.tsx`
+  - `src/features/preorder/components/{PreOrderSection,OrdersClient}.tsx`, `src/features/preorder/server/state-machine.ts`
+  - `src/features/threads/server/service.ts`, `src/app/(main)/komunitas/page.tsx`
+  - `src/features/crowd-pins/{schemas,server/service,hooks/useCrowdPins,components/CrowdPinCard}.ts[x]`, `src/features/live-map/components/HomeMapClient.tsx`
+
 ### [2026-12-18 09:30 WIB] - Mervin - dev-mervin-foundation-radar
 
 - **Area/Fitur:** Konfigurasi Deployment Vercel (`vercel.json`)

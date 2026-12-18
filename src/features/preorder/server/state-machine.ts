@@ -15,7 +15,7 @@ const TRANSITIONS: Record<
   ACCEPTED: {
     READY: ["VENDOR"],
     COMPLETED: ["CUSTOMER"],
-    CANCELLED: ["CUSTOMER", "VENDOR"],
+    CANCELLED: ["VENDOR"],
   },
   READY: {
     COMPLETED: ["VENDOR", "CUSTOMER"],

@@ -46,18 +46,20 @@ export function BottomSheet({ open, onClose, title, children }: BottomSheetProps
         aria-modal="true"
         aria-label={title ?? "Panel detail"}
         tabIndex={-1}
-        onPointerDown={(event) => {
-          startYRef.current = event.clientY;
-        }}
-        onPointerUp={(event) => {
-          if (startYRef.current !== null && event.clientY - startYRef.current > 60) {
-            onClose();
-          }
-          startYRef.current = null;
-        }}
-        className="relative z-10 max-h-[85dvh] w-full max-w-lg overflow-y-auto rounded-t-xl border-2 border-ink bg-white p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-[var(--shadow-craft)] transition-transform duration-200 ease-out focus:outline-none md:rounded-xl"
+        className="relative z-10 max-h-[85dvh] w-full max-w-lg overflow-y-auto overscroll-contain rounded-t-xl border-2 border-ink bg-white p-4 pb-24 shadow-[var(--shadow-craft)] transition-transform duration-200 ease-out focus:outline-none md:rounded-xl md:pb-6"
       >
-        <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-ink/20 md:hidden" />
+        <div
+          onPointerDown={(event) => {
+            startYRef.current = event.clientY;
+          }}
+          onPointerUp={(event) => {
+            if (startYRef.current !== null && event.clientY - startYRef.current > 45) {
+              onClose();
+            }
+            startYRef.current = null;
+          }}
+          className="mx-auto mb-3 h-2 w-12 cursor-grab rounded-full bg-ink/20 md:hidden"
+        />
         <div className="mb-3 flex items-center justify-between gap-2">
           {title ? <h2 className="text-base font-extrabold text-ink">{title}</h2> : <span />}
           <button

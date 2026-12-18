@@ -15,7 +15,6 @@ import {
   User,
   X,
 } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
 import { motion } from "motion/react";
 import { useMe } from "@/features/auth";
 import { useUserLocation } from "@/features/live-map";
@@ -136,27 +135,12 @@ export default function CommunityPage() {
   const activeCenter = location ?? DEFAULT_CENTER;
   const [page, setPage] = useState(1);
   const [content, setContent] = useState("");
-  const [selectedVendorId, setSelectedVendorId] = useState("");
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [uploadingImage, setUploadingImage] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [selectedThread, setSelectedThread] = useState<ThreadItem | null>(null);
   const [visibleCount, setVisibleCount] = useState<number | null>(null);
 
-  const vendorOptionsQuery = useQuery({
-    queryKey: ["threads-vendor-options"],
-    queryFn: async () => {
-      const res = await fetch("/api/threads/vendors");
-      if (!res.ok) return [] as { id: string; businessName: string; isOpen: boolean }[];
-      const json = (await res.json()) as {
-        data?: { items: { id: string; businessName: string; isOpen: boolean }[] };
-      };
-      return json.data?.items ?? [];
-    },
-  });
-  const nearbyVendors = (vendorOptionsQuery.data ?? []).filter((v) =>
-    me?.role === "VENDOR" ? v.id === me.vendor?.id : true,
-  );
   const threadsQuery = useThreads(activeCenter.lat, activeCenter.lng, page);
   const createThread = useCreateThread();
   const deleteThread = useDeleteThread();
@@ -211,7 +195,6 @@ export default function CommunityPage() {
     createThread.mutate(
       {
         content: content.trim(),
-        ...(selectedVendorId ? { vendorId: selectedVendorId } : {}),
         ...(imageUrl ? { imageUrl } : {}),
         lat: activeCenter.lat,
         lng: activeCenter.lng,
@@ -219,7 +202,6 @@ export default function CommunityPage() {
       {
         onSuccess: () => {
           setContent("");
-          setSelectedVendorId("");
           setImageUrl(null);
           setVisibleCount((prev) => (prev !== null ? prev + 1 : 1));
         },
@@ -282,27 +264,6 @@ export default function CommunityPage() {
               aria-label="Apa yang sedang terjadi?"
               className="w-full resize-none bg-transparent text-base font-medium text-fg placeholder:text-muted focus:outline-none"
             />
-
-            {nearbyVendors.length > 0 && (
-              <div>
-                <label htmlFor="thread-vendor" className="sr-only">
-                  Tautkan nama pedagang
-                </label>
-                <select
-                  id="thread-vendor"
-                  value={selectedVendorId}
-                  onChange={(e) => setSelectedVendorId(e.target.value)}
-                  className="min-h-11 w-full rounded-xl border border-line bg-base px-3 text-xs font-semibold text-fg"
-                >
-                  <option value="">Tautkan nama pedagang (opsional)</option>
-                  {nearbyVendors.map((v) => (
-                    <option key={v.id} value={v.id}>
-                      {v.businessName} ({v.isOpen ? "Buka" : "Tutup"})
-                    </option>
-                  ))}
-                </select>
-              </div>
-            )}
 
             {imageUrl && (
               <div className="relative overflow-hidden rounded-2xl border border-line">
@@ -419,15 +380,16 @@ export default function CommunityPage() {
                   </span>
                   <div>
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <p className="text-sm font-extrabold text-fg">{thread.authorName}</p>
+                      <p className="text-sm font-extrabold text-fg">
+                        {thread.vendor ? thread.vendor.businessName : thread.authorName}
+                      </p>
                       {thread.vendor && (
                         <Link
                           href={`/umkm/${thread.vendor.id}`}
                           className="inline-flex items-center gap-1 rounded-full border border-line bg-lemon px-2 py-0.5 text-[11px] font-extrabold text-ink"
                         >
                           <Store size={12} strokeWidth={2} aria-hidden="true" />
-                          <span>{thread.vendor.businessName}</span>
-                          {thread.vendor.avgRating !== null && (
+                          {thread.vendor.avgRating !== null ? (
                             <span className="inline-flex items-center gap-0.5">
                               <Star
                                 size={11}
@@ -437,6 +399,8 @@ export default function CommunityPage() {
                               />
                               {thread.vendor.avgRating.toFixed(1)} ({thread.vendor.reviewCount})
                             </span>
+                          ) : (
+                            <span>Lihat Toko</span>
                           )}
                         </Link>
                       )}

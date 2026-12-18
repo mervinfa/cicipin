@@ -61,6 +61,8 @@ export function HomeMapClient() {
   const [selectedVendor, setSelectedVendor] = useState<VendorSummary | null>(null);
   const [selectedCrowdPin, setSelectedCrowdPin] = useState<CrowdPinItem | null>(null);
   const [mapSheet, setMapSheet] = useState<"demand" | "crowd" | null>(null);
+  const [pickingCrowdPoint, setPickingCrowdPoint] = useState(false);
+  const [crowdCoords, setCrowdCoords] = useState<LatLng | null>(null);
   const [showRoute, setShowRoute] = useState(false);
   const [panelOpen, setPanelOpen] = useState(true);
   const [radarAlert, setRadarAlert] = useState<string | null>(null);
@@ -157,11 +159,17 @@ export function HomeMapClient() {
 
   const handlePickLocation = useCallback(
     (coords: LatLng) => {
+      if (pickingCrowdPoint) {
+        setCrowdCoords(coords);
+        setPickingCrowdPoint(false);
+        setMapSheet("crowd");
+        return;
+      }
       if (status !== "granted") {
         setLocation(coords);
       }
     },
-    [status, setLocation],
+    [pickingCrowdPoint, status, setLocation],
   );
 
   const googleMapsUrl =
@@ -635,15 +643,38 @@ export function HomeMapClient() {
           <RequestJajanCard lat={activeCenter.lat} lng={activeCenter.lng} />
         </BottomSheet>
 
+        {pickingCrowdPoint && (
+          <div className="absolute inset-x-3 top-3 z-20 flex items-center justify-between gap-2 rounded-2xl border border-line bg-cyan px-3.5 py-2.5 text-xs font-extrabold text-ink shadow-[var(--shadow-craft)] md:left-auto md:right-16 md:max-w-md">
+            <span>Ketuk titik di peta untuk lokasi pedagang</span>
+            <button
+              type="button"
+              onClick={() => {
+                setPickingCrowdPoint(false);
+                setMapSheet("crowd");
+              }}
+              className="rounded-lg border border-line bg-white px-2.5 py-1 text-[11px] font-bold text-ink"
+            >
+              Batal
+            </button>
+          </div>
+        )}
+
         <BottomSheet
           open={mapSheet === "crowd"}
           onClose={() => setMapSheet(null)}
           title="Laporkan Pedagang di Sekitarmu"
         >
           <CrowdPinReportForm
-            lat={activeCenter.lat}
-            lng={activeCenter.lng}
-            onSuccess={() => setMapSheet(null)}
+            lat={(crowdCoords ?? activeCenter).lat}
+            lng={(crowdCoords ?? activeCenter).lng}
+            onRequestPickPoint={() => {
+              setMapSheet(null);
+              setPickingCrowdPoint(true);
+            }}
+            onSuccess={() => {
+              setCrowdCoords(null);
+              setMapSheet(null);
+            }}
           />
         </BottomSheet>
 

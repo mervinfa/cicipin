@@ -306,7 +306,7 @@ export function OrdersClient({ mode }: { mode: "CUSTOMER" | "VENDOR" }) {
                   </div>
                   <div className="flex flex-wrap items-center gap-1.5">
                     <Badge tone={order.paymentStatus === "PAID" ? "mint" : "white"}>
-                      {order.paymentStatus === "PAID" ? "Lunas" : "Bayar di tempat"}
+                      {order.paymentStatus === "PAID" ? "Lunas" : "Menunggu Pembayaran"}
                     </Badge>
                     {order.escrowStatus === "HELD" && (
                       <Badge tone="lemon">Dana Ditahan</Badge>
@@ -377,6 +377,12 @@ export function OrdersClient({ mode }: { mode: "CUSTOMER" | "VENDOR" }) {
                   </p>
                 )}
 
+                {mode === "CUSTOMER" && order.status === "ACCEPTED" && (
+                  <p className="rounded-xl border border-line bg-cyan/30 px-3 py-2 text-xs font-bold text-fg">
+                    Mohon tunggu, pesanan sedang dibuat.
+                  </p>
+                )}
+
                 {mode === "CUSTOMER" &&
                   (order.status === "READY" ||
                     (order.status === "ACCEPTED" && order.paymentStatus === "PAID")) && (
@@ -394,21 +400,20 @@ export function OrdersClient({ mode }: { mode: "CUSTOMER" | "VENDOR" }) {
                     </CraftButton>
                   )}
 
-                {mode === "CUSTOMER" &&
-                  (order.status === "PENDING" || order.status === "ACCEPTED") && (
-                    <CraftButton
-                      type="button"
-                      variant="secondary"
-                      disabled={statusMutation.isPending}
-                      onClick={() =>
-                        statusMutation.mutate({ id: order.id, status: "CANCELLED" })
-                      }
-                      className="w-full text-danger"
-                    >
-                      <X size={16} strokeWidth={2} className="mr-1.5" />
-                      Batalkan Pesanan
-                    </CraftButton>
-                  )}
+                {mode === "CUSTOMER" && order.status === "PENDING" && (
+                  <CraftButton
+                    type="button"
+                    variant="secondary"
+                    disabled={statusMutation.isPending}
+                    onClick={() =>
+                      statusMutation.mutate({ id: order.id, status: "CANCELLED" })
+                    }
+                    className="w-full text-danger"
+                  >
+                    <X size={16} strokeWidth={2} className="mr-1.5" />
+                    Batalkan Pesanan
+                  </CraftButton>
+                )}
 
                 {mode === "VENDOR" && order.status === "PENDING" && (
                   <div className="grid grid-cols-2 gap-2">

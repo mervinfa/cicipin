@@ -37,7 +37,6 @@ export function PreOrderSection({
   const router = useRouter();
   const [quantities, setQuantities] = useState<Record<string, number>>({});
   const [note, setNote] = useState("");
-  const [payMethod, setPayMethod] = useState<"ONLINE" | "COD">("ONLINE");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const availableItems = menuItems.filter((m) => m.stockStatus !== "HABIS");
@@ -72,44 +71,42 @@ export function PreOrderSection({
         throw new Error(json.error?.message ?? "Gagal mengirim pesanan.");
       }
 
-      if (payMethod === "ONLINE") {
-        const payRes = await fetch(`/api/preorders/${json.data.id}/pay`, {
-          method: "POST",
-        });
-        const payJson = (await payRes.json()) as {
-          data?: {
-            snapToken: string;
-            redirectUrl: string | null;
-            clientKey: string;
-            isProduction: boolean;
-          };
-          error?: { message?: string };
+      const payRes = await fetch(`/api/preorders/${json.data.id}/pay`, {
+        method: "POST",
+      });
+      const payJson = (await payRes.json()) as {
+        data?: {
+          snapToken: string;
+          redirectUrl: string | null;
+          clientKey: string;
+          isProduction: boolean;
         };
-        if (payRes.ok && payJson.data) {
-          const snap = await loadMidtransSnap(
-            payJson.data.clientKey,
-            payJson.data.isProduction,
-          );
-          if (snap) {
-            await new Promise<void>((resolve) => {
-              snap.pay(payJson.data!.snapToken, {
-                onSuccess: () => {
-                  void fetch(`/api/preorders/${json.data!.id}/pay/confirm`, {
-                    method: "POST",
-                  }).finally(resolve);
-                },
-                onPending: () => {
-                  void fetch(`/api/preorders/${json.data!.id}/pay/confirm`, {
-                    method: "POST",
-                  }).finally(resolve);
-                },
-                onError: () => resolve(),
-                onClose: () => resolve(),
-              });
+        error?: { message?: string };
+      };
+      if (payRes.ok && payJson.data) {
+        const snap = await loadMidtransSnap(
+          payJson.data.clientKey,
+          payJson.data.isProduction,
+        );
+        if (snap) {
+          await new Promise<void>((resolve) => {
+            snap.pay(payJson.data!.snapToken, {
+              onSuccess: () => {
+                void fetch(`/api/preorders/${json.data!.id}/pay/confirm`, {
+                  method: "POST",
+                }).finally(resolve);
+              },
+              onPending: () => {
+                void fetch(`/api/preorders/${json.data!.id}/pay/confirm`, {
+                  method: "POST",
+                }).finally(resolve);
+              },
+              onError: () => resolve(),
+              onClose: () => resolve(),
             });
-          } else if (payJson.data.redirectUrl) {
-            window.open(payJson.data.redirectUrl, "_blank", "noopener,noreferrer");
-          }
+          });
+        } else if (payJson.data.redirectUrl) {
+          window.open(payJson.data.redirectUrl, "_blank", "noopener,noreferrer");
         }
       }
     },
@@ -152,9 +149,7 @@ export function PreOrderSection({
           <ShoppingBag size={18} strokeWidth={2} aria-hidden="true" />
           Titip Pesan (Pre-Order)
         </h2>
-        <span className="text-xs font-bold text-ink">
-          {payMethod === "ONLINE" ? "Bayar Online" : "Bayar di tempat"}
-        </span>
+        <span className="text-xs font-bold text-ink">Pembayaran Midtrans</span>
       </div>
 
       {disabledVendor ? (
@@ -214,36 +209,9 @@ export function PreOrderSection({
                 maxLength={200}
               />
 
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={() => setPayMethod("ONLINE")}
-                  className={`min-h-11 rounded-xl border border-line px-3 text-xs font-extrabold transition-colors ${
-                    payMethod === "ONLINE"
-                      ? "bg-tangerine text-ink shadow-[var(--shadow-craft-sm)]"
-                      : "bg-white text-ink"
-                  }`}
-                >
-                  Bayar Online (Midtrans)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setPayMethod("COD")}
-                  className={`min-h-11 rounded-xl border border-line px-3 text-xs font-extrabold transition-colors ${
-                    payMethod === "COD"
-                      ? "bg-cyan text-ink shadow-[var(--shadow-craft-sm)]"
-                      : "bg-white text-ink"
-                  }`}
-                >
-                  Bayar di Tempat
-                </button>
-              </div>
-
-              {payMethod === "ONLINE" && (
-                <p className="rounded-xl border border-line bg-white px-3 py-2 text-[11px] font-semibold text-ink">
-                  Dana ditahan aman dan baru dicairkan ke penjual setelah pesanan diambil.
-                </p>
-              )}
+              <p className="rounded-xl border border-line bg-white px-3 py-2 text-[11px] font-semibold text-ink">
+                Dana ditahan aman dan baru dicairkan ke penjual setelah pesanan diambil.
+              </p>
 
               <div className="flex items-center justify-between text-sm font-extrabold text-ink">
                 <span>Total Estimasi</span>
@@ -264,7 +232,7 @@ export function PreOrderSection({
             isLoading={mutation.isPending}
             className="w-full"
           >
-            {payMethod === "ONLINE" ? "Pesan & Bayar Sekarang" : "Kirim Titip Pesan"}
+            Pesan &amp; Bayar Sekarang
           </CraftButton>
         </form>
       )}
