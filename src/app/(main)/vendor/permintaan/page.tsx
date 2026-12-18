@@ -98,7 +98,7 @@ export default function VendorDemandPage() {
             <CraftCard variant="highlight" className="space-y-2">
               <div className="flex items-center gap-2">
                 <Flame size={18} strokeWidth={2} aria-hidden="true" />
-                <h2 className="text-sm font-extrabold text-ink">
+                <h2 className="text-sm font-extrabold text-ink dark:text-fg">
                   Top 5 Jajanan Dicari
                 </h2>
               </div>
@@ -106,7 +106,7 @@ export default function VendorDemandPage() {
                 {heatmapQuery.data.topQueries.map((item) => (
                   <span
                     key={item.foodQuery}
-                    className="inline-flex items-center rounded-md border border-ink bg-white px-2.5 py-0.5 text-xs font-bold text-ink"
+                    className="inline-flex items-center rounded-full border border-line bg-base px-2.5 py-0.5 text-xs font-bold text-fg"
                   >
                     {item.foodQuery} ({item.count})
                   </span>

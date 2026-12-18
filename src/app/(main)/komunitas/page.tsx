@@ -244,8 +244,8 @@ export default function CommunityPage() {
       : (threadsQuery.data?.items ?? []);
 
   return (
-    <main className="mx-auto flex h-[calc(100dvh-5rem)] max-w-2xl flex-col overflow-hidden px-4 pt-4 md:h-[100dvh]">
-      <header className="mb-3 flex shrink-0 items-center justify-between gap-2 border-b border-line pb-3">
+    <main className="mx-auto min-h-screen max-w-xl border-x border-line bg-base pb-24">
+      <header className="sticky top-0 z-20 flex items-center justify-between gap-2 border-b border-line bg-base/85 px-4 py-3 backdrop-blur-md">
         <Link href="/" aria-label="Kembali ke Peta">
           <Logo />
         </Link>
@@ -260,8 +260,8 @@ export default function CommunityPage() {
         </div>
       </header>
 
-      {/* Composer bergaya Twitter / X */}
-      <CraftCard className="mb-3 shrink-0">
+      {/* Composer bergaya X.com (ikut scroll bersama timeline) */}
+      <section className="border-b border-line bg-card/40 px-4 py-3.5">
         <form onSubmit={handleCreate} className="flex gap-3">
           <div className="size-11 shrink-0 overflow-hidden rounded-full border border-line bg-cyan">
             {me?.vendor?.photoUrl ? (
@@ -410,59 +410,58 @@ export default function CommunityPage() {
             </div>
           </div>
         </form>
-      </CraftCard>
+      </section>
 
-      <div className="min-h-0 flex-1 overflow-y-auto pb-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div>
         {pendingNewCount > 0 && (
         <button
           type="button"
           onClick={() => setVisibleCount(totalItems)}
-          className="mb-3 w-full rounded-full border border-line bg-cyan py-2.5 text-center text-xs font-extrabold text-ink shadow-[var(--shadow-craft-sm)]"
+          className="w-full border-b border-line bg-cyan/25 py-2.5 text-center text-xs font-extrabold text-fg transition-colors hover:bg-cyan/40"
         >
           Tampilkan {pendingNewCount} postingan baru
         </button>
       )}
 
       {threadsQuery.isLoading ? (
-        <div className="space-y-3">
+        <div className="space-y-3 p-4">
           <Skeleton className="h-32 w-full" />
           <Skeleton className="h-32 w-full" />
         </div>
       ) : threadsQuery.isError ? (
-        <CraftCard className="space-y-3 text-center">
-          <p className="text-sm font-semibold text-danger">
-            {threadsQuery.error instanceof Error
-              ? threadsQuery.error.message
-              : "Gagal memuat forum komunitas."}
-          </p>
-          <CraftButton
-            type="button"
-            variant="secondary"
-            onClick={() => void threadsQuery.refetch()}
-          >
-            Coba lagi
-          </CraftButton>
-        </CraftCard>
+        <div className="p-4">
+          <CraftCard className="space-y-3 text-center">
+            <p className="text-sm font-semibold text-danger">
+              {threadsQuery.error instanceof Error
+                ? threadsQuery.error.message
+                : "Gagal memuat forum komunitas."}
+            </p>
+            <CraftButton
+              type="button"
+              variant="secondary"
+              onClick={() => void threadsQuery.refetch()}
+            >
+              Coba lagi
+            </CraftButton>
+          </CraftCard>
+        </div>
       ) : displayedThreads.length === 0 ? (
-        <CraftCard className="flex flex-col items-center gap-2 py-8 text-center">
+        <div className="flex flex-col items-center gap-2 py-12 text-center">
           <MessagesSquare size={24} strokeWidth={2} className="text-muted" aria-hidden="true" />
-          <p className="text-sm font-bold text-fg">Belum ada kabar di sekitar sini</p>
-          <p className="text-xs text-muted">
-            Jadilah yang pertama membagikan informasi jajanan dalam 72 jam terakhir.
-          </p>
-        </CraftCard>
+          <p className="text-sm font-bold text-fg">Belum ada postingan</p>
+        </div>
       ) : (
-        <div className="space-y-3">
+        <div className="divide-y divide-line">
           {displayedThreads.map((thread) => (
-            <CraftCard key={thread.id} className="space-y-3">
-              <div className="flex items-start justify-between gap-2">
-                <div className="flex items-center gap-2.5">
-                  <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-line bg-cyan text-xs font-extrabold text-ink">
-                    {thread.authorName.slice(0, 1).toUpperCase()}
-                  </span>
-                  <div>
+            <article key={thread.id} className="flex gap-3 px-4 py-3.5 transition-colors hover:bg-card/40">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-full border border-line bg-cyan text-xs font-extrabold text-ink">
+                {thread.authorName.slice(0, 1).toUpperCase()}
+              </span>
+              <div className="min-w-0 flex-1 space-y-2">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <p className="text-sm font-extrabold text-fg">
+                      <p className="truncate text-sm font-extrabold text-fg">
                         {thread.vendor ? thread.vendor.businessName : thread.authorName}
                       </p>
                       {thread.vendor && (
@@ -470,7 +469,7 @@ export default function CommunityPage() {
                           href={`/umkm/${thread.vendor.id}`}
                           className="inline-flex items-center gap-1 rounded-full border border-line bg-lemon px-2 py-0.5 text-[11px] font-extrabold text-ink"
                         >
-                          <Store size={12} strokeWidth={2} aria-hidden="true" />
+                          <Store size={11} strokeWidth={2} aria-hidden="true" />
                           {thread.vendor.avgRating !== null ? (
                             <span className="inline-flex items-center gap-0.5">
                               <Star
@@ -488,94 +487,95 @@ export default function CommunityPage() {
                       )}
                     </div>
                     <p className="text-xs text-muted">
-                      Sekitar {thread.distanceM} m ·{" "}
-                      {new Date(thread.createdAt).toLocaleString("id-ID")}
+                      {thread.distanceM} m · {new Date(thread.createdAt).toLocaleString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
                     </p>
                   </div>
-                </div>
-                {thread.isOwner ? (
-                  <button
-                    type="button"
-                    aria-label="Hapus postingan"
-                    disabled={deleteThread.isPending}
-                    onClick={() => deleteThread.mutate(thread.id)}
-                    className="inline-flex size-10 items-center justify-center rounded-full border border-line bg-base text-danger"
-                  >
-                    <Trash2 size={16} strokeWidth={2} aria-hidden="true" />
-                  </button>
-                ) : null}
-              </div>
-
-              <p className="whitespace-pre-line text-sm text-fg">{thread.content}</p>
-
-              {thread.imageUrl && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={thread.imageUrl}
-                  alt="Foto postingan komunitas"
-                  className="max-h-72 w-full rounded-2xl border border-line object-cover"
-                />
-              )}
-
-              {thread.vendor ? (
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-base p-2.5">
-                  <Link
-                    href={`/umkm/${thread.vendor.id}`}
-                    className="text-xs font-extrabold text-fg underline-offset-2 hover:underline"
-                  >
-                    {thread.vendor.businessName}
-                  </Link>
-                  {thread.vendor.location ? (
-                    <Link
-                      href={`/?vendorId=${thread.vendor.id}`}
-                      className="inline-flex min-h-10 items-center gap-1 rounded-xl border border-line bg-cyan px-3 text-xs font-bold text-ink"
+                  {thread.isOwner ? (
+                    <button
+                      type="button"
+                      aria-label="Hapus postingan"
+                      disabled={deleteThread.isPending}
+                      onClick={() => deleteThread.mutate(thread.id)}
+                      className="inline-flex size-9 items-center justify-center rounded-full text-muted transition-colors hover:bg-danger/10 hover:text-danger"
                     >
-                      <Navigation size={14} strokeWidth={2} aria-hidden="true" />
-                      Arahkan
-                    </Link>
-                  ) : (
-                    <Badge tone="white">Lokasi nonaktif</Badge>
-                  )}
+                      <Trash2 size={15} strokeWidth={2} aria-hidden="true" />
+                    </button>
+                  ) : null}
                 </div>
-              ) : null}
 
-              <div className="flex flex-wrap items-center gap-2 pt-1">
-                <motion.button
-                  type="button"
-                  whileTap={{ scale: 0.92 }}
-                  onClick={() =>
-                    toggleLike.mutate({
-                      threadId: thread.id,
-                      liked: !thread.viewerLiked,
-                    })
-                  }
-                  className={`inline-flex min-h-10 items-center gap-1.5 rounded-full border border-line px-3.5 text-xs font-bold transition-colors ${
-                    thread.viewerLiked ? "bg-pink text-ink" : "bg-base text-fg"
-                  }`}
-                >
-                  <Heart
-                    size={16}
-                    strokeWidth={2}
-                    className={thread.viewerLiked ? "fill-ink" : ""}
-                    aria-hidden="true"
+                <p className="whitespace-pre-line text-sm leading-relaxed text-fg">{thread.content}</p>
+
+                {thread.imageUrl && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={thread.imageUrl}
+                    alt="Foto postingan komunitas"
+                    className="max-h-80 w-full rounded-2xl border border-line object-cover"
                   />
-                  <span>{thread.likesCount} Suka</span>
-                </motion.button>
-                <motion.button
-                  type="button"
-                  whileTap={{ scale: 0.92 }}
-                  onClick={() => setSelectedThread(thread)}
-                  className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-line bg-base px-3.5 text-xs font-bold text-fg"
-                >
-                  <MessageCircle size={16} strokeWidth={2} aria-hidden="true" />
-                  <span>{thread.repliesCount} Balasan</span>
-                </motion.button>
+                )}
+
+                {thread.vendor ? (
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-line bg-card p-2.5">
+                    <Link
+                      href={`/umkm/${thread.vendor.id}`}
+                      className="text-xs font-extrabold text-fg underline-offset-2 hover:underline"
+                    >
+                      {thread.vendor.businessName}
+                    </Link>
+                    {thread.vendor.location ? (
+                      <Link
+                        href={`/?vendorId=${thread.vendor.id}`}
+                        className="inline-flex min-h-9 items-center gap-1 rounded-full border border-line bg-cyan px-3 text-xs font-bold text-ink"
+                      >
+                        <Navigation size={13} strokeWidth={2} aria-hidden="true" />
+                        Arahkan
+                      </Link>
+                    ) : (
+                      <Badge tone="white">Lokasi nonaktif</Badge>
+                    )}
+                  </div>
+                ) : null}
+
+                <div className="flex items-center gap-4 pt-0.5">
+                  <motion.button
+                    type="button"
+                    whileTap={{ scale: 0.92 }}
+                    onClick={() =>
+                      toggleLike.mutate({
+                        threadId: thread.id,
+                        liked: !thread.viewerLiked,
+                      })
+                    }
+                    className={`inline-flex min-h-9 items-center gap-1.5 rounded-full px-2.5 text-xs font-bold transition-colors ${
+                      thread.viewerLiked
+                        ? "bg-pink/20 text-pink"
+                        : "text-muted hover:bg-pink/15 hover:text-pink"
+                    }`}
+                  >
+                    <Heart
+                      size={16}
+                      strokeWidth={2}
+                      className={thread.viewerLiked ? "fill-pink text-pink" : ""}
+                      aria-hidden="true"
+                    />
+                    <span>{thread.likesCount}</span>
+                  </motion.button>
+                  <motion.button
+                    type="button"
+                    whileTap={{ scale: 0.92 }}
+                    onClick={() => setSelectedThread(thread)}
+                    className="inline-flex min-h-9 items-center gap-1.5 rounded-full px-2.5 text-xs font-bold text-muted transition-colors hover:bg-cyan/15 hover:text-fg"
+                  >
+                    <MessageCircle size={16} strokeWidth={2} aria-hidden="true" />
+                    <span>{thread.repliesCount}</span>
+                  </motion.button>
+                </div>
               </div>
-            </CraftCard>
+            </article>
           ))}
 
           {threadsQuery.data && threadsQuery.data.total > threadsQuery.data.pageSize ? (
-            <div className="flex items-center justify-between pt-2">
+            <div className="flex items-center justify-between p-4">
               <CraftButton
                 type="button"
                 variant="secondary"

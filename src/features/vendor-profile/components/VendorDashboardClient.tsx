@@ -347,13 +347,13 @@ export function VendorDashboardClient() {
       {actionError && (
         <p
           role="alert"
-          className="rounded-lg border-2 border-danger bg-white px-4 py-3 text-xs font-bold text-danger"
+          className="rounded-xl border border-danger/60 bg-card px-4 py-3 text-xs font-bold text-danger"
         >
           {actionError}
         </p>
       )}
       {actionSuccess && (
-        <p className="rounded-lg border-2 border-ink bg-mint px-4 py-3 text-xs font-bold text-ink">
+        <p className="rounded-xl border border-line bg-mint px-4 py-3 text-xs font-bold text-ink">
           {actionSuccess}
         </p>
       )}
@@ -377,8 +377,8 @@ export function VendorDashboardClient() {
               </span>
             </span>
             <div className="flex flex-col">
-              <h2 className="text-lg font-extrabold text-ink">Live Radar</h2>
-              <p className="text-sm font-semibold text-ink">
+              <h2 className="text-lg font-extrabold text-ink dark:text-fg">Live Radar</h2>
+              <p className="text-sm font-semibold text-ink dark:text-muted">
                 {vendor.isOpen
                   ? "Aktif, pembeli bisa melihatmu"
                   : "Nonaktif, kamu tidak terlihat"}
@@ -388,12 +388,12 @@ export function VendorDashboardClient() {
 
           {vendor.isOpen ? (
             <>
-              <div className="flex flex-col items-center gap-1 rounded-xl border-2 border-ink bg-white px-4 py-4">
+              <div className="flex flex-col items-center gap-1 rounded-xl border border-line bg-white px-4 py-4 dark:bg-base">
                 <span className="text-xs font-bold uppercase tracking-wide text-muted">
                   Sisa waktu siaran
                 </span>
                 <span
-                  className="font-sans text-4xl font-extrabold tabular-nums text-ink"
+                  className="font-sans text-4xl font-extrabold tabular-nums text-ink dark:text-fg"
                   role="timer"
                   aria-live="off"
                 >
