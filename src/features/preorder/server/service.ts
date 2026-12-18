@@ -236,5 +236,15 @@ export async function updatePreOrderStatus(
     refId: existing.id,
   });
 
+  if (input.status === "COMPLETED" && existing.escrowStatus === "HELD") {
+    await notify([existing.vendor.userId], {
+      vendorId: existing.vendorId,
+      type: "PREORDER_STATUS",
+      title: "Dana pesanan dicairkan",
+      body: `Pesanan sudah diambil pembeli. Dana Rp${existing.totalAmount.toLocaleString("id-ID")} dicairkan ke lapakmu.`,
+      refId: existing.id,
+    });
+  }
+
   return updated;
 }

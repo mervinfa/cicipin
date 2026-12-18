@@ -3,7 +3,17 @@
 import Link from "next/link";
 import { useState } from "react";
 import { createPortal } from "react-dom";
-import { LogIn, LogOut, Pencil, Store, User, UtensilsCrossed, X } from "lucide-react";
+import {
+  Flame,
+  LogIn,
+  LogOut,
+  MapPin,
+  Pencil,
+  Store,
+  User,
+  UtensilsCrossed,
+  X,
+} from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { signOut } from "next-auth/react";
 import { useMe } from "@/features/auth";
@@ -133,7 +143,7 @@ export function ProfileDrawer({
                       <Pencil size={16} strokeWidth={2} aria-hidden="true" />
                       Edit Profil
                     </Link>
-                    {me.role === "VENDOR" && (
+                    {me.role === "VENDOR" ? (
                       <>
                         <Link
                           href="/vendor/dashboard"
@@ -150,6 +160,43 @@ export function ProfileDrawer({
                         >
                           <UtensilsCrossed size={16} strokeWidth={2} aria-hidden="true" />
                           Menu
+                        </Link>
+                        <Link
+                          href="/vendor/permintaan"
+                          onClick={onClose}
+                          className="inline-flex min-h-11 items-center gap-3 rounded-xl border border-line bg-base px-3.5 text-sm font-bold text-fg transition-colors hover:bg-pink hover:text-ink"
+                        >
+                          <Flame size={16} strokeWidth={2} aria-hidden="true" />
+                          Heatmap Permintaan
+                        </Link>
+                      </>
+                    ) : (
+                      <>
+                        <Link
+                          href="/?sheet=demand"
+                          onClick={() => {
+                            onClose();
+                            window.dispatchEvent(
+                              new CustomEvent("cicipin:open-map-sheet", { detail: "demand" }),
+                            );
+                          }}
+                          className="inline-flex min-h-11 items-center gap-3 rounded-xl border border-line bg-base px-3.5 text-sm font-bold text-fg transition-colors hover:bg-pink hover:text-ink"
+                        >
+                          <Flame size={16} strokeWidth={2} aria-hidden="true" />
+                          Request Jajan
+                        </Link>
+                        <Link
+                          href="/?sheet=crowd"
+                          onClick={() => {
+                            onClose();
+                            window.dispatchEvent(
+                              new CustomEvent("cicipin:open-map-sheet", { detail: "crowd" }),
+                            );
+                          }}
+                          className="inline-flex min-h-11 items-center gap-3 rounded-xl border border-line bg-base px-3.5 text-sm font-bold text-fg transition-colors hover:bg-lemon hover:text-ink"
+                        >
+                          <MapPin size={16} strokeWidth={2} aria-hidden="true" />
+                          Lapor Pedagang
                         </Link>
                       </>
                     )}

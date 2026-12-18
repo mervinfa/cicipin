@@ -15,6 +15,46 @@ Dokumen ini mencatat seluruh perubahan kode, skema, dan konfigurasi yang dilakuk
 
 ## Log Perubahan
 
+### [2026-12-18 11:55 WIB] - Mervin - dev-mervin-foundation-radar
+
+- **Area/Fitur:** Pembayaran Online Penuh, Pembatalan Setelah Diterima, Urutan & Nama Toko Komunitas, Foto & Pilih Titik Lapor Pedagang, & Scroll BottomSheet
+- **Ringkasan:** Menghapus opsi `Bayar di Tempat` di `PreOrderSection.tsx` dan `OrdersClient.tsx` sehingga semua pesanan memakai Midtrans, melarang pembatalan oleh pembeli setelah pesanan `ACCEPTED` (`state-machine.ts`) dan menampilkan pesan `"Mohon tunggu, pesanan sedang dibuat."`, menghapus dropdown pemilihan pedagang di composer `/komunitas` serta menampilkan nama toko untuk postingan pedagang dan mengurutkan feed terbaru paling atas (`threads/server/service.ts`), menambahkan unggah foto (`imageUrl` di `CrowdsourcedPin`) serta pemilihan titik langsung di peta pada `CrowdPinReportForm` dan `HomeMapClient.tsx`, dan memperbaiki scroll `BottomSheet.tsx` dengan memindahkan gesture geser tutup ke pegangan atas serta menambah padding bawah.
+- **Berkas Terkait:**
+  - `prisma/schema.prisma`, `prisma/migrations/20261218030000_crowd_pin_image/migration.sql`
+  - `src/shared/ui/BottomSheet.tsx`
+  - `src/features/preorder/components/{PreOrderSection,OrdersClient}.tsx`, `src/features/preorder/server/state-machine.ts`
+  - `src/features/threads/server/service.ts`, `src/app/(main)/komunitas/page.tsx`
+  - `src/features/crowd-pins/{schemas,server/service,hooks/useCrowdPins,components/CrowdPinCard}.ts[x]`, `src/features/live-map/components/HomeMapClient.tsx`
+
+### [2026-12-18 09:30 WIB] - Mervin - dev-mervin-foundation-radar
+
+- **Area/Fitur:** Konfigurasi Deployment Vercel (`vercel.json`)
+- **Ringkasan:** Menambahkan `vercel.json` dengan `framework: "nextjs"`, `buildCommand` (`npx prisma generate && npm run build`), jadwal cron `/api/cron/expire-shares`, serta header `Cache-Control` dan `Service-Worker-Allowed` untuk `/sw.js` agar siap dideploy otomatis saat masuk ke branch `main`.
+- **Berkas Terkait:**
+  - `vercel.json`
+
+### [2026-12-18 09:20 WIB] - Mervin - dev-mervin-foundation-radar
+
+- **Area/Fitur:** Midtrans Snap Langsung Saat Pesan & Sistem Escrow (Dana Ditahan Hingga Diambil)
+- **Ringkasan:** Menambahkan kolom `escrowStatus` dan `releasedAt` pada `PreOrder` (`prisma/schema.prisma` + migrasi `20261218022000_preorder_escrow`), menambahkan loader Midtrans Snap (`loadMidtransSnap`), endpoint verifikasi status `POST /api/preorders/[id]/pay/confirm` agar status pembayaran langsung tersinkron di localhost maupun production, opsi `Bayar Online (Midtrans)` vs `Bayar di Tempat` langsung di `PreOrderSection.tsx`, serta transisi `Sudah Diambil & Selesai` oleh pembeli di `state-machine.ts` dan `OrdersClient.tsx` yang otomatis mencairkan dana (`HELD` -> `RELEASED`) dan mengirim notifikasi ke pedagang.
+- **Berkas Terkait:**
+  - `prisma/schema.prisma`, `prisma/migrations/20261218022000_preorder_escrow/migration.sql`
+  - `src/app/api/preorders/[id]/pay/confirm/route.ts`, `src/app/api/webhooks/midtrans/route.ts`
+  - `src/features/preorder/server/{state-machine,service}.ts`, `src/features/preorder/lib/load-snap.ts`
+  - `src/features/preorder/components/{PreOrderSection,OrdersClient}.tsx`
+
+### [2026-12-18 09:05 WIB] - Mervin - dev-mervin-foundation-radar
+
+- **Area/Fitur:** Favicon Tab Browser, Pemindahan Request/Lapor/Heatmap ke Drawer Profil, Review Bintang Animasi, Rating Toko di Komunitas, Pembayaran Midtrans, Chat Pedagang, & Web Push Notification
+- **Ringkasan:** Menambahkan `src/app/icon.png` dari `logo_cicipin.png` sebagai favicon tab browser, menghapus overlay tombol `Request Jajan`, `Lapor Pedagang`, dan `Heatmap Permintaan` dari peta `HomeMapClient.tsx` dan memindahkannya ke `ProfileDrawer.tsx`, mengubah tombol rating angka `1-5` pada `ReviewList.tsx` menjadi 5 bintang beranimasi, menampilkan nama dagangan dan rata-rata rating toko pada postingan vendor di `/komunitas` (`src/features/threads/server/service.ts` & `komunitas/page.tsx`), serta menambahkan fondasi dan UI untuk pembayaran online Midtrans (`/api/preorders/[id]/pay`, `/api/webhooks/midtrans`), chat langsung pembeli-pedagang (`ChatMessage`, `/api/chat/[vendorId]`, `ChatSheet`), dan Web Push Notification (`PushSubscription`, `public/sw.js`, `/api/push/subscribe`, `PushPermissionButton`).
+- **Berkas Terkait:**
+  - `src/app/icon.png`, `public/sw.js`
+  - `prisma/schema.prisma`, `prisma/migrations/20261218015000_midtrans_chat_push/migration.sql`, `src/shared/lib/env.ts`
+  - `src/shared/shell/ProfileDrawer.tsx`, `src/features/live-map/components/HomeMapClient.tsx`
+  - `src/features/reviews/components/ReviewList.tsx`, `src/features/threads/{server/service,hooks/useThreads}.ts`, `src/app/(main)/komunitas/page.tsx`
+  - `src/app/api/preorders/[id]/pay/route.ts`, `src/app/api/webhooks/midtrans/route.ts`, `src/app/api/chat/[vendorId]/route.ts`, `src/app/api/push/subscribe/route.ts`
+  - `src/features/chat/components/ChatSheet.tsx`, `src/features/notifications/components/PushPermissionButton.tsx`, `src/features/vendor-detail/components/VendorDetailView.tsx`, `src/features/preorder/components/OrdersClient.tsx`, `src/app/(main)/notifikasi/page.tsx`
+
 ### [2026-12-18 06:26 WIB] - Adi - dev-adi
 
 - **Area/Fitur:** Posisi Zoom Control Peta dan Tautan Toko Buka/Tutup di Komunitas

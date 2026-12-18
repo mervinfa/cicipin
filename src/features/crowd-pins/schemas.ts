@@ -7,6 +7,7 @@ export const createCrowdPinSchema = z
     lat: z.number().finite().min(-90).max(90),
     lng: z.number().finite().min(-180).max(180),
     note: z.string().trim().max(100, "Catatan maksimal 100 karakter.").optional(),
+    imageUrl: z.string().url("URL gambar tidak valid.").optional(),
   })
   .strict()
   .refine((data) => Boolean(data.vendorId || data.label), {

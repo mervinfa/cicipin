@@ -9,6 +9,7 @@ export type CrowdPinItem = {
   vendorName: string | null;
   label: string;
   note: string | null;
+  imageUrl: string | null;
   lat: number;
   lng: number;
   presentVotes: number;
@@ -46,6 +47,7 @@ export function useCreateCrowdPin() {
       lat: number;
       lng: number;
       note?: string;
+      imageUrl?: string;
     }) => {
       const res = await fetch("/api/crowd-pins", {
         method: "POST",

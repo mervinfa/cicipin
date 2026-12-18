@@ -3,10 +3,12 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Check, Clock, RefreshCw, ShoppingBag, Star, X } from "lucide-react";
+import { Check, Clock, CreditCard, MessageCircle, RefreshCw, ShoppingBag, Star, X } from "lucide-react";
+import { ChatSheet } from "@/features/chat/components/ChatSheet";
 import { ReviewForm } from "@/features/reviews";
 import { ProfileButton } from "@/shared/shell";
 import { Badge, CraftButton, CraftCard, Logo, Skeleton } from "@/shared/ui";
+import { loadMidtransSnap } from "../lib/load-snap";
 
 type PreOrderItemDto = {
   id: string;
@@ -28,6 +30,8 @@ type PreOrderDto = {
   note: string | null;
   vendorNote: string | null;
   totalAmount: number;
+  paymentStatus: string;
+  escrowStatus: string;
   expiresAt: string;
   createdAt: string;
   vendor: { id: string; businessName: string };
@@ -60,6 +64,66 @@ export function OrdersClient({ mode }: { mode: "CUSTOMER" | "VENDOR" }) {
   const queryClient = useQueryClient();
   const [reviewingOrderId, setReviewingOrderId] = useState<string | null>(null);
   const [reviewedOrderIds, setReviewedOrderIds] = useState<string[]>([]);
+  const [chatTarget, setChatTarget] = useState<{
+    vendorId: string;
+    vendorName: string;
+    customerId?: string;
+  } | null>(null);
+  const [payError, setPayError] = useState<string | null>(null);
+  const [payingOrderId, setPayingOrderId] = useState<string | null>(null);
+
+  async function handlePayMidtrans(orderId: string) {
+    setPayError(null);
+    setPayingOrderId(orderId);
+    try {
+      const res = await fetch(`/api/preorders/${orderId}/pay`, { method: "POST" });
+      const json = (await res.json()) as {
+        data?: {
+          snapToken: string;
+          redirectUrl: string | null;
+          clientKey: string;
+          isProduction: boolean;
+        };
+        error?: { message?: string };
+      };
+      if (!res.ok || !json.data) {
+        setPayError(json.error?.message ?? "Gagal memulai pembayaran Midtrans.");
+        return;
+      }
+
+      const snap = await loadMidtransSnap(
+        json.data.clientKey,
+        json.data.isProduction,
+      );
+      if (snap) {
+        snap.pay(json.data.snapToken, {
+          onSuccess: () => {
+            void fetch(`/api/preorders/${orderId}/pay/confirm`, {
+              method: "POST",
+            }).finally(() =>
+              void queryClient.invalidateQueries({ queryKey: ["preorders"] }),
+            );
+          },
+          onPending: () => {
+            void fetch(`/api/preorders/${orderId}/pay/confirm`, {
+              method: "POST",
+            }).finally(() =>
+              void queryClient.invalidateQueries({ queryKey: ["preorders"] }),
+            );
+          },
+        });
+        return;
+      }
+
+      if (json.data.redirectUrl) {
+        window.open(json.data.redirectUrl, "_blank", "noopener,noreferrer");
+      }
+    } catch {
+      setPayError("Gagal terhubung ke pembayaran Midtrans.");
+    } finally {
+      setPayingOrderId(null);
+    }
+  }
 
   const query = useQuery({
     queryKey: ["preorders", mode],
@@ -193,6 +257,12 @@ export function OrdersClient({ mode }: { mode: "CUSTOMER" | "VENDOR" }) {
         </p>
       )}
 
+      {payError && (
+        <p className="rounded-xl border border-danger/60 bg-card px-3 py-2 text-xs font-bold text-danger">
+          {payError}
+        </p>
+      )}
+
       {orders.length === 0 ? (
         <CraftCard className="space-y-3 text-center">
           <ShoppingBag
@@ -234,7 +304,18 @@ export function OrdersClient({ mode }: { mode: "CUSTOMER" | "VENDOR" }) {
                       })}
                     </p>
                   </div>
-                  <Badge tone={badge.tone}>{badge.label}</Badge>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <Badge tone={order.paymentStatus === "PAID" ? "mint" : "white"}>
+                      {order.paymentStatus === "PAID" ? "Lunas" : "Menunggu Pembayaran"}
+                    </Badge>
+                    {order.escrowStatus === "HELD" && (
+                      <Badge tone="lemon">Dana Ditahan</Badge>
+                    )}
+                    {order.escrowStatus === "RELEASED" && (
+                      <Badge tone="mint">Dana Dicairkan</Badge>
+                    )}
+                    <Badge tone={badge.tone}>{badge.label}</Badge>
+                  </div>
                 </div>
 
                 <ul className="space-y-1 rounded-xl border border-line bg-base p-3 text-xs">
@@ -252,10 +333,43 @@ export function OrdersClient({ mode }: { mode: "CUSTOMER" | "VENDOR" }) {
                     </li>
                   ))}
                   <li className="flex items-center justify-between border-t border-line pt-1.5 text-sm font-extrabold text-fg">
-                    <span>Total (Bayar di tempat)</span>
+                    <span>Total</span>
                     <span>{formatRupiah(order.totalAmount)}</span>
                   </li>
                 </ul>
+
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setChatTarget({
+                        vendorId: order.vendor.id,
+                        vendorName:
+                          mode === "VENDOR" ? order.customer.name : order.vendor.businessName,
+                        ...(mode === "VENDOR" ? { customerId: order.customer.id } : {}),
+                      })
+                    }
+                    className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-line bg-cyan px-3 text-xs font-extrabold text-ink"
+                  >
+                    <MessageCircle size={14} strokeWidth={2} aria-hidden="true" />
+                    Chat
+                  </button>
+                  {mode === "CUSTOMER" &&
+                    order.paymentStatus !== "PAID" &&
+                    ["PENDING", "ACCEPTED", "READY"].includes(order.status) && (
+                      <button
+                        type="button"
+                        disabled={payingOrderId === order.id}
+                        onClick={() => void handlePayMidtrans(order.id)}
+                        className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-line bg-tangerine px-3 text-xs font-extrabold text-ink disabled:opacity-60"
+                      >
+                        <CreditCard size={14} strokeWidth={2} aria-hidden="true" />
+                        {payingOrderId === order.id
+                          ? "Memproses..."
+                          : "Bayar Online (Midtrans)"}
+                      </button>
+                    )}
+                </div>
 
                 {order.note && (
                   <p className="text-xs font-medium text-muted">
@@ -263,21 +377,43 @@ export function OrdersClient({ mode }: { mode: "CUSTOMER" | "VENDOR" }) {
                   </p>
                 )}
 
+                {mode === "CUSTOMER" && order.status === "ACCEPTED" && (
+                  <p className="rounded-xl border border-line bg-cyan/30 px-3 py-2 text-xs font-bold text-fg">
+                    Mohon tunggu, pesanan sedang dibuat.
+                  </p>
+                )}
+
                 {mode === "CUSTOMER" &&
-                  (order.status === "PENDING" || order.status === "ACCEPTED") && (
+                  (order.status === "READY" ||
+                    (order.status === "ACCEPTED" && order.paymentStatus === "PAID")) && (
                     <CraftButton
                       type="button"
-                      variant="secondary"
+                      variant="mint"
                       disabled={statusMutation.isPending}
                       onClick={() =>
-                        statusMutation.mutate({ id: order.id, status: "CANCELLED" })
+                        statusMutation.mutate({ id: order.id, status: "COMPLETED" })
                       }
-                      className="w-full text-danger"
+                      className="w-full"
                     >
-                      <X size={16} strokeWidth={2} className="mr-1.5" />
-                      Batalkan Pesanan
+                      <Check size={16} strokeWidth={2} className="mr-1.5" />
+                      Sudah Diambil &amp; Selesai
                     </CraftButton>
                   )}
+
+                {mode === "CUSTOMER" && order.status === "PENDING" && (
+                  <CraftButton
+                    type="button"
+                    variant="secondary"
+                    disabled={statusMutation.isPending}
+                    onClick={() =>
+                      statusMutation.mutate({ id: order.id, status: "CANCELLED" })
+                    }
+                    className="w-full text-danger"
+                  >
+                    <X size={16} strokeWidth={2} className="mr-1.5" />
+                    Batalkan Pesanan
+                  </CraftButton>
+                )}
 
                 {mode === "VENDOR" && order.status === "PENDING" && (
                   <div className="grid grid-cols-2 gap-2">
@@ -376,6 +512,13 @@ export function OrdersClient({ mode }: { mode: "CUSTOMER" | "VENDOR" }) {
           })}
         </div>
       )}
+      <ChatSheet
+        open={chatTarget !== null}
+        onClose={() => setChatTarget(null)}
+        vendorId={chatTarget?.vendorId ?? ""}
+        vendorName={chatTarget?.vendorName ?? ""}
+        customerId={chatTarget?.customerId}
+      />
     </main>
   );
 }
