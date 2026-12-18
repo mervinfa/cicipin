@@ -15,6 +15,16 @@ Dokumen ini mencatat seluruh perubahan kode, skema, dan konfigurasi yang dilakuk
 
 ## Log Perubahan
 
+### [2026-12-18 22:08 WIB] - Irsyad - dev-irsyad
+
+- **Area/Fitur:** Dark Mode Request Jajan & Visibilitas Pin Permintaan Jajan di Peta untuk Semua Akun
+- **Ringkasan:** Memperbaiki tampilan dark mode pada `BottomSheet.tsx`, `RequestJajanCard.tsx`, dan badge `Top 5 Jajanan Dicari` di `/vendor/permintaan`. Membuka akses `GET /api/map/demand` untuk semua akun, menaikkan batas `radiusM` ke `15000` di `demand/schemas.ts`, menetapkan `minUsers = 1` pada `getDemandHeatmap` (`demand/server/service.ts`), menampilkan lingkaran Request Jajan di peta untuk seluruh akun (`HomeMapClient.tsx`), serta mencegah lingkaran ganda bertumpuk di `MapViewInner.tsx`.
+- **Berkas Terkait:**
+  - `src/shared/ui/BottomSheet.tsx`, `src/shared/lib/env.ts`
+  - `src/app/(main)/vendor/permintaan/page.tsx`, `src/app/api/map/demand/route.ts`
+  - `src/features/demand/{schemas.ts,hooks/useDemand.ts,server/service.ts,components/RequestJajanCard.tsx}`
+  - `src/features/live-map/components/{HomeMapClient,MapViewInner}.tsx`
+
 ### [2026-12-18 20:43 WIB] - Irsyad - dev-irsyad
 
 - **Area/Fitur:** Self-host Font Plus Jakarta Sans (`next/font/local`) untuk Build Vercel

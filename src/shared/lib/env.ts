@@ -12,7 +12,7 @@ const envSchema = z.object({
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(1),
   SUPABASE_BUCKET: z.string().min(1).default("cicipin-public"),
   CRON_SECRET: z.string().min(1),
-  DEMAND_MIN_USERS: z.coerce.number().int().min(1).default(2),
+  DEMAND_MIN_USERS: z.coerce.number().int().min(1).default(1),
   MIDTRANS_SERVER_KEY: z.string().min(1).optional(),
   NEXT_PUBLIC_MIDTRANS_CLIENT_KEY: z.string().min(1).optional(),
   MIDTRANS_IS_PRODUCTION: z.enum(["true", "false"]).optional(),
