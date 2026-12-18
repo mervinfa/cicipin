@@ -38,7 +38,7 @@ export default function NotificationsPage() {
         <div className="flex items-center gap-2">
           <h1 className="text-xl font-extrabold text-fg">Notifikasi</h1>
           {data && data.unreadCount > 0 ? (
-            <Badge className="bg-cyan">{data.unreadCount} baru</Badge>
+            <Badge tone="cyan">{data.unreadCount} baru</Badge>
           ) : null}
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -76,9 +76,6 @@ export default function NotificationsPage() {
         <CraftCard className="flex flex-col items-center gap-2 py-8 text-center">
           <Bell size={24} strokeWidth={2} className="text-muted" aria-hidden="true" />
           <p className="text-sm font-bold text-fg">Belum ada notifikasi</p>
-          <p className="text-xs text-muted">
-            Kabar pedagang favorit buka dan pembaruan pre-order akan muncul di sini.
-          </p>
         </CraftCard>
       ) : (
         <div className="space-y-3">
@@ -95,20 +92,20 @@ export default function NotificationsPage() {
                   <div>
                     <p
                       className={`text-sm font-extrabold ${
-                        isUnread ? "text-ink" : "text-fg"
+                        isUnread ? "text-ink dark:text-fg" : "text-fg"
                       }`}
                     >
                       {item.title}
                     </p>
                     <p
                       className={`mt-0.5 text-sm ${
-                        isUnread ? "text-ink" : "text-fg"
+                        isUnread ? "text-ink dark:text-fg" : "text-fg"
                       }`}
                     >
                       {item.body}
                     </p>
                   </div>
-                  {isUnread ? <Badge className="bg-cyan shrink-0">Baru</Badge> : null}
+                  {isUnread ? <Badge tone="cyan" className="shrink-0">Baru</Badge> : null}
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                   <span className="text-xs text-muted">
@@ -121,7 +118,7 @@ export default function NotificationsPage() {
                         onClick={() => {
                           if (isUnread) markRead.mutate(item.id);
                         }}
-                        className="inline-flex min-h-11 items-center rounded-lg border-2 border-ink bg-white px-3 text-xs font-bold text-ink"
+                        className="inline-flex min-h-11 items-center rounded-xl border border-line bg-base px-3 text-xs font-bold text-fg"
                       >
                         Lihat
                       </Link>

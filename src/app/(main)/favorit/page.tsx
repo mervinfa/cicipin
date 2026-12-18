@@ -16,7 +16,7 @@ export default function FavoritesPage() {
       <div className="mb-4 flex items-center justify-between gap-2">
         <h1 className="text-xl font-extrabold text-fg">UMKM Favorit</h1>
         <div className="flex items-center gap-2">
-          <Badge className="bg-pink">Ikuti Lapak</Badge>
+          <Badge tone="pink">Ikuti Lapak</Badge>
           <ProfileButton />
         </div>
       </div>
@@ -39,12 +39,9 @@ export default function FavoritesPage() {
         <CraftCard className="flex flex-col items-center gap-2 py-8 text-center">
           <Heart size={24} strokeWidth={2} className="text-muted" aria-hidden="true" />
           <p className="text-sm font-bold text-fg">Belum ada UMKM favorit</p>
-          <p className="text-xs text-muted">
-            Simpan pedagang favorit agar mendapat notifikasi saat mereka buka atau menyalakan Live Radar.
-          </p>
           <Link
             href="/cari"
-            className="mt-2 inline-flex min-h-11 items-center rounded-lg border-2 border-ink bg-tangerine px-4 text-sm font-bold text-ink shadow-[var(--shadow-craft)]"
+            className="mt-2 inline-flex min-h-11 items-center rounded-xl border border-line bg-tangerine px-4 text-sm font-bold text-ink shadow-[var(--shadow-craft-sm)]"
           >
             Cari Jajanan
           </Link>
@@ -65,7 +62,7 @@ export default function FavoritesPage() {
                     className={
                       vendor.isOpen
                         ? "bg-mint text-ink"
-                        : "border-danger bg-white text-danger"
+                        : "border-danger/60 bg-danger/10 text-danger"
                     }
                   >
                     {vendor.isOpen ? "Buka" : "Tutup"}

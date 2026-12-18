@@ -15,6 +15,17 @@ Dokumen ini mencatat seluruh perubahan kode, skema, dan konfigurasi yang dilakuk
 
 ## Log Perubahan
 
+### [2026-12-18 22:35 WIB] - Mervin - dev-mervin-foundation-radar
+
+- **Area/Fitur:** Perbaikan Dark Mode, Penyederhanaan Copy, Status Pembayaran Midtrans di Pesanan, & Tampilan Komunitas ala X.com
+- **Ringkasan:** Memperbaiki kontras dark mode pada `Badge`, `CraftCard` (`variant="highlight"`), `/favorit`, `/notifikasi`, `/umkm/[id]`, `PreOrderSection`, `ReviewList`, `ProfileClient`, `VendorDashboardClient`, dan `/vendor/permintaan`; menyederhanakan teks penjelas yang berlebihan; memperbaiki konfirmasi pembayaran Midtrans (`/api/preorders/[id]/pay/confirm`, `OrdersClient`, `PreOrderSection`) agar pembeli melihat status "Pembayaran Berhasil" tanpa tombol bayar ulang dan penjual melihat "Sudah Terbayar"; serta mengubah tata letak `/komunitas` agar composer ikut bergulir dan menyerupai feed X.com.
+- **Berkas Terkait:**
+  - `src/shared/ui/{Badge,CraftCard}.tsx`
+  - `src/app/(main)/{favorit,notifikasi,komunitas,vendor/permintaan}/page.tsx`
+  - `src/features/vendor-detail/components/VendorDetailView.tsx`, `src/features/reviews/components/ReviewList.tsx`
+  - `src/features/preorder/components/{OrdersClient,PreOrderSection}.tsx`, `src/app/api/preorders/[id]/pay/confirm/route.ts`
+  - `src/features/auth/components/ProfileClient.tsx`, `src/features/vendor-profile/components/VendorDashboardClient.tsx`
+
 ### [2026-12-18 22:14 WIB] - Irsyad - dev-irsyad
 
 - **Area/Fitur:** Daftar Akun Demo di `README.md`

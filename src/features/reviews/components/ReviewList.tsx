@@ -19,7 +19,7 @@ export function ReviewList({ vendorId }: { vendorId: string }) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-base font-extrabold text-fg">Ulasan Pembeli</h2>
         {data && data.averageRating !== null ? (
-          <Badge className="bg-lemon">
+          <Badge tone="lemon">
             {data.averageRating} / 5 ({data.total} ulasan)
           </Badge>
         ) : null}
@@ -42,9 +42,6 @@ export function ReviewList({ vendorId }: { vendorId: string }) {
       ) : !data || data.items.length === 0 ? (
         <CraftCard className="py-6 text-center">
           <p className="text-sm font-bold text-fg">Belum ada ulasan</p>
-          <p className="mt-1 text-xs text-muted">
-            Ulasan akan muncul dari pembeli yang telah menyelesaikan pre-order.
-          </p>
         </CraftCard>
       ) : (
         <div className="space-y-2.5">
@@ -55,7 +52,7 @@ export function ReviewList({ vendorId }: { vendorId: string }) {
                   <span className="text-sm font-extrabold text-fg">
                     {review.authorName}
                   </span>
-                  <Badge className="inline-flex items-center gap-1 bg-mint">
+                  <Badge tone="mint" className="inline-flex items-center gap-1">
                     <ShieldCheck size={14} strokeWidth={2} aria-hidden="true" />
                     Pembeli terverifikasi
                   </Badge>

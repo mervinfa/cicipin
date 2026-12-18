@@ -23,7 +23,7 @@ export function CraftCard({
       className={cn(
         "rounded-2xl border border-line p-4 shadow-[var(--shadow-craft)]",
         variant === "highlight"
-          ? "bg-lemon text-ink"
+          ? "bg-lemon text-ink dark:bg-card dark:text-fg dark:border-tangerine/45"
           : "bg-card text-fg",
         className,
       )}
