@@ -4,12 +4,35 @@ import { useEffect, useState } from "react";
 import { Moon, Sun } from "lucide-react";
 import { motion } from "motion/react";
 
+function readInitialTheme(): boolean {
+  if (typeof window === "undefined") return false;
+  if (document.documentElement.classList.contains("dark")) return true;
+  try {
+    const saved = window.localStorage.getItem("cicipin-theme");
+    if (saved) return saved === "dark";
+    return window.matchMedia("(prefers-color-scheme: dark)").matches;
+  } catch {
+    return false;
+  }
+}
+
 export function ThemeToggle() {
   const [dark, setDark] = useState(false);
 
   useEffect(() => {
-    const isDark = document.documentElement.classList.contains("dark");
-    setDark(isDark);
+    const initial = readInitialTheme();
+    document.documentElement.classList.toggle("dark", initial);
+    setDark(initial);
+
+    const observer = new MutationObserver(() => {
+      setDark(document.documentElement.classList.contains("dark"));
+    });
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
+
+    return () => observer.disconnect();
   }, []);
 
   function toggleTheme() {

@@ -65,6 +65,41 @@ export function useCreateReview(vendorId?: string) {
       } else {
         void queryClient.invalidateQueries({ queryKey: ["vendor-reviews"] });
       }
+      void queryClient.invalidateQueries({ queryKey: ["preorders"] });
+    },
+  });
+}
+
+export function useUpdateReview(vendorId?: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      reviewId,
+      ...payload
+    }: {
+      reviewId: string;
+      rating: number;
+      content: string;
+      imageUrl?: string | null;
+    }) => {
+      const res = await fetch(`/api/reviews/${reviewId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) {
+        const body = await res.json().catch(() => null);
+        throw new Error(body?.error?.message ?? "Gagal memperbarui ulasan.");
+      }
+      return res.json();
+    },
+    onSuccess: () => {
+      if (vendorId) {
+        void queryClient.invalidateQueries({ queryKey: ["vendor-reviews", vendorId] });
+      } else {
+        void queryClient.invalidateQueries({ queryKey: ["vendor-reviews"] });
+      }
+      void queryClient.invalidateQueries({ queryKey: ["preorders"] });
     },
   });
 }
