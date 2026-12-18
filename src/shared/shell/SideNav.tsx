@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import {
   Bell,
+  Flame,
   Heart,
   Map,
   MessagesSquare,
@@ -37,15 +38,16 @@ export function SideNav() {
     { href: "/komunitas", label: "Komunitas", icon: MessagesSquare },
   ];
 
-  const bottomItems = [
-    { href: "/pesanan", label: "Pesanan", icon: ShoppingBag },
-    ...(me?.role !== "VENDOR"
-      ? [{ href: "/favorit", label: "Favorit", icon: Heart }]
-      : []),
-    ...(me?.role === "VENDOR"
-      ? [{ href: "/vendor/pesanan", label: "Order", icon: ShoppingBag }]
-      : []),
-  ];
+  const bottomItems =
+    me?.role === "VENDOR"
+      ? [
+          { href: "/vendor/pesanan", label: "Pesanan", icon: ShoppingBag },
+          { href: "/vendor/permintaan", label: "Permintaan", icon: Flame },
+        ]
+      : [
+          { href: "/pesanan", label: "Pesanan", icon: ShoppingBag },
+          { href: "/favorit", label: "Favorit", icon: Heart },
+        ];
 
   return (
     <aside

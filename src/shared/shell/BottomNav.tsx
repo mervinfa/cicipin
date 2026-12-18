@@ -24,7 +24,11 @@ export function BottomNav() {
 
   const rightItems = [
     { href: "/komunitas", label: "Komunitas", icon: MessagesSquare },
-    { href: "/pesanan", label: "Pesanan", icon: ShoppingBag },
+    {
+      href: me?.role === "VENDOR" ? "/vendor/pesanan" : "/pesanan",
+      label: "Pesanan",
+      icon: ShoppingBag,
+    },
   ];
 
   return (

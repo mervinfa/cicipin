@@ -15,6 +15,40 @@ Dokumen ini mencatat seluruh perubahan kode, skema, dan konfigurasi yang dilakuk
 
 ## Log Perubahan
 
+### [2026-12-18 06:26 WIB] - Adi - dev-adi
+
+- **Area/Fitur:** Posisi Zoom Control Peta dan Tautan Toko Buka/Tutup di Komunitas
+- **Ringkasan:** Memindahkan kontrol zoom Leaflet ke pojok kanan bawah (`ZoomControl position="bottomright"` dengan `zoomControl={false}`) di `MapViewInner.tsx` agar tidak bertumpuk dengan panel kontrol desktop di kiri atas. Menambahkan endpoint `GET /api/threads/vendors` agar dropdown tautan pedagang di `/komunitas` menampilkan seluruh toko baik yang sedang buka maupun tutup.
+- **Berkas Terkait:**
+  - `src/features/live-map/components/MapViewInner.tsx`
+  - `src/app/api/threads/vendors/route.ts`
+  - `src/app/(main)/komunitas/page.tsx`
+  - `CHANGELOG.md`
+
+### [2026-12-18 06:15 WIB] - Adi - dev-adi
+
+- **Area/Fitur:** Perbaikan Layout Desktop Peta, Penyatuan Menu Pesanan Pedagang, Cache Status Pesanan, dan Pencarian Pedagang Keliling Tutup
+- **Ringkasan:** Memperbaiki `HomeMapClient.tsx` dari `md:static` menjadi `md:relative md:inset-auto` agar panel peta tidak menumpuk di atas `SideNav`. Menyatukan menu `Order` dan `Pesanan` untuk pedagang menjadi satu menu `Pesanan` (`/vendor/pesanan`) di `SideNav.tsx` dan `BottomNav.tsx`, serta menambahkan menu `Permintaan` di `SideNav.tsx`. Membedakan tombol peta untuk `VENDOR` (`Heatmap Permintaan`) vs `CUSTOMER` (`Request Jajan` dan `Lapor Pedagang`). Memperbarui cache status pre-order langsung di `OrdersClient.tsx` saat transisi status berhasil. Mengizinkan pedagang keliling (`MOBILE`) yang sedang tutup tetap muncul pada pencarian `/cari` (`search.service.ts` dan `ranking.ts`) agar pembeli tetap dapat melihat profil, menu, dan ulasan.
+- **Berkas Terkait:**
+  - `src/features/live-map/components/HomeMapClient.tsx`
+  - `src/shared/shell/SideNav.tsx`, `src/shared/shell/BottomNav.tsx`
+  - `src/features/preorder/components/OrdersClient.tsx`
+  - `src/features/search/server/search.service.ts`, `src/features/search/server/ranking.ts`
+  - `CHANGELOG.md`
+
+### [2026-12-18 05:25 WIB] - Adi - dev-adi
+
+- **Area/Fitur:** Perbaikan Layout Peta Mobile, ReviewForm Pesanan, Request Jajan & Laporan Warga di Peta, Sinkronisasi Favorit, dan Tautan UMKM di Komunitas
+- **Ringkasan:** Menghapus celah kosong di bawah peta dan di atas `BottomNav` pada tampilan mobile (`HomeMapClient.tsx`). Menambahkan `ReviewForm` pada pre-order berstatus `COMPLETED` di `OrdersClient.tsx`. Mengintegrasikan tombol dan sheet `RequestJajanCard`, `CrowdPinReportForm`, `CrowdPinStatusCard`, pin laporan warga di `MapViewInner.tsx`, serta `FavoriteButton` di peta utama. Menyinkronkan status awal `FavoriteButton` dengan `/api/favorites` dan menambahkan pilihan tautan nama pedagang (`vendorId`) pada form postingan di `/komunitas`.
+- **Berkas Terkait:**
+  - `src/features/live-map/components/HomeMapClient.tsx`
+  - `src/features/live-map/components/MapViewInner.tsx`
+  - `src/features/preorder/components/OrdersClient.tsx`
+  - `src/features/favorites/components/FavoriteButton.tsx`
+  - `src/features/favorites/hooks/useFavorites.ts`
+  - `src/app/(main)/komunitas/page.tsx`
+  - `CHANGELOG.md`
+
 ### [2026-12-18 01:38 WIB] - Mervin - dev-mervin-foundation-radar
 
 - **Area/Fitur:** Portal Drawer Profil, Menu di Profil, Scroll Komunitas, & Aturan Radar Keliling vs Menetap
