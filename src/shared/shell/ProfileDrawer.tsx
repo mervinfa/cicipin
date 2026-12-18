@@ -9,6 +9,7 @@ import {
   LogOut,
   MapPin,
   Pencil,
+  ShieldAlert,
   Store,
   User,
   UtensilsCrossed,
@@ -143,7 +144,16 @@ export function ProfileDrawer({
                       <Pencil size={16} strokeWidth={2} aria-hidden="true" />
                       Edit Profil
                     </Link>
-                    {me.role === "VENDOR" ? (
+                    {me.role === "ADMIN" ? (
+                      <Link
+                        href="/admin"
+                        onClick={onClose}
+                        className="inline-flex min-h-11 items-center gap-3 rounded-xl border border-line bg-tangerine px-3.5 text-sm font-extrabold text-ink shadow-[var(--shadow-craft-sm)]"
+                      >
+                        <ShieldAlert size={16} strokeWidth={2} aria-hidden="true" />
+                        Panel Admin
+                      </Link>
+                    ) : me.role === "VENDOR" ? (
                       <>
                         <Link
                           href="/vendor/dashboard"
