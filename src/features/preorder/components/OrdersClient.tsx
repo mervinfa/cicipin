@@ -102,20 +102,57 @@ export function OrdersClient({ mode }: { mode: "CUSTOMER" | "VENDOR" }) {
         json.data.isProduction,
       );
       if (snap) {
+        const syncConfirm = () => {
+          void fetch(`/api/preorders/${orderId}/pay/confirm`, {
+            method: "POST",
+          })
+            .then((r) => (r.ok ? r.json() : null))
+            .then((resJson: { data?: { paymentStatus?: string; escrowStatus?: string } } | null) => {
+              const nextPay = resJson?.data?.paymentStatus;
+              const nextEscrow = resJson?.data?.escrowStatus;
+              if (nextPay) {
+                queryClient.setQueryData<PreOrderDto[]>(["preorders", mode], (prev) =>
+                  prev?.map((o) =>
+                    o.id === orderId
+                      ? {
+                          ...o,
+                          paymentStatus: nextPay,
+                          escrowStatus: nextEscrow ?? o.escrowStatus,
+                        }
+                      : o,
+                  ),
+                );
+              }
+            })
+            .finally(() => {
+              setPayingOrderId(null);
+              void queryClient.invalidateQueries({ queryKey: ["preorders"] });
+            });
+        };
+
         snap.pay(json.data.snapToken, {
           onSuccess: () => {
-            void fetch(`/api/preorders/${orderId}/pay/confirm`, {
-              method: "POST",
-            }).finally(() =>
-              void queryClient.invalidateQueries({ queryKey: ["preorders"] }),
+            queryClient.setQueryData<PreOrderDto[]>(["preorders", mode], (prev) =>
+              prev?.map((o) =>
+                o.id === orderId
+                  ? {
+                      ...o,
+                      paymentStatus: "PAID",
+                      escrowStatus: o.status === "COMPLETED" ? "RELEASED" : "HELD",
+                    }
+                  : o,
+              ),
             );
+            syncConfirm();
           },
           onPending: () => {
-            void fetch(`/api/preorders/${orderId}/pay/confirm`, {
-              method: "POST",
-            }).finally(() =>
-              void queryClient.invalidateQueries({ queryKey: ["preorders"] }),
-            );
+            syncConfirm();
+          },
+          onError: () => {
+            setPayingOrderId(null);
+          },
+          onClose: () => {
+            syncConfirm();
           },
         });
         return;

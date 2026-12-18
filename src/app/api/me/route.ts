@@ -12,7 +12,7 @@ import { requireUser } from "@/shared/lib/session";
 
 const updateMeSchema = z
   .object({
-    name: z.string().trim().min(2, "Nama minimal 2 karakter.").max(80),
+    name: z.string().trim().min(2, "Nama minimal 2 karakter.").max(80).optional(),
     email: z.string().trim().email("Email tidak valid.").max(120).optional(),
     birthDate: z
       .string()
@@ -20,6 +20,7 @@ const updateMeSchema = z
       .nullable()
       .optional(),
     gender: z.enum(["LAKI_LAKI", "PEREMPUAN"]).nullable().optional(),
+    photoUrl: z.string().url("URL foto tidak valid.").max(500).nullable().optional(),
     currentPassword: z.string().min(6).max(100).optional(),
     newPassword: z
       .string()
@@ -43,6 +44,7 @@ export async function GET() {
         email: true,
         birthDate: true,
         gender: true,
+        photoUrl: true,
         role: true,
         vendor: {
           select: {
@@ -70,6 +72,7 @@ export async function GET() {
       email: profile.email,
       birthDate: profile.birthDate ? profile.birthDate.toISOString().slice(0, 10) : null,
       gender: profile.gender === "LAKI_LAKI" || profile.gender === "PEREMPUAN" ? profile.gender : null,
+      photoUrl: profile.photoUrl,
       role: profile.role,
       vendorId: profile.vendor?.id ?? null,
       vendor: profile.vendor,
@@ -97,14 +100,17 @@ export async function PATCH(req: NextRequest) {
     }
 
     const data: {
-      name: string;
+      name?: string;
       email?: string;
       birthDate?: Date | null;
       gender?: string | null;
+      photoUrl?: string | null;
       passwordHash?: string;
-    } = {
-      name: parsed.data.name.trim(),
-    };
+    } = {};
+
+    if (parsed.data.name !== undefined) {
+      data.name = parsed.data.name.trim();
+    }
 
     if (parsed.data.email !== undefined) {
       const normalizedEmail = parsed.data.email.trim().toLowerCase();
@@ -124,6 +130,10 @@ export async function PATCH(req: NextRequest) {
 
     if (parsed.data.gender !== undefined) {
       data.gender = parsed.data.gender;
+    }
+
+    if (parsed.data.photoUrl !== undefined) {
+      data.photoUrl = parsed.data.photoUrl;
     }
 
     if (parsed.data.newPassword) {
@@ -149,6 +159,7 @@ export async function PATCH(req: NextRequest) {
         email: true,
         birthDate: true,
         gender: true,
+        photoUrl: true,
         role: true,
       },
     });

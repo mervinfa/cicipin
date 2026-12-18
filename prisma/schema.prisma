@@ -58,6 +58,7 @@ model User {
   passwordHash  String
   birthDate     DateTime?
   gender        String?
+  photoUrl      String?
   role          Role
   isSuspended   Boolean               @default(false)
   suspendedReason String?

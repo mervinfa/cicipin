@@ -9,7 +9,7 @@ import { useMe } from "@/features/auth";
 export function BottomNav() {
   const pathname = usePathname();
   const { data: me } = useMe();
-  const showRadar = !(me?.role === "VENDOR" && me.vendor?.mobility === "STATIONARY");
+  const showRadar = me?.role === "VENDOR" && me.vendor?.mobility === "MOBILE";
 
   const triggerRadarFocus = () => {
     if (typeof window !== "undefined") {

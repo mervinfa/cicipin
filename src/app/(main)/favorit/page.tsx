@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Heart, MapPin } from "lucide-react";
+import { Heart, MapPin, Search } from "lucide-react";
 import { FavoriteButton, useFavorites } from "@/features/favorites";
 import { Badge, CraftButton, CraftCard, Skeleton } from "@/shared/ui";
 import { ProfileButton } from "@/shared/shell";
@@ -106,6 +106,15 @@ export default function FavoritesPage() {
               </CraftButton>
             </div>
           ) : null}
+          <div className="pt-2">
+            <Link
+              href="/cari"
+              className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-line bg-tangerine px-4 text-sm font-extrabold text-ink shadow-[var(--shadow-craft-sm)] transition-transform active:translate-y-0.5"
+            >
+              <Search size={16} strokeWidth={2} aria-hidden="true" />
+              Cari Jajanan untuk Ditambahkan
+            </Link>
+          </div>
         </div>
       )}
     </main>
