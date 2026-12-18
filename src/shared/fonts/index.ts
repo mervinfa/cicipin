@@ -1,8 +1,8 @@
-import { Plus_Jakarta_Sans } from "next/font/google";
+import localFont from "next/font/local";
 
-export const jakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+export const jakarta = localFont({
+  src: "./PlusJakartaSans.woff2",
+  weight: "200 800",
   variable: "--font-jakarta",
   display: "swap",
 });

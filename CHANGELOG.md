@@ -15,6 +15,14 @@ Dokumen ini mencatat seluruh perubahan kode, skema, dan konfigurasi yang dilakuk
 
 ## Log Perubahan
 
+### [2026-12-18 20:43 WIB] - Irsyad - dev-irsyad
+
+- **Area/Fitur:** Self-host Font Plus Jakarta Sans (`next/font/local`) untuk Build Vercel
+- **Ringkasan:** Mengunduh `PlusJakartaSans.woff2` ke `src/shared/fonts/` dan mengubah `src/shared/fonts/index.ts` dari `next/font/google` menjadi `next/font/local` agar `next build` di Vercel tidak gagal saat mengunduh CSS/font dari Google Fonts (`loader.js:122`).
+- **Berkas Terkait:**
+  - `src/shared/fonts/PlusJakartaSans.woff2`
+  - `src/shared/fonts/index.ts`
+
 ### [2026-12-18 20:20 WIB] - Irsyad - dev-irsyad
 
 - **Area/Fitur:** Foto Profil Pembeli, Heatmap Permintaan di Peta & Dark Mode, Navigasi Radar Pedagang Keliling, Sinkronisasi Midtrans, Favorit, & Scrollbar Peta/Komunitas
