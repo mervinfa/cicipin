@@ -174,7 +174,7 @@ export function SideNav() {
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={photoUrl}
-              alt={me.name}
+              alt={me?.name ?? "Profil"}
               className="h-full w-full object-cover"
             />
           ) : me ? (

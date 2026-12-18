@@ -49,13 +49,6 @@ function formatDistance(meters: number): string {
 
 export function HomeMapClient() {
   const { data: me } = useMe();
-  const demandHeatmap = useDemandHeatmap(
-    activeCenter.lat,
-    activeCenter.lng,
-    5000,
-    "",
-    me?.role === "VENDOR",
-  );
   const { location, setLocation, status, requestLocation } = useUserLocation(true);
   const [category, setCategory] = useState<FoodCategory | undefined>(undefined);
   const [openOnly, setOpenOnly] = useState(false);
@@ -70,6 +63,13 @@ export function HomeMapClient() {
   const [radarAlert, setRadarAlert] = useState<string | null>(null);
 
   const activeCenter = location ?? DEFAULT_CENTER;
+  const demandHeatmap = useDemandHeatmap(
+    activeCenter.lat,
+    activeCenter.lng,
+    5000,
+    "",
+    me?.role === "VENDOR",
+  );
   const { vendors, isLoading, isError, refetch } = useMapVendors({
     center: activeCenter,
     radiusM: 10000,
