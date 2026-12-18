@@ -196,6 +196,7 @@ export function RegisterForm() {
             <CraftInput
               id="reg-biz"
               label="Nama Usaha"
+              labelClassName="text-ink"
               value={businessName}
               onChange={(e) => setBusinessName(e.target.value)}
               placeholder="Cilok Bu Sari"
@@ -283,6 +284,7 @@ export function RegisterForm() {
             <CraftInput
               id="reg-desc"
               label="Deskripsi Singkat (Opsional)"
+              labelClassName="text-ink"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Cilok bumbu kacang hangat"
@@ -291,6 +293,7 @@ export function RegisterForm() {
             <CraftInput
               id="reg-addr"
               label="Patokan Lokasi (Opsional)"
+              labelClassName="text-ink"
               value={addressNote}
               onChange={(e) => setAddressNote(e.target.value)}
               placeholder="Depan gerbang kampus"
