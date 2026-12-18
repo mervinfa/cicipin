@@ -15,6 +15,13 @@ Dokumen ini mencatat seluruh perubahan kode, skema, dan konfigurasi yang dilakuk
 
 ## Log Perubahan
 
+### [2026-12-18 22:14 WIB] - Irsyad - dev-irsyad
+
+- **Area/Fitur:** Daftar Akun Demo di `README.md`
+- **Ringkasan:** Menambahkan tabel **Akun Demo (Panitia & Pengujian)** pada `README.md` berisi 4 akun (`admin@cicipin.com`, `pembeli@cicipin.com`, `warung@cicipin.com`, `keliling@cicipin.com`) dengan password `Cicipin1234!`.
+- **Berkas Terkait:**
+  - `README.md`
+
 ### [2026-12-18 22:08 WIB] - Irsyad - dev-irsyad
 
 - **Area/Fitur:** Dark Mode Request Jajan & Visibilitas Pin Permintaan Jajan di Peta untuk Semua Akun
