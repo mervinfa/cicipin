@@ -150,6 +150,9 @@ export async function listPreOrders(
         vendor: { select: { id: true, businessName: true } },
         customer: { select: { id: true, name: true } },
         items: true,
+        review: {
+          select: { id: true, rating: true, content: true, imageUrl: true },
+        },
       },
     }),
     prisma.preOrder.count({ where }),

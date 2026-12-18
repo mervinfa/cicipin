@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 
 type BottomSheetProps = {
@@ -31,9 +32,9 @@ export function BottomSheet({ open, onClose, title, children }: BottomSheetProps
     };
   }, [open, onClose]);
 
-  if (!open) return null;
+  if (!open || typeof document === "undefined") return null;
 
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-50 flex items-end justify-center md:items-center">
       <div
         aria-hidden="true"
@@ -46,7 +47,7 @@ export function BottomSheet({ open, onClose, title, children }: BottomSheetProps
         aria-modal="true"
         aria-label={title ?? "Panel detail"}
         tabIndex={-1}
-        className="relative z-10 max-h-[85dvh] w-full max-w-lg overflow-y-auto overscroll-contain rounded-t-xl border-2 border-ink bg-white p-4 pb-24 shadow-[var(--shadow-craft)] transition-transform duration-200 ease-out focus:outline-none md:rounded-xl md:pb-6"
+        className="relative z-10 max-h-[85dvh] w-full max-w-lg overflow-y-auto overscroll-contain rounded-t-xl border-2 border-ink bg-white p-4 pb-8 shadow-[var(--shadow-craft)] transition-transform duration-200 ease-out focus:outline-none md:rounded-xl md:pb-6"
       >
         <div
           onPointerDown={(event) => {
@@ -73,6 +74,7 @@ export function BottomSheet({ open, onClose, title, children }: BottomSheetProps
         </div>
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
