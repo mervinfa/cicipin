@@ -5,19 +5,21 @@ import type { InputHTMLAttributes } from "react";
 type CraftInputProps = InputHTMLAttributes<HTMLInputElement> & {
   label?: string;
   error?: string | null;
+  labelClassName?: string;
 };
 
 export function CraftInput({
   id,
   label,
   error,
+  labelClassName = "text-fg",
   className = "",
   ...props
 }: CraftInputProps) {
   return (
     <div className="flex flex-col gap-1.5">
       {label && (
-        <label htmlFor={id} className="text-sm font-bold text-fg">
+        <label htmlFor={id} className={`text-sm font-bold ${labelClassName}`}>
           {label}
         </label>
       )}
