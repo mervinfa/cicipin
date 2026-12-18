@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useMe } from "@/features/auth";
-import { RequestJajanCard, useDemandHeatmap } from "@/features/demand";
+import { RequestJajanCard, useDemandHeatmap, useMyDemandPins } from "@/features/demand";
 import { FavoriteButton } from "@/features/favorites";
 import type { FoodCategory, VendorSummary } from "@/shared/contracts";
 import type { LatLng } from "@/shared/lib/geo";
@@ -66,10 +66,11 @@ export function HomeMapClient() {
   const demandHeatmap = useDemandHeatmap(
     activeCenter.lat,
     activeCenter.lng,
-    5000,
+    10000,
     "",
-    me?.role === "VENDOR",
+    true,
   );
+  const myDemandPins = useMyDemandPins(me?.role === "CUSTOMER");
   const { vendors, isLoading, isError, refetch } = useMapVendors({
     center: activeCenter,
     radiusM: 10000,
@@ -484,7 +485,8 @@ export function HomeMapClient() {
           center={activeCenter}
           recenterTrigger={recenterTrigger}
           vendors={vendors}
-          demandCells={me?.role === "VENDOR" ? demandHeatmap.data?.cells ?? [] : []}
+          demandCells={demandHeatmap.data?.cells ?? []}
+          myDemandPins={me?.role === "CUSTOMER" ? myDemandPins.data ?? [] : []}
           selectedVendorId={selectedVendor?.id ?? null}
           routePositions={showRoute ? routeQuery.data?.positions : undefined}
           routeIsFallback={routeQuery.data?.isFallback ?? false}

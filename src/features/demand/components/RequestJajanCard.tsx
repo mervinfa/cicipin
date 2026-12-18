@@ -48,9 +48,9 @@ export function RequestJajanCard({
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Flame size={20} strokeWidth={2} aria-hidden="true" />
-          <h2 className="text-base font-extrabold text-ink">Request Jajan</h2>
+          <h2 className="text-base font-extrabold text-fg">Request Jajan</h2>
         </div>
-        <Badge className="bg-pink">Berlaku 3 jam</Badge>
+        <Badge tone="pink">Berlaku 3 jam</Badge>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-3">
@@ -101,7 +101,7 @@ export function RequestJajanCard({
         </CraftButton>
       </form>
 
-      <div className="space-y-2 border-t-2 border-ink pt-3">
+      <div className="space-y-2 border-t border-line pt-3">
         <p className="text-xs font-bold text-muted">Request aktif milikmu (maks. 3)</p>
         {myPins.isLoading ? (
           <Skeleton className="h-12 w-full" />
@@ -114,10 +114,10 @@ export function RequestJajanCard({
             {myPins.data.map((pin) => (
               <li
                 key={pin.id}
-                className="flex items-center justify-between gap-2 rounded-lg border-2 border-ink bg-base px-3 py-2"
+                className="flex items-center justify-between gap-2 rounded-xl border border-line bg-base px-3 py-2"
               >
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-bold text-ink">{pin.foodQuery}</p>
+                  <p className="truncate text-sm font-bold text-fg">{pin.foodQuery}</p>
                   {pin.note ? (
                     <p className="truncate text-xs text-muted">{pin.note}</p>
                   ) : null}
@@ -127,7 +127,7 @@ export function RequestJajanCard({
                   aria-label={`Hapus request ${pin.foodQuery}`}
                   disabled={deletePin.isPending}
                   onClick={() => deletePin.mutate(pin.id)}
-                  className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg border-2 border-ink bg-white text-danger"
+                  className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-xl border border-line bg-card text-danger"
                 >
                   <Trash2 size={16} strokeWidth={2} aria-hidden="true" />
                 </button>

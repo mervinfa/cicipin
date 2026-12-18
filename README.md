@@ -45,6 +45,17 @@ npx prisma migrate deploy
 npm run dev
 ```
 
+## Akun Demo (Panitia & Pengujian)
+
+Gunakan akun berikut untuk masuk dan mencoba setiap peran (password untuk semua akun: `Cicipin1234!`):
+
+| Nama | Peran | Email | Password |
+| --- | --- | --- | --- |
+| Admin Cicipin | Admin | `admin@cicipin.com` | `Cicipin1234!` |
+| Pembeli Cicipin | Pembeli | `pembeli@cicipin.com` | `Cicipin1234!` |
+| Mbak Sari | Pedagang Menetap | `warung@cicipin.com` | `Cicipin1234!` |
+| Mas Budi | Pedagang Keliling | `keliling@cicipin.com` | `Cicipin1234!` |
+
 ## Perintah Penting
 
 - `npm run dev`: jalankan server pengembangan di `http://localhost:3000`
