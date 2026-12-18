@@ -1,5 +1,9 @@
+"use client";
+
 import Link from "next/link";
-import { ArrowLeft, Clock, MapPin, Star } from "lucide-react";
+import { useState } from "react";
+import { ArrowLeft, Clock, MapPin, MessageCircle, Star } from "lucide-react";
+import { ChatSheet } from "@/features/chat/components/ChatSheet";
 import { FavoriteButton } from "@/features/favorites";
 import { PreOrderSection } from "@/features/preorder";
 import { ReviewList } from "@/features/reviews";
@@ -47,6 +51,8 @@ function formatRupiah(amount: number) {
 }
 
 export function VendorDetailView({ detail }: { detail: VendorDetailDto }) {
+  const [chatOpen, setChatOpen] = useState(false);
+
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 px-4 py-5 pb-24">
       <div className="flex items-center justify-between gap-2">
@@ -57,8 +63,25 @@ export function VendorDetailView({ detail }: { detail: VendorDetailDto }) {
           <ArrowLeft className="h-4 w-4" strokeWidth={2} />
           Kembali ke Pencarian
         </Link>
-        <FavoriteButton vendorId={detail.id} />
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setChatOpen(true)}
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line bg-cyan px-3.5 text-xs font-extrabold text-ink shadow-[var(--shadow-craft-sm)] transition-transform active:scale-95"
+          >
+            <MessageCircle size={15} strokeWidth={2} aria-hidden="true" />
+            Chat
+          </button>
+          <FavoriteButton vendorId={detail.id} />
+        </div>
       </div>
+
+      <ChatSheet
+        open={chatOpen}
+        onClose={() => setChatOpen(false)}
+        vendorId={detail.id}
+        vendorName={detail.businessName}
+      />
 
       <CraftCard className="flex flex-col gap-3 bg-lemon/40 p-4 text-ink">
         <div className="flex items-start justify-between gap-3">

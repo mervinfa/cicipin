@@ -6,6 +6,7 @@ import { useMutation } from "@tanstack/react-query";
 import { Minus, Plus, ShoppingBag } from "lucide-react";
 import type { StockStatus } from "@/shared/contracts";
 import { CraftButton, CraftCard, CraftInput } from "@/shared/ui";
+import { loadMidtransSnap } from "../lib/load-snap";
 
 type MenuItemOption = {
   id: string;
@@ -62,9 +63,51 @@ export function PreOrderSection({
           ...(note.trim() ? { note: note.trim() } : {}),
         }),
       });
-      const json = (await res.json()) as { error?: { message?: string } };
-      if (!res.ok) {
+      const json = (await res.json()) as {
+        data?: { id: string };
+        error?: { message?: string };
+      };
+      if (!res.ok || !json.data?.id) {
         throw new Error(json.error?.message ?? "Gagal mengirim pesanan.");
+      }
+
+      const payRes = await fetch(`/api/preorders/${json.data.id}/pay`, {
+        method: "POST",
+      });
+      const payJson = (await payRes.json()) as {
+        data?: {
+          snapToken: string;
+          redirectUrl: string | null;
+          clientKey: string;
+          isProduction: boolean;
+        };
+        error?: { message?: string };
+      };
+      if (payRes.ok && payJson.data) {
+        const snap = await loadMidtransSnap(
+          payJson.data.clientKey,
+          payJson.data.isProduction,
+        );
+        if (snap) {
+          await new Promise<void>((resolve) => {
+            snap.pay(payJson.data!.snapToken, {
+              onSuccess: () => {
+                void fetch(`/api/preorders/${json.data!.id}/pay/confirm`, {
+                  method: "POST",
+                }).finally(resolve);
+              },
+              onPending: () => {
+                void fetch(`/api/preorders/${json.data!.id}/pay/confirm`, {
+                  method: "POST",
+                }).finally(resolve);
+              },
+              onError: () => resolve(),
+              onClose: () => resolve(),
+            });
+          });
+        } else if (payJson.data.redirectUrl) {
+          window.open(payJson.data.redirectUrl, "_blank", "noopener,noreferrer");
+        }
       }
     },
     onSuccess: () => {
@@ -106,7 +149,7 @@ export function PreOrderSection({
           <ShoppingBag size={18} strokeWidth={2} aria-hidden="true" />
           Titip Pesan (Pre-Order)
         </h2>
-        <span className="text-xs font-bold text-ink">Bayar di tempat</span>
+        <span className="text-xs font-bold text-ink">Pembayaran Midtrans</span>
       </div>
 
       {disabledVendor ? (
@@ -166,6 +209,10 @@ export function PreOrderSection({
                 maxLength={200}
               />
 
+              <p className="rounded-xl border border-line bg-white px-3 py-2 text-[11px] font-semibold text-ink">
+                Dana ditahan aman dan baru dicairkan ke penjual setelah pesanan diambil.
+              </p>
+
               <div className="flex items-center justify-between text-sm font-extrabold text-ink">
                 <span>Total Estimasi</span>
                 <span>{formatRupiah(totalAmount)}</span>
@@ -185,7 +232,7 @@ export function PreOrderSection({
             isLoading={mutation.isPending}
             className="w-full"
           >
-            Kirim Titip Pesan
+            Pesan &amp; Bayar Sekarang
           </CraftButton>
         </form>
       )}

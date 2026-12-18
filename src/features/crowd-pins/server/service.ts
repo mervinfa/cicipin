@@ -3,6 +3,7 @@ import { boundingBox, haversineMeters } from "@/shared/lib/geo";
 import { AppError } from "@/shared/lib/http";
 import { prisma } from "@/shared/lib/prisma";
 import { checkRateLimit } from "@/shared/lib/rate-limit";
+import { isValidOwnedImageUrl } from "@/shared/lib/storage";
 import { isEffectivelyOpen } from "@/shared/lib/vendor-status";
 import type {
   CreateCrowdPinInput,
@@ -33,6 +34,10 @@ export async function createCrowdPin(
     }
   }
 
+  if (input.imageUrl && !isValidOwnedImageUrl(input.imageUrl, reporterId)) {
+    throw new AppError(422, "VALIDATION_ERROR", "URL gambar tidak valid.");
+  }
+
   const expiresAt = new Date(now.getTime() + CROWD_PIN_TTL_MS);
 
   const created = await prisma.crowdsourcedPin.create({
@@ -41,6 +46,7 @@ export async function createCrowdPin(
       vendorId: input.vendorId ?? null,
       label: input.label ?? null,
       note: input.note ?? null,
+      imageUrl: input.imageUrl ?? null,
       lat: input.lat,
       lng: input.lng,
       expiresAt,
@@ -50,6 +56,7 @@ export async function createCrowdPin(
       vendorId: true,
       label: true,
       note: true,
+      imageUrl: true,
       lat: true,
       lng: true,
       expiresAt: true,
@@ -189,6 +196,7 @@ export async function getActiveCrowdPins(
         vendorName: pin.vendor?.businessName ?? null,
         label: pin.label ?? pin.vendor?.businessName ?? "Laporan warga",
         note: pin.note,
+        imageUrl: pin.imageUrl,
         lat: pin.lat,
         lng: pin.lng,
         presentVotes,

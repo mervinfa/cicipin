@@ -15,6 +15,8 @@ export type ThreadItem = {
     id: string;
     businessName: string;
     location: { lat: number; lng: number } | null;
+    avgRating: number | null;
+    reviewCount: number;
   } | null;
   likesCount: number;
   repliesCount: number;

@@ -14,10 +14,11 @@ const TRANSITIONS: Record<
   },
   ACCEPTED: {
     READY: ["VENDOR"],
-    CANCELLED: ["CUSTOMER", "VENDOR"],
+    COMPLETED: ["CUSTOMER"],
+    CANCELLED: ["VENDOR"],
   },
   READY: {
-    COMPLETED: ["VENDOR"],
+    COMPLETED: ["VENDOR", "CUSTOMER"],
     CANCELLED: ["VENDOR"],
   },
   DECLINED: {},
@@ -81,6 +82,18 @@ export async function transitionPreOrder(
       "ORDER_STATE_CONFLICT",
       "Status pesanan sudah berubah atau tidak ditemukan.",
     );
+  }
+
+  if (args.to === "COMPLETED") {
+    await tx.preOrder.updateMany({
+      where: { id: args.id, escrowStatus: "HELD" },
+      data: { escrowStatus: "RELEASED", releasedAt: args.now },
+    });
+  } else if (args.to === "CANCELLED" || args.to === "DECLINED") {
+    await tx.preOrder.updateMany({
+      where: { id: args.id, escrowStatus: "HELD" },
+      data: { escrowStatus: "REFUNDED" },
+    });
   }
 }
 

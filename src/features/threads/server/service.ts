@@ -35,7 +35,25 @@ export async function listThreads(
     take: 300,
     orderBy: { createdAt: "desc" },
     include: {
-      author: { select: { id: true, name: true } },
+      author: {
+        select: {
+          id: true,
+          name: true,
+          vendor: {
+            select: {
+              id: true,
+              businessName: true,
+              mobility: true,
+              isOpen: true,
+              baseLat: true,
+              baseLng: true,
+              liveLat: true,
+              liveLng: true,
+              shareExpiresAt: true,
+            },
+          },
+        },
+      },
       vendor: {
         select: {
           id: true,
@@ -74,37 +92,69 @@ export async function listThreads(
     .filter((entry) => entry.distanceM <= query.radiusM);
 
   withinRadius.sort((a, b) => {
-    if (a.distanceM !== b.distanceM) return a.distanceM - b.distanceM;
-    return b.thread.createdAt.getTime() - a.thread.createdAt.getTime();
+    const timeDiff = b.thread.createdAt.getTime() - a.thread.createdAt.getTime();
+    if (timeDiff !== 0) return timeDiff;
+    return a.distanceM - b.distanceM;
   });
 
   const total = withinRadius.length;
   const start = (query.page - 1) * query.pageSize;
   const paged = withinRadius.slice(start, start + query.pageSize);
 
+  const vendorIds = Array.from(
+    new Set(
+      paged
+        .map(({ thread }) => (thread.vendor ?? thread.author.vendor)?.id)
+        .filter((id): id is string => Boolean(id)),
+    ),
+  );
+
+  const ratingStats = new Map<string, { avgRating: number | null; reviewCount: number }>();
+  if (vendorIds.length > 0) {
+    const grouped = await prisma.verifiedReview.groupBy({
+      by: ["vendorId"],
+      where: { vendorId: { in: vendorIds } },
+      _avg: { rating: true },
+      _count: { id: true },
+    });
+    for (const row of grouped) {
+      ratingStats.set(row.vendorId, {
+        avgRating:
+          row._avg.rating !== null ? Math.round(row._avg.rating * 10) / 10 : null,
+        reviewCount: row._count.id,
+      });
+    }
+  }
+
   return {
     items: paged.map(({ thread, distanceM }) => {
+      const resolvedVendor = thread.vendor ?? thread.author.vendor;
       let vendorInfo: {
         id: string;
         businessName: string;
         location: { lat: number; lng: number } | null;
+        avgRating: number | null;
+        reviewCount: number;
       } | null = null;
 
-      if (thread.vendor) {
-        const open = isEffectivelyOpen(thread.vendor, now);
+      if (resolvedVendor) {
+        const open = isEffectivelyOpen(resolvedVendor, now);
         const location =
-          thread.vendor.mobility === "MOBILE"
-            ? open && thread.vendor.liveLat !== null && thread.vendor.liveLng !== null
-              ? { lat: thread.vendor.liveLat, lng: thread.vendor.liveLng }
+          resolvedVendor.mobility === "MOBILE"
+            ? open && resolvedVendor.liveLat !== null && resolvedVendor.liveLng !== null
+              ? { lat: resolvedVendor.liveLat, lng: resolvedVendor.liveLng }
               : null
-            : thread.vendor.baseLat !== null && thread.vendor.baseLng !== null
-              ? { lat: thread.vendor.baseLat, lng: thread.vendor.baseLng }
+            : resolvedVendor.baseLat !== null && resolvedVendor.baseLng !== null
+              ? { lat: resolvedVendor.baseLat, lng: resolvedVendor.baseLng }
               : null;
 
+        const stats = ratingStats.get(resolvedVendor.id);
         vendorInfo = {
-          id: thread.vendor.id,
-          businessName: thread.vendor.businessName,
+          id: resolvedVendor.id,
+          businessName: resolvedVendor.businessName,
           location,
+          avgRating: stats?.avgRating ?? null,
+          reviewCount: stats?.reviewCount ?? 0,
         };
       }
 
@@ -159,10 +209,13 @@ export async function createThread(
 
   const cell = toCell({ lat: input.lat, lng: input.lng });
 
+  const resolvedVendorId =
+    input.vendorId ?? (user.role === "VENDOR" ? user.vendorId : null);
+
   const thread = await prisma.communityThread.create({
     data: {
       authorId: user.id,
-      vendorId: input.vendorId ?? null,
+      vendorId: resolvedVendorId,
       content: input.content,
       imageUrl: input.imageUrl ?? null,
       cellX: cell.cellX,
