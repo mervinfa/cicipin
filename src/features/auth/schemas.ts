@@ -35,14 +35,19 @@ export const registerVendorSchema = z
   })
   .strict();
 
+export const strongPasswordSchema = z
+  .string()
+  .min(8, "Kata sandi minimal 8 karakter.")
+  .max(100, "Kata sandi maksimal 100 karakter.")
+  .regex(/[A-Za-z]/, "Kata sandi wajib mengandung huruf.")
+  .regex(/\d/, "Kata sandi wajib mengandung angka.")
+  .regex(/[^A-Za-z0-9]/, "Kata sandi wajib mengandung simbol.");
+
 export const registerSchema = z
   .object({
     name: z.string().trim().min(2, "Nama minimal 2 karakter.").max(80),
     email: z.string().trim().email("Format email tidak valid."),
-    password: z
-      .string()
-      .min(8, "Kata sandi minimal 8 karakter.")
-      .max(100, "Kata sandi maksimal 100 karakter."),
+    password: strongPasswordSchema,
     role: z.enum(["CUSTOMER", "VENDOR"]),
     vendor: registerVendorSchema.optional(),
   })

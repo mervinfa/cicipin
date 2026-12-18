@@ -11,6 +11,7 @@ datasource db {
 enum Role {
   CUSTOMER
   VENDOR
+  ADMIN
 }
 
 enum FoodCategory {
@@ -58,6 +59,8 @@ model User {
   birthDate     DateTime?
   gender        String?
   role          Role
+  isSuspended   Boolean               @default(false)
+  suspendedReason String?
   createdAt     DateTime              @default(now())
   updatedAt     DateTime              @updatedAt
   vendor        Vendor?
