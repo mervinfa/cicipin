@@ -89,6 +89,15 @@ export function LoginForm() {
           required
         />
 
+        <div className="flex justify-end">
+          <Link
+            href="/forgot-password"
+            className="text-xs font-bold text-fg underline underline-offset-2"
+          >
+            Lupa kata sandi?
+          </Link>
+        </div>
+
         {errorMsg && (
           <p
             role="alert"

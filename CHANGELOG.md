@@ -15,6 +15,16 @@ Dokumen ini mencatat seluruh perubahan kode, skema, dan konfigurasi yang dilakuk
 
 ## Log Perubahan
 
+### [2026-12-18 23:48 WIB] - Mervin - dev-mervin-foundation-radar
+
+- **Area/Fitur:** Fitur Lupa & Reset Kata Sandi (`/forgot-password`, `/reset-password`)
+- **Ringkasan:** Menambahkan endpoint `POST /api/auth/forgot-password` dan `POST /api/auth/reset-password` dengan token HMAC-SHA256 berumur 15 menit yang otomatis hangus setelah password diganti, halaman `/forgot-password` dan `/reset-password` dengan validasi `strongPasswordSchema`, serta tautan `Lupa kata sandi?` pada `LoginForm.tsx`.
+- **Berkas Terkait:**
+  - `src/features/auth/server/password-reset.ts`
+  - `src/app/api/auth/{forgot-password,reset-password}/route.ts`
+  - `src/features/auth/components/{ForgotPasswordForm,ResetPasswordForm,LoginForm}.tsx`
+  - `src/app/(auth)/{forgot-password,reset-password}/page.tsx`
+
 ### [2026-12-18 23:45 WIB] - Mervin - dev-mervin-foundation-radar
 
 - **Area/Fitur:** Perbaikan Login Tanpa Refresh, Reset Order ID Midtrans, & Nama Jajan pada Pin Permintaan di Peta
