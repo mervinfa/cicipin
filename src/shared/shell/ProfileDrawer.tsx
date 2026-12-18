@@ -7,7 +7,6 @@ import {
   Flame,
   LogIn,
   LogOut,
-  MapPin,
   Pencil,
   Store,
   User,
@@ -171,34 +170,19 @@ export function ProfileDrawer({
                         </Link>
                       </>
                     ) : (
-                      <>
-                        <Link
-                          href="/?sheet=demand"
-                          onClick={() => {
-                            onClose();
-                            window.dispatchEvent(
-                              new CustomEvent("cicipin:open-map-sheet", { detail: "demand" }),
-                            );
-                          }}
-                          className="inline-flex min-h-11 items-center gap-3 rounded-xl border border-line bg-base px-3.5 text-sm font-bold text-fg transition-colors hover:bg-pink hover:text-ink"
-                        >
-                          <Flame size={16} strokeWidth={2} aria-hidden="true" />
-                          Request Jajan
-                        </Link>
-                        <Link
-                          href="/?sheet=crowd"
-                          onClick={() => {
-                            onClose();
-                            window.dispatchEvent(
-                              new CustomEvent("cicipin:open-map-sheet", { detail: "crowd" }),
-                            );
-                          }}
-                          className="inline-flex min-h-11 items-center gap-3 rounded-xl border border-line bg-base px-3.5 text-sm font-bold text-fg transition-colors hover:bg-lemon hover:text-ink"
-                        >
-                          <MapPin size={16} strokeWidth={2} aria-hidden="true" />
-                          Lapor Pedagang
-                        </Link>
-                      </>
+                      <Link
+                        href="/?sheet=demand"
+                        onClick={() => {
+                          onClose();
+                          window.dispatchEvent(
+                            new CustomEvent("cicipin:open-map-sheet", { detail: "demand" }),
+                          );
+                        }}
+                        className="inline-flex min-h-11 items-center gap-3 rounded-xl border border-line bg-base px-3.5 text-sm font-bold text-fg transition-colors hover:bg-pink hover:text-ink"
+                      >
+                        <Flame size={16} strokeWidth={2} aria-hidden="true" />
+                        Request Jajan
+                      </Link>
                     )}
                     <button
                       type="button"

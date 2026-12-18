@@ -18,12 +18,6 @@ import {
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useMe } from "@/features/auth";
-import {
-  CrowdPinReportForm,
-  CrowdPinStatusCard,
-  useMapCrowdPins,
-  type CrowdPinItem,
-} from "@/features/crowd-pins";
 import { RequestJajanCard } from "@/features/demand";
 import { FavoriteButton } from "@/features/favorites";
 import type { FoodCategory, VendorSummary } from "@/shared/contracts";
@@ -59,10 +53,11 @@ export function HomeMapClient() {
   const [category, setCategory] = useState<FoodCategory | undefined>(undefined);
   const [openOnly, setOpenOnly] = useState(false);
   const [selectedVendor, setSelectedVendor] = useState<VendorSummary | null>(null);
-  const [selectedCrowdPin, setSelectedCrowdPin] = useState<CrowdPinItem | null>(null);
-  const [mapSheet, setMapSheet] = useState<"demand" | "crowd" | null>(null);
-  const [pickingCrowdPoint, setPickingCrowdPoint] = useState(false);
-  const [crowdCoords, setCrowdCoords] = useState<LatLng | null>(null);
+  const [mapSheet, setMapSheet] = useState<"demand" | null>(null);
+  const [pickingDemandPoint, setPickingDemandPoint] = useState(false);
+  const [demandCoords, setDemandCoords] = useState<LatLng | null>(null);
+  const [targetVendorId, setTargetVendorId] = useState<string | null>(null);
+  const [recenterTrigger, setRecenterTrigger] = useState(0);
   const [showRoute, setShowRoute] = useState(false);
   const [panelOpen, setPanelOpen] = useState(true);
   const [radarAlert, setRadarAlert] = useState<string | null>(null);
@@ -74,7 +69,6 @@ export function HomeMapClient() {
     category,
     openOnly,
   });
-  const crowdPinsQuery = useMapCrowdPins(activeCenter.lat, activeCenter.lng, 10000);
 
   useEffect(() => {
     const onRadarFocus = () => {
@@ -119,16 +113,20 @@ export function HomeMapClient() {
       }
     };
     const onOpenSheet = (event: Event) => {
-      const detail = (event as CustomEvent<"demand" | "crowd">).detail;
-      if (detail === "demand" || detail === "crowd") {
-        setMapSheet(detail);
+      const detail = (event as CustomEvent<"demand">).detail;
+      if (detail === "demand") {
+        setMapSheet("demand");
       }
     };
 
     const params = new URLSearchParams(window.location.search);
     const sheetParam = params.get("sheet");
-    if (sheetParam === "demand" || sheetParam === "crowd") {
-      setMapSheet(sheetParam);
+    if (sheetParam === "demand") {
+      setMapSheet("demand");
+    }
+    const vendorParam = params.get("vendorId");
+    if (vendorParam) {
+      setTargetVendorId(vendorParam);
     }
 
     window.addEventListener("cicipin:radar-focus", onRadarFocus);
@@ -139,6 +137,16 @@ export function HomeMapClient() {
     };
   }, [requestLocation, refetch, me]);
 
+  useEffect(() => {
+    if (!targetVendorId || vendors.length === 0) return;
+    const found = vendors.find((v) => v.id === targetVendorId);
+    if (found) {
+      setSelectedVendor(found);
+      setShowRoute(true);
+      setTargetVendorId(null);
+    }
+  }, [targetVendorId, vendors]);
+
   const routeQuery = useRouteToVendor(
     activeCenter,
     selectedVendor?.location ?? null,
@@ -147,29 +155,22 @@ export function HomeMapClient() {
 
   const selectVendor = useCallback((v: VendorSummary | null) => {
     setSelectedVendor(v);
-    setSelectedCrowdPin(null);
-    setShowRoute(false);
-  }, []);
-
-  const selectCrowdPin = useCallback((pin: CrowdPinItem | null) => {
-    setSelectedCrowdPin(pin);
-    setSelectedVendor(null);
     setShowRoute(false);
   }, []);
 
   const handlePickLocation = useCallback(
     (coords: LatLng) => {
-      if (pickingCrowdPoint) {
-        setCrowdCoords(coords);
-        setPickingCrowdPoint(false);
-        setMapSheet("crowd");
+      if (pickingDemandPoint) {
+        setDemandCoords(coords);
+        setPickingDemandPoint(false);
+        setMapSheet("demand");
         return;
       }
       if (status !== "granted") {
         setLocation(coords);
       }
     },
-    [pickingCrowdPoint, status, setLocation],
+    [pickingDemandPoint, status, setLocation],
   );
 
   const googleMapsUrl =
@@ -474,19 +475,22 @@ export function HomeMapClient() {
       <div className="relative flex-1">
         <MapView
           center={activeCenter}
+          recenterTrigger={recenterTrigger}
           vendors={vendors}
-          crowdPins={crowdPinsQuery.data ?? []}
           selectedVendorId={selectedVendor?.id ?? null}
           routePositions={showRoute ? routeQuery.data?.positions : undefined}
           routeIsFallback={routeQuery.data?.isFallback ?? false}
           onSelectVendor={selectVendor}
-          onSelectCrowdPin={selectCrowdPin}
           onPickLocation={handlePickLocation}
         />
 
         <button
           type="button"
-          onClick={requestLocation}
+          onClick={() => {
+            setShowRoute(false);
+            setRecenterTrigger((n) => n + 1);
+            requestLocation();
+          }}
           aria-label="Deteksi ulang lokasi saya"
           title="Deteksi ulang lokasi saya"
           className="absolute right-3 top-3 z-20 inline-flex size-11 items-center justify-center rounded-full border border-line bg-card text-fg shadow-[var(--shadow-craft-sm)] transition-transform active:scale-95"
@@ -635,22 +639,14 @@ export function HomeMapClient() {
           )}
         </AnimatePresence>
 
-        <BottomSheet
-          open={mapSheet === "demand"}
-          onClose={() => setMapSheet(null)}
-          title="Request Jajan di Sekitarmu"
-        >
-          <RequestJajanCard lat={activeCenter.lat} lng={activeCenter.lng} />
-        </BottomSheet>
-
-        {pickingCrowdPoint && (
-          <div className="absolute inset-x-3 top-3 z-20 flex items-center justify-between gap-2 rounded-2xl border border-line bg-cyan px-3.5 py-2.5 text-xs font-extrabold text-ink shadow-[var(--shadow-craft)] md:left-auto md:right-16 md:max-w-md">
-            <span>Ketuk titik di peta untuk lokasi pedagang</span>
+        {pickingDemandPoint && (
+          <div className="absolute inset-x-3 top-16 z-20 flex items-center justify-between gap-2 rounded-2xl border border-line bg-cyan px-3.5 py-2.5 text-xs font-extrabold text-ink shadow-[var(--shadow-craft)] md:left-auto md:right-16 md:top-16 md:max-w-md">
+            <span>Ketuk titik di peta untuk area Request Jajan</span>
             <button
               type="button"
               onClick={() => {
-                setPickingCrowdPoint(false);
-                setMapSheet("crowd");
+                setPickingDemandPoint(false);
+                setMapSheet("demand");
               }}
               className="rounded-lg border border-line bg-white px-2.5 py-1 text-[11px] font-bold text-ink"
             >
@@ -660,30 +656,18 @@ export function HomeMapClient() {
         )}
 
         <BottomSheet
-          open={mapSheet === "crowd"}
+          open={mapSheet === "demand"}
           onClose={() => setMapSheet(null)}
-          title="Laporkan Pedagang di Sekitarmu"
+          title="Request Jajan di Sekitarmu"
         >
-          <CrowdPinReportForm
-            lat={(crowdCoords ?? activeCenter).lat}
-            lng={(crowdCoords ?? activeCenter).lng}
+          <RequestJajanCard
+            lat={(demandCoords ?? activeCenter).lat}
+            lng={(demandCoords ?? activeCenter).lng}
             onRequestPickPoint={() => {
               setMapSheet(null);
-              setPickingCrowdPoint(true);
-            }}
-            onSuccess={() => {
-              setCrowdCoords(null);
-              setMapSheet(null);
+              setPickingDemandPoint(true);
             }}
           />
-        </BottomSheet>
-
-        <BottomSheet
-          open={Boolean(selectedCrowdPin)}
-          onClose={() => setSelectedCrowdPin(null)}
-          title="Laporan Warga"
-        >
-          {selectedCrowdPin ? <CrowdPinStatusCard pin={selectedCrowdPin} /> : null}
         </BottomSheet>
       </div>
     </main>

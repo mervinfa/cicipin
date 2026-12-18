@@ -37,6 +37,12 @@ type PreOrderDto = {
   vendor: { id: string; businessName: string };
   customer: { id: string; name: string };
   items: PreOrderItemDto[];
+  review?: {
+    id: string;
+    rating: number;
+    content: string;
+    imageUrl: string | null;
+  } | null;
 };
 
 const STATUS_BADGE: Record<
@@ -473,15 +479,16 @@ export function OrdersClient({ mode }: { mode: "CUSTOMER" | "VENDOR" }) {
 
                 {mode === "CUSTOMER" && order.status === "COMPLETED" && (
                   <div className="space-y-2 border-t border-line pt-2">
-                    {reviewedOrderIds.includes(order.id) ? (
-                      <Badge tone="mint">Ulasan terverifikasi terkirim</Badge>
-                    ) : reviewingOrderId === order.id ? (
+                    {reviewingOrderId === order.id ? (
                       <div className="space-y-2">
                         <ReviewForm
                           preOrderId={order.id}
                           vendorId={order.vendor.id}
+                          initialReview={order.review ?? null}
                           onSuccess={() => {
-                            setReviewedOrderIds((prev) => [...prev, order.id]);
+                            setReviewedOrderIds((prev) =>
+                              prev.includes(order.id) ? prev : [...prev, order.id],
+                            );
                             setReviewingOrderId(null);
                           }}
                         />
@@ -493,6 +500,19 @@ export function OrdersClient({ mode }: { mode: "CUSTOMER" | "VENDOR" }) {
                         >
                           Tutup Form Ulasan
                         </CraftButton>
+                      </div>
+                    ) : order.review || reviewedOrderIds.includes(order.id) ? (
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <Badge tone="mint">Ulasan terverifikasi terkirim</Badge>
+                        {order.review && (
+                          <CraftButton
+                            type="button"
+                            variant="secondary"
+                            onClick={() => setReviewingOrderId(order.id)}
+                          >
+                            Edit Ulasan
+                          </CraftButton>
+                        )}
                       </div>
                     ) : (
                       <CraftButton

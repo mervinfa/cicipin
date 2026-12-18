@@ -1,10 +1,14 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-import { ShieldCheck, Star } from "lucide-react";
+import { useState, type ChangeEvent, type FormEvent } from "react";
+import { ImagePlus, ShieldCheck, Star, X } from "lucide-react";
 import { motion } from "motion/react";
 import { Badge, CraftButton, CraftCard, Skeleton } from "@/shared/ui";
-import { useCreateReview, useVendorReviews } from "../hooks/useReviews";
+import {
+  useCreateReview,
+  useUpdateReview,
+  useVendorReviews,
+} from "../hooks/useReviews";
 
 export function ReviewList({ vendorId }: { vendorId: string }) {
   const [page, setPage] = useState(1);
@@ -62,6 +66,14 @@ export function ReviewList({ vendorId }: { vendorId: string }) {
                 </span>
               </div>
               <p className="text-sm text-fg">{review.content}</p>
+              {review.imageUrl && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={review.imageUrl}
+                  alt={`Foto ulasan ${review.authorName}`}
+                  className="max-h-56 w-full rounded-xl border border-line object-cover"
+                />
+              )}
               <p className="text-[11px] text-muted">
                 {new Date(review.createdAt).toLocaleString("id-ID")}
               </p>
@@ -98,24 +110,90 @@ export function ReviewList({ vendorId }: { vendorId: string }) {
 export function ReviewForm({
   preOrderId,
   vendorId,
+  initialReview,
   onSuccess,
 }: {
   preOrderId: string;
   vendorId?: string;
+  initialReview?: {
+    id: string;
+    rating: number;
+    content: string;
+    imageUrl: string | null;
+  } | null;
   onSuccess?: () => void;
 }) {
-  const [rating, setRating] = useState(5);
-  const [content, setContent] = useState("");
+  const isEditing = Boolean(initialReview);
+  const [rating, setRating] = useState(initialReview?.rating ?? 5);
+  const [content, setContent] = useState(initialReview?.content ?? "");
+  const [imageUrl, setImageUrl] = useState<string | null>(
+    initialReview?.imageUrl ?? null,
+  );
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+
   const createReview = useCreateReview(vendorId);
+  const updateReview = useUpdateReview(vendorId);
+  const activeMutation = isEditing ? updateReview : createReview;
+
+  async function handleUploadImage(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadError(null);
+    setUploading(true);
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("purpose", "REVIEW");
+      const res = await fetch("/api/uploads", { method: "POST", body: formData });
+      const json = (await res.json()) as {
+        data?: { url?: string };
+        error?: { message?: string };
+      };
+      if (!res.ok || !json.data?.url) {
+        setUploadError(json.error?.message ?? "Gagal mengunggah gambar.");
+        return;
+      }
+      setImageUrl(json.data.url);
+    } catch {
+      setUploadError("Gagal mengunggah gambar.");
+    } finally {
+      setUploading(false);
+    }
+  }
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
     if (!content.trim()) return;
+
+    if (initialReview) {
+      updateReview.mutate(
+        {
+          reviewId: initialReview.id,
+          rating,
+          content: content.trim(),
+          imageUrl,
+        },
+        {
+          onSuccess: () => {
+            onSuccess?.();
+          },
+        },
+      );
+      return;
+    }
+
     createReview.mutate(
-      { preOrderId, rating, content: content.trim() },
+      {
+        preOrderId,
+        rating,
+        content: content.trim(),
+        ...(imageUrl ? { imageUrl } : {}),
+      },
       {
         onSuccess: () => {
           setContent("");
+          setImageUrl(null);
           onSuccess?.();
         },
       },
@@ -124,7 +202,9 @@ export function ReviewForm({
 
   return (
     <CraftCard className="space-y-3">
-      <h3 className="text-sm font-extrabold text-fg">Tulis Ulasan Terverifikasi</h3>
+      <h3 className="text-sm font-extrabold text-fg">
+        {isEditing ? "Edit Ulasan Terverifikasi" : "Tulis Ulasan Terverifikasi"}
+      </h3>
       <form onSubmit={handleSubmit} className="space-y-3">
         <div className="flex items-center gap-2" role="group" aria-label="Pilih rating">
           {[1, 2, 3, 4, 5].map((value) => {
@@ -157,27 +237,67 @@ export function ReviewForm({
           })}
           <span className="ml-1 text-xs font-bold text-muted">{rating}/5</span>
         </div>
+
         <textarea
           maxLength={300}
           rows={3}
           value={content}
           onChange={(e) => setContent(e.target.value)}
           placeholder="Bagikan pengalamanmu..."
-          className="w-full rounded-xl border border-line bg-base p-2.5 text-sm text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+          className="w-full rounded-lg border-2 border-ink bg-white p-2.5 text-sm text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
         />
-        {createReview.isError ? (
+
+        {imageUrl && (
+          <div className="relative overflow-hidden rounded-xl border border-line">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={imageUrl}
+              alt="Preview foto ulasan"
+              className="max-h-48 w-full object-cover"
+            />
+            <button
+              type="button"
+              aria-label="Hapus foto ulasan"
+              onClick={() => setImageUrl(null)}
+              className="absolute right-2 top-2 inline-flex size-8 items-center justify-center rounded-full border border-line bg-card/90 text-fg"
+            >
+              <X size={16} strokeWidth={2} aria-hidden="true" />
+            </button>
+          </div>
+        )}
+
+        <div className="flex items-center gap-2">
+          <label
+            htmlFor={`review-img-${preOrderId}`}
+            className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-xl border border-line bg-base px-3 text-xs font-bold text-fg transition-colors hover:bg-cyan hover:text-ink"
+          >
+            <ImagePlus size={16} strokeWidth={2} aria-hidden="true" />
+            {uploading ? "Mengunggah..." : "Tambah Foto (Opsional)"}
+          </label>
+          <input
+            id={`review-img-${preOrderId}`}
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            onChange={handleUploadImage}
+            className="sr-only"
+          />
+        </div>
+
+        {(activeMutation.isError || uploadError) ? (
           <p className="text-xs font-semibold text-danger">
-            {createReview.error instanceof Error
-              ? createReview.error.message
-              : "Gagal mengirim ulasan."}
+            {uploadError ??
+              (activeMutation.error instanceof Error
+                ? activeMutation.error.message
+                : "Gagal menyimpan ulasan.")}
           </p>
         ) : null}
+
         <CraftButton
           type="submit"
-          isLoading={createReview.isPending}
-          disabled={!content.trim()}
+          isLoading={activeMutation.isPending}
+          disabled={!content.trim() || uploading}
         >
-          Kirim Ulasan
+          {isEditing ? "Simpan Perubahan Ulasan" : "Kirim Ulasan"}
         </CraftButton>
       </form>
     </CraftCard>

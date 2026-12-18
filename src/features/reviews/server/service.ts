@@ -3,7 +3,11 @@ import { AppError } from "@/shared/lib/http";
 import { prisma } from "@/shared/lib/prisma";
 import { checkRateLimit } from "@/shared/lib/rate-limit";
 import { isValidOwnedImageUrl } from "@/shared/lib/storage";
-import type { CreateReviewInput, ReviewListQuery } from "../schemas";
+import type {
+  CreateReviewInput,
+  ReviewListQuery,
+  UpdateReviewInput,
+} from "../schemas";
 
 export async function createVerifiedReview(
   userId: string,
@@ -69,6 +73,49 @@ export async function createVerifiedReview(
     ...created,
     verified: true as const,
     createdAt: created.createdAt.toISOString(),
+  };
+}
+
+export async function updateVerifiedReview(
+  userId: string,
+  reviewId: string,
+  input: UpdateReviewInput,
+) {
+  if (input.imageUrl && !isValidOwnedImageUrl(input.imageUrl, userId)) {
+    throw new AppError(422, "VALIDATION_ERROR", "URL gambar tidak valid.");
+  }
+
+  const existing = await prisma.verifiedReview.findFirst({
+    where: { id: reviewId, userId },
+    select: { id: true, imageUrl: true },
+  });
+
+  if (!existing) {
+    throw new AppError(404, "NOT_FOUND", "Ulasan tidak ditemukan.");
+  }
+
+  const updated = await prisma.verifiedReview.update({
+    where: { id: existing.id },
+    data: {
+      rating: input.rating,
+      content: input.content,
+      ...(input.imageUrl !== undefined ? { imageUrl: input.imageUrl } : {}),
+    },
+    select: {
+      id: true,
+      vendorId: true,
+      preOrderId: true,
+      rating: true,
+      content: true,
+      imageUrl: true,
+      createdAt: true,
+    },
+  });
+
+  return {
+    ...updated,
+    verified: true as const,
+    createdAt: updated.createdAt.toISOString(),
   };
 }
 
