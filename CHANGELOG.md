@@ -15,6 +15,14 @@ Dokumen ini mencatat seluruh perubahan kode, skema, dan konfigurasi yang dilakuk
 
 ## Log Perubahan
 
+### [2026-12-18 17:40 WIB] - Irsyad - dev-irsyad
+
+- **Area/Fitur:** Kontras Label Form Pendaftaran Pedagang
+- **Ringkasan:** Menambahkan prop `labelClassName` pada `CraftInput` dan menerapkan `labelClassName="text-ink"` pada input di bagian data usaha (`bg-lemon`) pada `RegisterForm` agar label selalu berwarna hitam (`#0F172A`) dan terbaca jelas.
+- **Berkas Terkait:**
+  - `src/shared/ui/CraftInput.tsx`
+  - `src/features/auth/components/RegisterForm.tsx`
+
 ### [2026-12-18 11:55 WIB] - Mervin - dev-mervin-foundation-radar
 
 - **Area/Fitur:** Pembayaran Online Penuh, Pembatalan Setelah Diterima, Urutan & Nama Toko Komunitas, Foto & Pilih Titik Lapor Pedagang, & Scroll BottomSheet
