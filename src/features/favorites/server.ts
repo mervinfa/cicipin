@@ -1,4 +1,6 @@
 import "server-only";
-// Ekspor publik server untuk fitur favorites.
-export {};
-
+export {
+  addFavoriteVendor,
+  listFavoriteVendors,
+  removeFavoriteVendor,
+} from "./server/service";

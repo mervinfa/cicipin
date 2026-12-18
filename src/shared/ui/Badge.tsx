@@ -13,18 +13,18 @@ export function Badge({
   className?: string;
   children: ReactNode;
 }) {
-  const bg = {
-    cyan: "bg-cyan",
-    lemon: "bg-lemon",
-    tangerine: "bg-tangerine",
-    mint: "bg-mint",
-    pink: "bg-pink",
-    white: "bg-white",
+  const styles = {
+    cyan: "bg-cyan text-ink",
+    lemon: "bg-lemon text-ink",
+    tangerine: "bg-tangerine text-ink",
+    mint: "bg-mint text-ink",
+    pink: "bg-pink text-ink",
+    white: "bg-card text-fg",
   }[tone];
 
   return (
     <span
-      className={`inline-flex shrink-0 items-center rounded-md border-2 border-ink px-2 py-0.5 text-xs font-bold text-ink ${bg} ${className}`}
+      className={`inline-flex shrink-0 items-center rounded-full border border-line px-2.5 py-0.5 text-xs font-bold ${styles} ${className}`}
     >
       {children}
     </span>

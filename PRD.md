@@ -214,9 +214,9 @@ Tokyo Matcha hanya untuk logo "cicipin". Tidak dipakai untuk judul halaman atau 
 | Laporan warga | `tangerine` dengan border putus-putus |
 | Request Jajan (heatmap) | `pink`, opasitas sesuai jumlah |
 
-### 5.5 Mobile-First
+### 5.5 Mobile-First, Desktop Maps, dan Animasi
 
-Acuan 375 px, bottom bar pada mobile, layout multi-kolom pada `lg:`. Animasi hanya `transform` dan `opacity`, tanpa layout shift.
+Acuan mobile `375 px` dengan bottom bar dan tracking lokasi otomatis saat membuka peta. Pada mode web/desktop (`md:`/`lg:`), seluruh panel kontrol dan daftar lapak diletakkan di sebelah kiri (gaya peta Google Maps) sementara peta mengisi sisa layar. Komponen UI dibangun dengan pola `shadcn/ui` bergaya Art Craft / FigCraft, didukung animasi `Motion` (`motion/react`) dan `Anime.js` pada properti `transform` dan `opacity`, tanpa layout shift.
 
 ---
 

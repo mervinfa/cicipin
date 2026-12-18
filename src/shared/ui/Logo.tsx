@@ -1,9 +1,38 @@
-export function Logo({ className = "" }: { className?: string }) {
+export function Logo({
+  className = "",
+  variant = "inline",
+}: {
+  className?: string;
+  variant?: "inline" | "full" | "icon";
+}) {
+  if (variant === "icon") {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src="/assets/logo_cicipin.png"
+        alt="Cicipin"
+        className={`shrink-0 object-contain ${className || "size-12"}`}
+      />
+    );
+  }
+
+  if (variant === "full") {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src="/assets/logo_cicipin_tulisan.png"
+        alt="Cicipin"
+        className={`w-auto shrink-0 object-contain ${className || "h-24"}`}
+      />
+    );
+  }
+
   return (
-    <span
-      className={`font-logo text-2xl font-extrabold leading-none tracking-tight text-ink ${className}`}
-    >
-      cicipin
-    </span>
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src="/assets/logo-cicipin-samping.png"
+      alt="Cicipin"
+      className={`w-auto shrink-0 object-contain ${className || "h-14"}`}
+    />
   );
 }

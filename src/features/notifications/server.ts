@@ -1,3 +1,7 @@
 import "server-only";
-export { notifyFollowers } from "./server/notify-followers";
-
+export { notify, notifyFollowers } from "./server/notify-followers";
+export {
+  listNotifications,
+  markAllNotificationsRead,
+  markNotificationRead,
+} from "./server/service";

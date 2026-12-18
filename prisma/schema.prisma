@@ -55,6 +55,8 @@ model User {
   name          String
   email         String                @unique
   passwordHash  String
+  birthDate     DateTime?
+  gender        String?
   role          Role
   createdAt     DateTime              @default(now())
   updatedAt     DateTime              @updatedAt
@@ -66,9 +68,12 @@ model User {
   notifications Notification[]
   preOrders     PreOrder[]
   demandPins    DemandPin[]
-  crowdPins     CrowdsourcedPin[]
-  crowdPinVotes CrowdsourcedPinVote[]
-  reviews       VerifiedReview[]
+  crowdPins         CrowdsourcedPin[]
+  crowdPinVotes     CrowdsourcedPinVote[]
+  reviews           VerifiedReview[]
+  customerChats     ChatMessage[]         @relation("CustomerChats")
+  sentChats         ChatMessage[]         @relation("SentChats")
+  pushSubscriptions PushSubscription[]
 }
 
 model Vendor {
@@ -100,6 +105,7 @@ model Vendor {
   preOrders      PreOrder[]
   crowdPins      CrowdsourcedPin[]
   reviews        VerifiedReview[]
+  chatMessages   ChatMessage[]
 
   @@index([mobility, isOpen, shareExpiresAt])
   @@index([category])
@@ -142,8 +148,14 @@ model PreOrder {
   status      PreOrderStatus  @default(PENDING)
   note        String?
   vendorNote  String?
-  totalAmount Int
-  expiresAt   DateTime
+  totalAmount     Int
+  paymentStatus   String          @default("UNPAID")
+  escrowStatus    String          @default("NONE")
+  midtransOrderId String?         @unique
+  snapToken       String?
+  paidAt          DateTime?
+  releasedAt      DateTime?
+  expiresAt       DateTime
   respondedAt DateTime?
   completedAt DateTime?
   createdAt   DateTime        @default(now())
@@ -193,6 +205,7 @@ model CrowdsourcedPin {
   vendor     Vendor?               @relation(fields: [vendorId], references: [id], onDelete: Cascade)
   label      String?
   note       String?
+  imageUrl   String?
   lat        Float
   lng        Float
   expiresAt  DateTime
@@ -305,4 +318,30 @@ model RateLimitBucket {
   key       String   @id
   count     Int
   expiresAt DateTime
+}
+
+model ChatMessage {
+  id         String   @id @default(cuid())
+  vendorId   String
+  customerId String
+  senderId   String
+  vendor     Vendor   @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  customer   User     @relation("CustomerChats", fields: [customerId], references: [id], onDelete: Cascade)
+  sender     User     @relation("SentChats", fields: [senderId], references: [id], onDelete: Cascade)
+  message    String
+  createdAt  DateTime @default(now())
+
+  @@index([vendorId, customerId, createdAt])
+}
+
+model PushSubscription {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  createdAt DateTime @default(now())
+
+  @@index([userId])
 }

@@ -1,8 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { MapPinCheck, Power, Radar, RefreshCw, Upload } from "lucide-react";
+import { MapPin, Power, Radar, RefreshCw, Upload } from "lucide-react";
 import type { FoodCategory, MobilityType } from "@/shared/contracts";
 import { haversineMeters, type LatLng } from "@/shared/lib/geo";
 import {
@@ -13,6 +14,7 @@ import {
   Skeleton,
   StockLabel,
 } from "@/shared/ui";
+import { ProfileButton } from "@/shared/shell";
 
 type VendorProfileData = {
   id: string;
@@ -49,7 +51,6 @@ export function VendorDashboardClient() {
   const queryClient = useQueryClient();
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [selectedHours, setSelectedHours] = useState<(typeof DURATIONS)[number]>(2);
-  const [checkinNote, setCheckinNote] = useState("");
   const [actionError, setActionError] = useState<string | null>(null);
   const [actionSuccess, setActionSuccess] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -85,7 +86,6 @@ export function VendorDashboardClient() {
       setDescription(vendor.description ?? "");
       setAddressNote(vendor.addressNote ?? "");
       setPhotoUrl(vendor.photoUrl);
-      setCheckinNote(vendor.liveNote ?? "");
       setProfileInitialized(true);
     }
   }, [vendor, profileInitialized]);
@@ -151,92 +151,55 @@ export function VendorDashboardClient() {
     }
 
     setBusy(true);
-    navigator.geolocation.getCurrentPosition(
-      async (pos) => {
-        try {
-          const res = await fetch("/api/vendors/me/share", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              lat: pos.coords.latitude,
-              lng: pos.coords.longitude,
-              durationHours: selectedHours,
-              accuracyM: pos.coords.accuracy,
-              ...(checkinNote.trim() ? { note: checkinNote.trim() } : {}),
-            }),
-          });
-          const json = (await res.json()) as { error?: { message?: string } };
-          if (!res.ok) {
-            setActionError(json.error?.message ?? "Gagal mengaktifkan Live Radar.");
-            return;
-          }
-          lastSentAtRef.current = Date.now();
-          lastSentPosRef.current = {
+    const submitShare = async (pos: GeolocationPosition) => {
+      try {
+        const res = await fetch("/api/vendors/me/share", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
             lat: pos.coords.latitude,
             lng: pos.coords.longitude,
-          };
-          setActionSuccess(`Live Radar aktif selama ${selectedHours} jam.`);
-          await queryClient.invalidateQueries({ queryKey: ["vendor-me"] });
-        } catch {
-          setActionError("Gagal mengaktifkan Live Radar.");
-        } finally {
-          setBusy(false);
+            durationHours: selectedHours,
+            accuracyM: pos.coords.accuracy,
+          }),
+        });
+        const json = (await res.json()) as { error?: { message?: string } };
+        if (!res.ok) {
+          setActionError(json.error?.message ?? "Gagal mengaktifkan Live Radar.");
+          return;
         }
-      },
-      () => {
-        setActionError("Izin lokasi ditolak. Aktifkan GPS untuk Live Radar.");
+        lastSentAtRef.current = Date.now();
+        lastSentPosRef.current = {
+          lat: pos.coords.latitude,
+          lng: pos.coords.longitude,
+        };
+        setActionSuccess(`Live Radar aktif selama ${selectedHours} jam.`);
+        await queryClient.invalidateQueries({ queryKey: ["vendor-me"] });
+      } catch {
+        setActionError("Gagal mengaktifkan Live Radar.");
+      } finally {
         setBusy(false);
-      },
-      { enableHighAccuracy: true, timeout: 10_000 },
-    );
-  }
+      }
+    };
 
-  async function handleCheckinLocation() {
-    setActionError(null);
-    setActionSuccess(null);
-
-    if (!navigator.geolocation) {
-      setActionError("Perangkat tidak mendukung geolocation.");
-      return;
-    }
-
-    setBusy(true);
     navigator.geolocation.getCurrentPosition(
-      async (pos) => {
-        try {
-          const res = await fetch("/api/vendors/me/share/location", {
-            method: "PATCH",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              lat: pos.coords.latitude,
-              lng: pos.coords.longitude,
-              accuracyM: pos.coords.accuracy,
-              note: checkinNote.trim(),
-            }),
-          });
-          const json = (await res.json()) as { error?: { message?: string } };
-          if (!res.ok) {
-            setActionError(json.error?.message ?? "Gagal check-in lokasi.");
-            return;
-          }
-          lastSentAtRef.current = Date.now();
-          lastSentPosRef.current = {
-            lat: pos.coords.latitude,
-            lng: pos.coords.longitude,
-          };
-          setActionSuccess("Lokasi check-in diperbarui.");
-          await queryClient.invalidateQueries({ queryKey: ["vendor-me"] });
-        } catch {
-          setActionError("Gagal check-in lokasi.");
-        } finally {
+      submitShare,
+      (err) => {
+        if (err.code === err.PERMISSION_DENIED) {
+          setActionError("Izin lokasi ditolak. Aktifkan izin lokasi browser untuk Live Radar.");
           setBusy(false);
+          return;
         }
+        navigator.geolocation.getCurrentPosition(
+          submitShare,
+          () => {
+            setActionError("Gagal mendeteksi lokasi perangkat. Pastikan layanan lokasi aktif.");
+            setBusy(false);
+          },
+          { enableHighAccuracy: false, maximumAge: 300_000, timeout: 12_000 },
+        );
       },
-      () => {
-        setActionError("Izin lokasi ditolak.");
-        setBusy(false);
-      },
-      { enableHighAccuracy: true, timeout: 10_000 },
+      { enableHighAccuracy: true, maximumAge: 30_000, timeout: 6_000 },
     );
   }
 
@@ -371,15 +334,14 @@ export function VendorDashboardClient() {
 
   return (
     <main className="mx-auto max-w-2xl space-y-5 p-4">
-      <header className="flex items-center justify-between border-b-2 border-ink pb-3">
-        <div className="flex items-center gap-3">
+      <header className="flex items-center justify-between border-b border-line pb-3">
+        <Link href="/" aria-label="Kembali ke Peta">
           <Logo />
-          <div>
-            <h1 className="text-lg font-extrabold text-ink">Dasbor Lapak</h1>
-            <p className="text-xs font-medium text-muted">{vendor.businessName}</p>
-          </div>
+        </Link>
+        <div className="flex items-center gap-2">
+          <StockLabel tone={vendor.isOpen ? "BUKA" : "TUTUP"} />
+          <ProfileButton />
         </div>
-        <StockLabel tone={vendor.isOpen ? "BUKA" : "TUTUP"} />
       </header>
 
       {actionError && (
@@ -431,37 +393,60 @@ export function VendorDashboardClient() {
                   Sisa waktu siaran
                 </span>
                 <span
-                  className="font-mono text-4xl font-extrabold tabular-nums text-ink"
+                  className="font-sans text-4xl font-extrabold tabular-nums text-ink"
                   role="timer"
                   aria-live="off"
                 >
                   {formatCountdown(vendor.shareExpiresAt, nowMs)}
                 </span>
-                {vendor.liveNote && (
-                  <span className="text-xs font-semibold text-muted">
-                    Catatan: {vendor.liveNote}
-                  </span>
-                )}
               </div>
-
-              <CraftInput
-                id="checkin-note"
-                label="Catatan Check-in (Opsional)"
-                placeholder="Misal: Depan gerbang kampus"
-                maxLength={100}
-                value={checkinNote}
-                onChange={(e) => setCheckinNote(e.target.value)}
-              />
 
               <CraftButton
                 type="button"
                 variant="accent"
                 disabled={busy}
-                onClick={handleCheckinLocation}
-                className="min-h-14 w-full text-base"
+                onClick={() => {
+                  if (!navigator.geolocation) return;
+                  setBusy(true);
+                  setActionError(null);
+                  setActionSuccess(null);
+                  navigator.geolocation.getCurrentPosition(
+                    async (pos) => {
+                      try {
+                        const res = await fetch("/api/vendors/me/share/location", {
+                          method: "PATCH",
+                          headers: { "Content-Type": "application/json" },
+                          body: JSON.stringify({
+                            lat: pos.coords.latitude,
+                            lng: pos.coords.longitude,
+                            accuracyM: pos.coords.accuracy,
+                          }),
+                        });
+                        if (!res.ok) {
+                          setActionError("Gagal memperbarui lokasi.");
+                          return;
+                        }
+                        lastSentAtRef.current = Date.now();
+                        lastSentPosRef.current = {
+                          lat: pos.coords.latitude,
+                          lng: pos.coords.longitude,
+                        };
+                        setActionSuccess("Lokasi Live Radar diperbarui ke posisimu sekarang.");
+                      } finally {
+                        setBusy(false);
+                      }
+                    },
+                    () => {
+                      setActionError("Gagal membaca lokasi perangkat.");
+                      setBusy(false);
+                    },
+                    { enableHighAccuracy: false, maximumAge: 60_000, timeout: 10_000 },
+                  );
+                }}
+                className="w-full"
               >
-                <MapPinCheck size={20} strokeWidth={2} className="mr-2" aria-hidden="true" />
-                Check-in Lokasi Sekarang
+                <MapPin size={18} strokeWidth={2} className="mr-2" aria-hidden="true" />
+                Perbarui Lokasi Sekarang
               </CraftButton>
 
               <CraftButton
@@ -472,7 +457,7 @@ export function VendorDashboardClient() {
                 className="w-full text-danger border-danger"
               >
                 <Power size={18} strokeWidth={2} className="mr-2" aria-hidden="true" />
-                Matikan Radar
+                Matikan Live Radar
               </CraftButton>
             </>
           ) : (
@@ -487,10 +472,10 @@ export function VendorDashboardClient() {
                       key={d}
                       type="button"
                       onClick={() => setSelectedHours(d)}
-                      className={`min-h-11 flex-1 rounded-full border-2 border-ink text-sm font-bold transition-colors ${
+                      className={`min-h-11 flex-1 rounded-full border border-line text-sm font-bold transition-colors ${
                         selectedHours === d
                           ? "bg-ink text-white"
-                          : "bg-white text-ink shadow-[var(--shadow-craft)]"
+                          : "bg-white text-ink shadow-[var(--shadow-craft-sm)]"
                       }`}
                     >
                       {d} Jam
@@ -498,15 +483,6 @@ export function VendorDashboardClient() {
                   ))}
                 </div>
               </fieldset>
-
-              <CraftInput
-                id="start-note"
-                label="Catatan Lokasi Awal (Opsional)"
-                placeholder="Misal: Sekitar Taman Kota"
-                maxLength={100}
-                value={checkinNote}
-                onChange={(e) => setCheckinNote(e.target.value)}
-              />
 
               <CraftButton
                 type="button"
@@ -526,7 +502,7 @@ export function VendorDashboardClient() {
         </CraftCard>
       ) : (
         <CraftCard className="space-y-3">
-          <h2 className="text-sm font-extrabold text-ink">Status Operasional</h2>
+          <h2 className="text-sm font-extrabold text-fg">Status Operasional</h2>
           <CraftButton
             type="button"
             disabled={busy}
@@ -541,7 +517,7 @@ export function VendorDashboardClient() {
 
       <CraftCard>
         <form onSubmit={handleSaveProfile} className="space-y-4">
-          <h2 className="text-sm font-extrabold text-ink">Profil Usaha</h2>
+          <h2 className="text-sm font-extrabold text-fg">Profil Usaha</h2>
 
           <CraftInput
             id="dash-biz"
@@ -566,12 +542,12 @@ export function VendorDashboardClient() {
           />
 
           <div>
-            <span className="mb-1 block text-sm font-bold text-ink">
+            <span className="mb-1 block text-sm font-bold text-fg">
               Foto Usaha (JPEG/PNG/WebP, maks 4 MB)
             </span>
             <label
               htmlFor="dash-photo"
-              className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border-2 border-ink bg-white px-4 text-xs font-bold text-ink shadow-[var(--shadow-craft)]"
+              className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-line bg-base px-4 text-xs font-bold text-fg shadow-[var(--shadow-craft-sm)]"
             >
               <Upload size={16} strokeWidth={2} aria-hidden="true" />
               Pilih Foto Baru

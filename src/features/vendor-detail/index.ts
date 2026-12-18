@@ -1,3 +1,1 @@
-// Ekspor publik client untuk fitur vendor-detail.
-export {};
-
+export { VendorDetailView } from "./components/VendorDetailView";

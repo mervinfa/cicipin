@@ -1,6 +1,8 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { motion } from "motion/react";
+import { cn } from "@/shared/lib/cn";
 
 type CraftCardProps = {
   variant?: "default" | "highlight";
@@ -10,15 +12,23 @@ type CraftCardProps = {
 
 export function CraftCard({
   variant = "default",
-  className = "",
+  className,
   children,
 }: CraftCardProps) {
-  const bg = variant === "highlight" ? "bg-lemon" : "bg-white";
   return (
-    <div
-      className={`rounded-xl border-2 border-ink p-4 shadow-[var(--shadow-craft)] ${bg} ${className}`}
+    <motion.div
+      initial={{ opacity: 0, y: 6 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+      className={cn(
+        "rounded-2xl border border-line p-4 shadow-[var(--shadow-craft)]",
+        variant === "highlight"
+          ? "bg-lemon text-ink"
+          : "bg-card text-fg",
+        className,
+      )}
     >
       {children}
-    </div>
+    </motion.div>
   );
 }

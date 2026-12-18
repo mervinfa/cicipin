@@ -1,5 +1,5 @@
 import "server-only";
-import { notifyFollowers } from "@/features/notifications/server";
+import { notify, notifyFollowers } from "@/features/notifications/server";
 import { AppError } from "@/shared/lib/http";
 import { prisma } from "@/shared/lib/prisma";
 import { isValidOwnedImageUrl } from "@/shared/lib/storage";
@@ -236,10 +236,32 @@ export async function updateVendorShareLocation(
   };
 }
 
+async function safeNotifyClosed(vendorId: string, businessName: string) {
+  try {
+    const followers = await prisma.favoriteVendor.findMany({
+      where: { vendorId },
+      select: { userId: true },
+    });
+    if (followers.length === 0) return;
+    await notify(
+      followers.map((f) => f.userId),
+      {
+        vendorId,
+        type: "VENDOR_OPENED",
+        title: `${businessName} tutup`,
+        body: "Pedagang favoritmu baru saja menutup lapak.",
+        refId: vendorId,
+      },
+    );
+  } catch (err) {
+    console.error("Failed to notify followers on close:", err);
+  }
+}
+
 export async function stopVendorShare(userId: string) {
   const vendor = await prisma.vendor.findUnique({
     where: { userId },
-    select: { id: true, mobility: true },
+    select: { id: true, mobility: true, businessName: true, isOpen: true },
   });
 
   if (!vendor) {
@@ -258,12 +280,13 @@ export async function stopVendorShare(userId: string) {
     where: { userId },
     data: {
       isOpen: false,
-      liveLat: null,
-      liveLng: null,
-      liveNote: null,
       shareExpiresAt: null,
     },
   });
+
+  if (vendor.isOpen) {
+    await safeNotifyClosed(vendor.id, vendor.businessName);
+  }
 
   return { isOpen: false, shareExpiresAt: null };
 }
@@ -271,7 +294,7 @@ export async function stopVendorShare(userId: string) {
 export async function updateStationaryStatus(userId: string, isOpen: boolean) {
   const vendor = await prisma.vendor.findUnique({
     where: { userId },
-    select: { id: true, mobility: true, isOpen: true },
+    select: { id: true, mobility: true, isOpen: true, businessName: true },
   });
 
   if (!vendor) {
@@ -294,6 +317,8 @@ export async function updateStationaryStatus(userId: string, isOpen: boolean) {
 
   if (!vendor.isOpen && isOpen) {
     await safeNotifyFollowers(updated.id, "VENDOR_OPENED");
+  } else if (vendor.isOpen && !isOpen) {
+    await safeNotifyClosed(updated.id, vendor.businessName);
   }
 
   return { isOpen: updated.isOpen };
