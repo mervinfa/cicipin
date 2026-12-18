@@ -33,6 +33,30 @@ Dokumen ini mencatat seluruh perubahan kode, skema, dan konfigurasi yang dilakuk
 - **Berkas Terkait:**
   - `README.md`
 
+### [2026-12-18 17:32 WIB] - Adi - dev-adi
+
+- **Area/Fitur:** Pembersihan Tombol Peta, Recenter Lokasi Saat Ini, dan FYP Pedagang di Cari
+- **Ringkasan:** Menghapus tombol mengambang `Request Jajan` / `Heatmap Permintaan` dari peta utama (`HomeMapClient.tsx`) sehingga akses tetap melalui drawer profil (`ProfileDrawer.tsx`). Menambahkan prop `recenterTrigger` pada `MapViewInner.tsx` dan `HomeMapClient.tsx` agar tombol `LocateFixed` selalu mengarahkan peta kembali ke lokasi pengguna saat ini. Mengubah `GET /api/search/popular` dan `SearchClient.tsx` untuk menampilkan daftar pedagang yang sering dibeli pengguna dan terlaris (FYP) beserta status buka/tutup dan rating.
+- **Berkas Terkait:**
+  - `src/features/live-map/components/{HomeMapClient,MapViewInner}.tsx`
+  - `src/app/api/search/popular/route.ts`
+  - `src/features/search/components/SearchClient.tsx`
+  - `CHANGELOG.md`
+
+### [2026-12-18 16:55 WIB] - Adi - dev-adi
+
+- **Area/Fitur:** ThemeToggle, Arahkan Komunitas & Tag Pedagang, Menu Populer di Cari, Warna Rute Peta, Foto & Edit Ulasan, Pilih Titik Request Jajan & Scroll BottomSheet, serta Penonaktifan UI Lapor Pedagang
+- **Ringkasan:** Memperbaiki sinkronisasi awal `ThemeToggle.tsx` dengan `prefers-color-scheme` dan `MutationObserver`. Mengubah tombol `"Arahkan"` di `/komunitas` agar membuka peta web (`/?vendorId=...`) dan mengganti dropdown tautan pedagang menjadi pencarian tag/chip. Menambahkan endpoint `GET /api/search/popular` untuk menampilkan menu yang sering dibeli/populer di `SearchClient.tsx`. Mengubah warna rute `Polyline` peta di `MapViewInner.tsx` menjadi biru (`#2563EB`) dengan casing putih. Menambahkan unggah foto (`purpose: "REVIEW"`) dan fitur edit ulasan (`PATCH /api/reviews/[id]`) di `ReviewForm` serta `OrdersClient.tsx`. Merender `BottomSheet.tsx` lewat `createPortal` agar scroll Request Jajan tidak tertutup `BottomNav`, menambahkan pilih titik di peta untuk `RequestJajanCard`, dan menghapus pemicu UI `Lapor Pedagang` dari `HomeMapClient.tsx` dan `ProfileDrawer.tsx`.
+- **Berkas Terkait:**
+  - `src/shared/ui/{ThemeToggle,BottomSheet}.tsx`, `src/shared/shell/ProfileDrawer.tsx`
+  - `src/features/live-map/components/{HomeMapClient,MapViewInner}.tsx`
+  - `src/app/(main)/komunitas/page.tsx`
+  - `src/app/api/search/popular/route.ts`, `src/features/search/components/SearchClient.tsx`
+  - `src/app/api/reviews/[id]/route.ts`, `src/features/reviews/{schemas,server,index}.ts`, `src/features/reviews/server/service.ts`, `src/features/reviews/hooks/useReviews.ts`, `src/features/reviews/components/ReviewList.tsx`
+  - `src/features/preorder/server/service.ts`, `src/features/preorder/components/OrdersClient.tsx`
+  - `src/features/demand/components/RequestJajanCard.tsx`
+  - `CHANGELOG.md`
+
 ### [2026-12-18 11:55 WIB] - Mervin - dev-mervin-foundation-radar
 
 - **Area/Fitur:** Pembayaran Online Penuh, Pembatalan Setelah Diterima, Urutan & Nama Toko Komunitas, Foto & Pilih Titik Lapor Pedagang, & Scroll BottomSheet

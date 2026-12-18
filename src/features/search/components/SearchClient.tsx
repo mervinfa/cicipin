@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { MapPin, RefreshCw, Search } from "lucide-react";
+import { MapPin, RefreshCw, Search, Star } from "lucide-react";
 import {
   CraftButton,
   CraftCard,
@@ -32,6 +32,18 @@ type SearchResponse = {
   total: number;
 };
 
+type PopularVendorDto = {
+  id: string;
+  businessName: string;
+  category: FoodCategory;
+  mobility: MobilityType;
+  isOpen: boolean;
+  photoUrl: string | null;
+  userOrderCount: number;
+  totalOrderCount: number;
+  averageRating: number | null;
+};
+
 const DEFAULT_COORDS = { lat: -6.9903, lng: 110.4229 };
 
 const CATEGORY_OPTIONS: { value: "" | FoodCategory; label: string }[] = [
@@ -49,17 +61,6 @@ const MOBILITY_OPTIONS: { value: "" | MobilityType; label: string }[] = [
   { value: "STATIONARY", label: "Menetap" },
 ];
 
-const FOOD_SUGGESTIONS = [
-  "Cilok",
-  "Batagor",
-  "Bakso",
-  "Es Teh",
-  "Seblak",
-  "Martabak",
-  "Mie Ayam",
-  "Gorengan",
-];
-
 function formatRupiah(amount: number) {
   return new Intl.NumberFormat("id-ID", {
     style: "currency",
@@ -75,6 +76,20 @@ export function SearchClient() {
   const [mobility, setMobility] = useState<"" | MobilityType>("");
   const [coords, setCoords] = useState(DEFAULT_COORDS);
   const [locStatus, setLocStatus] = useState<"default" | "gps" | "denied">("default");
+
+  const popularQuery = useQuery({
+    queryKey: ["search-popular-vendors"],
+    queryFn: async () => {
+      const res = await fetch("/api/search/popular");
+      if (!res.ok) return [] as PopularVendorDto[];
+      const json = (await res.json()) as {
+        data?: { vendors: PopularVendorDto[] };
+      };
+      return json.data?.vendors ?? [];
+    },
+  });
+
+  const popularVendors = popularQuery.data ?? [];
 
   const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ["search-vendors", submittedQuery, coords.lat, coords.lng, category, mobility],
@@ -201,26 +216,48 @@ export function SearchClient() {
             ))}
           </div>
 
-          <div className="space-y-1.5 border-t border-line pt-2.5">
-            <span className="block text-xs font-bold text-muted">
-              Saran Varian Makanan &amp; Jajanan
-            </span>
-            <div className="flex flex-wrap gap-1.5">
-              {FOOD_SUGGESTIONS.map((item) => (
-                <button
-                  key={item}
-                  type="button"
-                  onClick={() => {
-                    setInputQuery(item);
-                    setSubmittedQuery(item);
-                  }}
-                  className="min-h-9 rounded-full border border-line bg-lemon px-3 text-xs font-bold text-ink transition-transform active:scale-95"
-                >
-                  {item}
-                </button>
-              ))}
+          {popularVendors.length > 0 && (
+            <div className="space-y-2 border-t border-line pt-2.5">
+              <span className="block text-xs font-bold text-muted">
+                Rekomendasi Pedagang Untukmu (FYP)
+              </span>
+              <div className="grid gap-2 sm:grid-cols-2">
+                {popularVendors.map((v) => (
+                  <Link
+                    key={v.id}
+                    href={`/umkm/${v.id}`}
+                    className="flex items-center justify-between gap-2 rounded-xl border border-line bg-base p-2.5 transition-colors hover:bg-lemon/40"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-extrabold text-fg">
+                        {v.businessName}
+                      </p>
+                      <p className="mt-0.5 text-[11px] font-semibold text-muted">
+                        {v.mobility === "MOBILE" ? "Keliling" : "Menetap"}
+                        {v.userOrderCount > 0
+                          ? ` · Sering kamu beli (${v.userOrderCount}x)`
+                          : v.totalOrderCount > 0
+                            ? ` · Populer (${v.totalOrderCount} pesanan)`
+                            : ""}
+                        {v.averageRating !== null ? ` · ${v.averageRating}` : ""}
+                      </p>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      {v.averageRating !== null && (
+                        <Star
+                          size={14}
+                          strokeWidth={2}
+                          className="fill-tangerine text-tangerine"
+                          aria-hidden="true"
+                        />
+                      )}
+                      <StockLabel tone={v.isOpen ? "BUKA" : "TUTUP"} />
+                    </div>
+                  </Link>
+                ))}
+              </div>
             </div>
-          </div>
+          )}
         </form>
       </CraftCard>
 
