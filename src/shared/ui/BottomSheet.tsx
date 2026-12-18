@@ -47,7 +47,7 @@ export function BottomSheet({ open, onClose, title, children }: BottomSheetProps
         aria-modal="true"
         aria-label={title ?? "Panel detail"}
         tabIndex={-1}
-        className="relative z-10 max-h-[85dvh] w-full max-w-lg overflow-y-auto overscroll-contain rounded-t-xl border-2 border-ink bg-white p-4 pb-8 shadow-[var(--shadow-craft)] transition-transform duration-200 ease-out focus:outline-none md:rounded-xl md:pb-6"
+        className="relative z-10 max-h-[85dvh] w-full max-w-lg overflow-y-auto overscroll-contain rounded-t-2xl border border-line bg-card p-4 pb-8 text-fg shadow-[var(--shadow-craft)] transition-transform duration-200 ease-out focus:outline-none md:rounded-2xl md:pb-6"
       >
         <div
           onPointerDown={(event) => {
@@ -59,15 +59,15 @@ export function BottomSheet({ open, onClose, title, children }: BottomSheetProps
             }
             startYRef.current = null;
           }}
-          className="mx-auto mb-3 h-2 w-12 cursor-grab rounded-full bg-ink/20 md:hidden"
+          className="mx-auto mb-3 h-2 w-12 cursor-grab rounded-full bg-muted/30 md:hidden"
         />
         <div className="mb-3 flex items-center justify-between gap-2">
-          {title ? <h2 className="text-base font-extrabold text-ink">{title}</h2> : <span />}
+          {title ? <h2 className="text-base font-extrabold text-fg">{title}</h2> : <span />}
           <button
             type="button"
             onClick={onClose}
             aria-label="Tutup panel"
-            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border-2 border-ink bg-white text-ink transition-transform duration-150 active:translate-x-0.5 active:translate-y-0.5"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-line bg-base text-fg transition-transform duration-150 active:translate-x-0.5 active:translate-y-0.5"
           >
             <X size={20} strokeWidth={2} aria-hidden="true" />
           </button>

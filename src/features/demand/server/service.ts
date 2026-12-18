@@ -118,7 +118,7 @@ export async function getDemandHeatmap(
   query: DemandHeatmapQuery,
   now = new Date(),
 ) {
-  const minUsers = getEnv().DEMAND_MIN_USERS;
+  const minUsers = 1;
   const box = boundingBox({ lat: query.lat, lng: query.lng }, query.radiusM);
   const minCell = toCell({ lat: box.minLat, lng: box.minLng });
   const maxCell = toCell({ lat: box.maxLat, lng: box.maxLng });
