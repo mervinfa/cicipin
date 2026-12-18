@@ -83,7 +83,7 @@ export function VendorDetailView({ detail }: { detail: VendorDetailDto }) {
         vendorName={detail.businessName}
       />
 
-      <CraftCard className="flex flex-col gap-3 bg-lemon/40 p-4 text-ink">
+      <CraftCard variant="highlight" className="flex flex-col gap-3 p-4">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-start gap-3">
             {detail.photoUrl && (
@@ -95,8 +95,8 @@ export function VendorDetailView({ detail }: { detail: VendorDetailDto }) {
               />
             )}
             <div>
-              <h1 className="text-xl font-bold text-ink">{detail.businessName}</h1>
-              <p className="text-xs font-medium text-ink/70">
+              <h1 className="text-xl font-bold text-ink dark:text-fg">{detail.businessName}</h1>
+              <p className="text-xs font-medium text-ink/70 dark:text-muted">
                 {detail.mobility === "MOBILE" ? "Pedagang Keliling" : "Warung Menetap"}
               </p>
             </div>
@@ -104,17 +104,17 @@ export function VendorDetailView({ detail }: { detail: VendorDetailDto }) {
           <StockLabel tone={detail.isOpen ? "BUKA" : "TUTUP"} />
         </div>
 
-        {detail.description && <p className="text-sm text-ink">{detail.description}</p>}
+        {detail.description && <p className="text-sm text-ink dark:text-fg">{detail.description}</p>}
 
-        <div className="flex flex-wrap items-center gap-3 text-xs font-semibold text-ink">
+        <div className="flex flex-wrap items-center gap-3 text-xs font-semibold text-ink dark:text-fg">
           {detail.averageRating !== null && (
             <span className="inline-flex items-center gap-1">
-              <Star className="h-4 w-4 fill-tangerine text-ink" strokeWidth={2} />
+              <Star className="h-4 w-4 fill-tangerine text-tangerine" strokeWidth={2} />
               {detail.averageRating} ({detail.reviewCount} ulasan)
             </span>
           )}
           {detail.addressText && (
-            <span className="inline-flex items-center gap-1 text-ink/70">
+            <span className="inline-flex items-center gap-1 text-ink/70 dark:text-muted">
               <MapPin className="h-4 w-4" strokeWidth={2} />
               {detail.addressText}
             </span>
