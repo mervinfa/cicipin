@@ -6,6 +6,13 @@ Dokumen ini mencatat perubahan kode, skema, dan konfigurasi yang dikerjakan oleh
 
 ## Log Perubahan
 
+### [2026-12-18 09:30 WIB] - Mervin - dev-mervin-foundation-radar
+
+- **Area/Fitur:** Konfigurasi Deployment Vercel (`vercel.json`)
+- **Ringkasan:** Menambahkan `vercel.json` dengan `framework: "nextjs"`, `buildCommand` (`npx prisma generate && npm run build`), jadwal cron `/api/cron/expire-shares`, serta header `Cache-Control` dan `Service-Worker-Allowed` untuk `/sw.js` agar siap dideploy otomatis saat masuk ke branch `main`.
+- **Berkas Terkait:**
+  - `vercel.json`
+
 ### [2026-12-18 09:20 WIB] - Mervin - dev-mervin-foundation-radar
 
 - **Area/Fitur:** Midtrans Snap Langsung Saat Pesan & Sistem Escrow (Dana Ditahan Hingga Diambil)
