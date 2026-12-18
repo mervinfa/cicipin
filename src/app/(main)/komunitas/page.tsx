@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
+import { useQuery } from "@tanstack/react-query";
 import {
   Heart,
   ImagePlus,
@@ -135,11 +136,36 @@ export default function CommunityPage() {
   const activeCenter = location ?? DEFAULT_CENTER;
   const [page, setPage] = useState(1);
   const [content, setContent] = useState("");
+  const [selectedVendorId, setSelectedVendorId] = useState("");
+  const [vendorSearch, setVendorSearch] = useState("");
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [uploadingImage, setUploadingImage] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [selectedThread, setSelectedThread] = useState<ThreadItem | null>(null);
   const [visibleCount, setVisibleCount] = useState<number | null>(null);
+
+  const vendorOptionsQuery = useQuery({
+    queryKey: ["threads-vendor-options"],
+    queryFn: async () => {
+      const res = await fetch("/api/threads/vendors");
+      if (!res.ok) return [] as { id: string; businessName: string; isOpen: boolean }[];
+      const json = (await res.json()) as {
+        data?: { items: { id: string; businessName: string; isOpen: boolean }[] };
+      };
+      return json.data?.items ?? [];
+    },
+  });
+  const availableVendors = (vendorOptionsQuery.data ?? []).filter((v) =>
+    me?.role === "VENDOR" ? v.id === me.vendor?.id : true,
+  );
+  const selectedVendorObj = availableVendors.find((v) => v.id === selectedVendorId) ?? null;
+  const filteredVendorTags = availableVendors
+    .filter((v) =>
+      vendorSearch.trim()
+        ? v.businessName.toLowerCase().includes(vendorSearch.trim().toLowerCase())
+        : true,
+    )
+    .slice(0, 6);
 
   const threadsQuery = useThreads(activeCenter.lat, activeCenter.lng, page);
   const createThread = useCreateThread();
@@ -195,6 +221,7 @@ export default function CommunityPage() {
     createThread.mutate(
       {
         content: content.trim(),
+        ...(selectedVendorId ? { vendorId: selectedVendorId } : {}),
         ...(imageUrl ? { imageUrl } : {}),
         lat: activeCenter.lat,
         lng: activeCenter.lng,
@@ -202,6 +229,8 @@ export default function CommunityPage() {
       {
         onSuccess: () => {
           setContent("");
+          setSelectedVendorId("");
+          setVendorSearch("");
           setImageUrl(null);
           setVisibleCount((prev) => (prev !== null ? prev + 1 : 1));
         },
@@ -264,6 +293,59 @@ export default function CommunityPage() {
               aria-label="Apa yang sedang terjadi?"
               className="w-full resize-none bg-transparent text-base font-medium text-fg placeholder:text-muted focus:outline-none"
             />
+
+            {availableVendors.length > 0 && (
+              <div className="space-y-1.5">
+                {selectedVendorObj ? (
+                  <div className="flex items-center gap-1.5">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-cyan px-3 py-1 text-xs font-extrabold text-ink">
+                      <Store size={13} strokeWidth={2} aria-hidden="true" />
+                      {selectedVendorObj.businessName} (
+                      {selectedVendorObj.isOpen ? "Buka" : "Tutup"})
+                      <button
+                        type="button"
+                        aria-label="Hapus tautan pedagang"
+                        onClick={() => setSelectedVendorId("")}
+                        className="ml-0.5 inline-flex size-4 items-center justify-center rounded-full bg-white/80 text-ink"
+                      >
+                        <X size={11} strokeWidth={2.5} aria-hidden="true" />
+                      </button>
+                    </span>
+                  </div>
+                ) : (
+                  <>
+                    <input
+                      type="text"
+                      value={vendorSearch}
+                      onChange={(e) => setVendorSearch(e.target.value)}
+                      placeholder="Tag pedagang (opsional, ketik nama toko)..."
+                      aria-label="Tag pedagang"
+                      className="min-h-9 w-full rounded-xl border border-line bg-base px-3 text-xs font-medium text-fg placeholder:text-muted focus:outline-none"
+                    />
+                    {filteredVendorTags.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5">
+                        {filteredVendorTags.map((v) => (
+                          <button
+                            key={v.id}
+                            type="button"
+                            onClick={() => {
+                              setSelectedVendorId(v.id);
+                              setVendorSearch("");
+                            }}
+                            className="inline-flex min-h-8 items-center gap-1 rounded-full border border-line bg-base px-2.5 text-[11px] font-bold text-fg transition-colors hover:bg-cyan hover:text-ink"
+                          >
+                            <span>#{v.businessName}</span>
+                            <span className="text-[10px] text-muted">
+                              ({v.isOpen ? "Buka" : "Tutup"})
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </>
+                )}
+              </div>
+            )}
 
             {imageUrl && (
               <div className="relative overflow-hidden rounded-2xl border border-line">
@@ -444,15 +526,13 @@ export default function CommunityPage() {
                     {thread.vendor.businessName}
                   </Link>
                   {thread.vendor.location ? (
-                    <a
-                      href={`https://www.google.com/maps/search/?api=1&query=${thread.vendor.location.lat},${thread.vendor.location.lng}`}
-                      target="_blank"
-                      rel="noreferrer"
+                    <Link
+                      href={`/?vendorId=${thread.vendor.id}`}
                       className="inline-flex min-h-10 items-center gap-1 rounded-xl border border-line bg-cyan px-3 text-xs font-bold text-ink"
                     >
                       <Navigation size={14} strokeWidth={2} aria-hidden="true" />
                       Arahkan
-                    </a>
+                    </Link>
                   ) : (
                     <Badge tone="white">Lokasi nonaktif</Badge>
                   )}

@@ -1,2 +1,6 @@
 import "server-only";
-export { createVerifiedReview, listVendorReviews } from "./server/service";
+export {
+  createVerifiedReview,
+  listVendorReviews,
+  updateVerifiedReview,
+} from "./server/service";

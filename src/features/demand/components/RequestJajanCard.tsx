@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { Flame, Trash2 } from "lucide-react";
+import { Flame, MapPin, Trash2 } from "lucide-react";
 import { Badge, CraftButton, CraftCard, CraftInput, Skeleton } from "@/shared/ui";
 import {
   useCreateDemandPin,
@@ -9,7 +9,15 @@ import {
   useMyDemandPins,
 } from "../hooks/useDemand";
 
-export function RequestJajanCard({ lat, lng }: { lat: number; lng: number }) {
+export function RequestJajanCard({
+  lat,
+  lng,
+  onRequestPickPoint,
+}: {
+  lat: number;
+  lng: number;
+  onRequestPickPoint?: () => void;
+}) {
   const [foodQuery, setFoodQuery] = useState("");
   const [note, setNote] = useState("");
   const myPins = useMyDemandPins();
@@ -62,6 +70,21 @@ export function RequestJajanCard({ lat, lng }: { lat: number; lng: number }) {
           value={note}
           onChange={(e) => setNote(e.target.value)}
         />
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-base p-2.5">
+          <span className="text-xs font-semibold text-fg">
+            Titik area: {lat.toFixed(5)}, {lng.toFixed(5)}
+          </span>
+          {onRequestPickPoint && (
+            <button
+              type="button"
+              onClick={onRequestPickPoint}
+              className="inline-flex min-h-9 items-center gap-1 rounded-lg border border-line bg-cyan px-2.5 text-xs font-extrabold text-ink"
+            >
+              <MapPin size={14} strokeWidth={2} aria-hidden="true" />
+              Pilih di Peta
+            </button>
+          )}
+        </div>
         {createPin.isError ? (
           <p className="text-xs font-semibold text-danger">
             {createPin.error instanceof Error

@@ -76,6 +76,23 @@ export function SearchClient() {
   const [coords, setCoords] = useState(DEFAULT_COORDS);
   const [locStatus, setLocStatus] = useState<"default" | "gps" | "denied">("default");
 
+  const popularQuery = useQuery({
+    queryKey: ["search-popular"],
+    queryFn: async () => {
+      const res = await fetch("/api/search/popular");
+      if (!res.ok) return [] as { name: string; orderCount: number }[];
+      const json = (await res.json()) as {
+        data?: { items: { name: string; orderCount: number }[] };
+      };
+      return json.data?.items ?? [];
+    },
+  });
+
+  const popularMenus =
+    popularQuery.data && popularQuery.data.length > 0
+      ? popularQuery.data
+      : FOOD_SUGGESTIONS.map((name) => ({ name, orderCount: 0 }));
+
   const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ["search-vendors", submittedQuery, coords.lat, coords.lng, category, mobility],
     enabled: submittedQuery.trim().length >= 2,
@@ -203,20 +220,25 @@ export function SearchClient() {
 
           <div className="space-y-1.5 border-t border-line pt-2.5">
             <span className="block text-xs font-bold text-muted">
-              Saran Varian Makanan &amp; Jajanan
+              Menu Sering Dibeli &amp; Populer
             </span>
             <div className="flex flex-wrap gap-1.5">
-              {FOOD_SUGGESTIONS.map((item) => (
+              {popularMenus.map((item) => (
                 <button
-                  key={item}
+                  key={item.name}
                   type="button"
                   onClick={() => {
-                    setInputQuery(item);
-                    setSubmittedQuery(item);
+                    setInputQuery(item.name);
+                    setSubmittedQuery(item.name);
                   }}
-                  className="min-h-9 rounded-full border border-line bg-lemon px-3 text-xs font-bold text-ink transition-transform active:scale-95"
+                  className="inline-flex min-h-9 items-center gap-1 rounded-full border border-line bg-lemon px-3 text-xs font-bold text-ink transition-transform active:scale-95"
                 >
-                  {item}
+                  <span>{item.name}</span>
+                  {item.orderCount > 0 ? (
+                    <span className="text-[10px] text-ink/70">
+                      ({item.orderCount}x)
+                    </span>
+                  ) : null}
                 </button>
               ))}
             </div>

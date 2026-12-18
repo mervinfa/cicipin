@@ -177,15 +177,26 @@ const MapViewInner = memo(function MapViewInner({
       <MapClickHandler onPickLocation={onPickLocation} />
 
       {routePositions && routePositions.length >= 2 && (
-        <Polyline
-          positions={routePositions}
-          pathOptions={{
-            color: "#FFAE4C",
-            weight: 5,
-            opacity: 0.95,
-            ...(routeIsFallback ? { dashArray: "8 8" } : {}),
-          }}
-        />
+        <>
+          <Polyline
+            positions={routePositions}
+            pathOptions={{
+              color: "#FFFFFF",
+              weight: 9,
+              opacity: 0.9,
+              ...(routeIsFallback ? { dashArray: "8 8" } : {}),
+            }}
+          />
+          <Polyline
+            positions={routePositions}
+            pathOptions={{
+              color: "#2563EB",
+              weight: 5,
+              opacity: 0.95,
+              ...(routeIsFallback ? { dashArray: "8 8" } : {}),
+            }}
+          />
+        </>
       )}
 
       <Marker position={[center.lat, center.lng]} icon={USER_PIN_ICON} />
