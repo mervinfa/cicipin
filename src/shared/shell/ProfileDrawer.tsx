@@ -21,7 +21,7 @@ import { useMe } from "@/features/auth";
 export function ProfileButton({ side = "right" }: { side?: "left" | "right" }) {
   const { data: me } = useMe();
   const [open, setOpen] = useState(false);
-  const photoUrl = me?.vendor?.photoUrl;
+  const photoUrl = me?.photoUrl ?? me?.vendor?.photoUrl;
 
   return (
     <>
@@ -61,7 +61,7 @@ export function ProfileDrawer({
   side?: "left" | "right";
 }) {
   const { data: me } = useMe();
-  const photoUrl = me?.vendor?.photoUrl;
+  const photoUrl = me?.photoUrl ?? me?.vendor?.photoUrl;
   const fromX = side === "left" ? -320 : 320;
 
   const content = (

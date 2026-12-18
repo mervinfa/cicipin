@@ -24,8 +24,8 @@ export function SideNav() {
   const { data: me } = useMe();
   const [drawerOpen, setDrawerOpen] = useState(false);
 
-  const photoUrl = me?.vendor?.photoUrl;
-  const showRadar = !(me?.role === "VENDOR" && me.vendor?.mobility === "STATIONARY");
+  const photoUrl = me?.photoUrl ?? me?.vendor?.photoUrl;
+  const showRadar = me?.role === "VENDOR" && me.vendor?.mobility === "MOBILE";
 
   const triggerRadarFocus = () => {
     if (typeof window !== "undefined") {
