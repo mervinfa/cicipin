@@ -3,12 +3,14 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { signIn } from "next-auth/react";
 import { CraftButton, CraftCard, CraftInput } from "@/shared/ui";
 import { loginSchema } from "../schemas";
 
 export function LoginForm() {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -37,20 +39,24 @@ export function LoginForm() {
         return;
       }
 
+      queryClient.clear();
       const meRes = await fetch("/api/me");
       if (meRes.ok) {
         const meJson = (await meRes.json()) as {
-          data?: { role?: "CUSTOMER" | "VENDOR" };
+          data?: { role?: "CUSTOMER" | "VENDOR" | "ADMIN" };
         };
+        if (meJson.data?.role === "ADMIN") {
+          window.location.assign("/admin");
+          return;
+        }
         if (meJson.data?.role === "VENDOR") {
-          router.push("/vendor/dashboard");
-          router.refresh();
+          window.location.assign("/vendor/dashboard");
           return;
         }
       }
 
-      router.push("/");
-      router.refresh();
+      void router;
+      window.location.assign("/");
     } catch {
       setErrorMsg("Gagal masuk. Periksa koneksi Anda.");
     } finally {

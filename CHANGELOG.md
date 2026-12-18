@@ -15,6 +15,15 @@ Dokumen ini mencatat seluruh perubahan kode, skema, dan konfigurasi yang dilakuk
 
 ## Log Perubahan
 
+### [2026-12-18 23:45 WIB] - Mervin - dev-mervin-foundation-radar
+
+- **Area/Fitur:** Perbaikan Login Tanpa Refresh, Reset Order ID Midtrans, & Nama Jajan pada Pin Permintaan di Peta
+- **Ringkasan:** Memperbaiki `LoginForm` dan `RegisterForm` agar membersihkan cache TanStack Query dan langsung memuat sesi baru (termasuk redirect `ADMIN` ke `/admin`) tanpa perlu refresh manual; memastikan `POST /api/preorders/[id]/pay` selalu membuat `midtransOrderId` baru agar percobaan ulang pembayaran tidak ditolak Midtrans (`order_id has already been used`); serta menambahkan agregasi nama jajan (`foods`) pada `getDemandHeatmap` dan menampilkannya di popup lingkaran permintaan jajan di `MapViewInner.tsx`.
+- **Berkas Terkait:**
+  - `src/features/auth/components/{LoginForm,RegisterForm}.tsx`
+  - `src/app/api/preorders/[id]/pay/route.ts`
+  - `src/features/demand/{server/service.ts,hooks/useDemand.ts}`, `src/features/live-map/components/MapViewInner.tsx`
+
 ### [2026-12-18 22:35 WIB] - Mervin - dev-mervin-foundation-radar
 
 - **Area/Fitur:** Perbaikan Dark Mode, Penyederhanaan Copy, Status Pembayaran Midtrans di Pesanan, & Tampilan Komunitas ala X.com

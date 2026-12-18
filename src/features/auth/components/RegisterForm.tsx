@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { LocateFixed } from "lucide-react";
 import { signIn } from "next-auth/react";
 import type { FoodCategory, MobilityType } from "@/shared/contracts";
@@ -19,6 +20,7 @@ const CATEGORY_OPTIONS: { value: FoodCategory; label: string }[] = [
 
 export function RegisterForm() {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [role, setRole] = useState<"CUSTOMER" | "VENDOR">("CUSTOMER");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -121,12 +123,13 @@ export function RegisterForm() {
       });
 
       if (signInRes && !signInRes.error) {
-        router.push(role === "VENDOR" ? "/vendor/dashboard" : "/");
-        router.refresh();
+        queryClient.clear();
+        window.location.assign(role === "VENDOR" ? "/vendor/dashboard" : "/");
         return;
       }
 
-      router.push("/login");
+      void router;
+      window.location.assign("/login");
     } catch {
       setErrorMsg("Gagal mendaftar. Periksa koneksi Anda.");
     } finally {

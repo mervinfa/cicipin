@@ -48,7 +48,7 @@ export async function POST(
       ? "https://app.midtrans.com/snap/v1/transactions"
       : "https://app.sandbox.midtrans.com/snap/v1/transactions";
 
-    const midtransOrderId = order.midtransOrderId ?? `CICIPIN-${order.id}-${Date.now()}`;
+    const midtransOrderId = `CICIPIN-${order.id}-${Date.now()}`;
     const authHeader = Buffer.from(`${env.MIDTRANS_SERVER_KEY}:`).toString("base64");
 
     const snapRes = await fetch(snapUrl, {
