@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Check, Clock, RefreshCw, ShoppingBag, X } from "lucide-react";
+import { Check, Clock, RefreshCw, ShoppingBag, Star, X } from "lucide-react";
+import { ReviewForm } from "@/features/reviews";
 import { ProfileButton } from "@/shared/shell";
 import { Badge, CraftButton, CraftCard, Logo, Skeleton } from "@/shared/ui";
 
@@ -56,6 +58,8 @@ function formatRupiah(amount: number) {
 
 export function OrdersClient({ mode }: { mode: "CUSTOMER" | "VENDOR" }) {
   const queryClient = useQueryClient();
+  const [reviewingOrderId, setReviewingOrderId] = useState<string | null>(null);
+  const [reviewedOrderIds, setReviewedOrderIds] = useState<string[]>([]);
 
   const query = useQuery({
     queryKey: ["preorders", mode],
@@ -95,8 +99,17 @@ export function OrdersClient({ mode }: { mode: "CUSTOMER" | "VENDOR" }) {
         throw new Error(json.error?.message ?? "Gagal mengubah status pesanan.");
       }
     },
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ["preorders"] });
+    onSuccess: (_data, variables) => {
+      queryClient.setQueryData<PreOrderDto[]>(["preorders", mode], (prev) =>
+        prev
+          ? prev.map((order) =>
+              order.id === variables.id
+                ? { ...order, status: variables.status }
+                : order,
+            )
+          : prev,
+      );
+      void queryClient.invalidateQueries({ queryKey: ["preorders"] });
     },
   });
 
@@ -320,6 +333,43 @@ export function OrdersClient({ mode }: { mode: "CUSTOMER" | "VENDOR" }) {
                   >
                     Tandai Selesai
                   </CraftButton>
+                )}
+
+                {mode === "CUSTOMER" && order.status === "COMPLETED" && (
+                  <div className="space-y-2 border-t border-line pt-2">
+                    {reviewedOrderIds.includes(order.id) ? (
+                      <Badge tone="mint">Ulasan terverifikasi terkirim</Badge>
+                    ) : reviewingOrderId === order.id ? (
+                      <div className="space-y-2">
+                        <ReviewForm
+                          preOrderId={order.id}
+                          vendorId={order.vendor.id}
+                          onSuccess={() => {
+                            setReviewedOrderIds((prev) => [...prev, order.id]);
+                            setReviewingOrderId(null);
+                          }}
+                        />
+                        <CraftButton
+                          type="button"
+                          variant="secondary"
+                          onClick={() => setReviewingOrderId(null)}
+                          className="w-full"
+                        >
+                          Tutup Form Ulasan
+                        </CraftButton>
+                      </div>
+                    ) : (
+                      <CraftButton
+                        type="button"
+                        variant="accent"
+                        onClick={() => setReviewingOrderId(order.id)}
+                        className="w-full"
+                      >
+                        <Star size={16} strokeWidth={2} className="mr-1.5" aria-hidden="true" />
+                        Tulis Ulasan Terverifikasi
+                      </CraftButton>
+                    )}
+                  </div>
                 )}
               </CraftCard>
             );

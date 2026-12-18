@@ -3,9 +3,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ApiSuccessResponse, PaginatedList, VendorSummary } from "@/shared/contracts";
 
-export function useFavorites(page = 1) {
+export function useFavorites(page = 1, enabled = true) {
   return useQuery({
     queryKey: ["favorites", page],
+    enabled,
+    retry: false,
     queryFn: async () => {
       const res = await fetch(`/api/favorites?page=${page}&pageSize=20`);
       if (!res.ok) {

@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Heart } from "lucide-react";
-import { useToggleFavorite } from "../hooks/useFavorites";
+import { useFavorites, useToggleFavorite } from "../hooks/useFavorites";
 
 type FavoriteButtonProps = {
   vendorId: string;
@@ -11,17 +11,30 @@ type FavoriteButtonProps = {
 
 export function FavoriteButton({
   vendorId,
-  initialFavorited = false,
+  initialFavorited,
 }: FavoriteButtonProps) {
-  const [favorited, setFavorited] = useState(initialFavorited);
+  const favoritesQuery = useFavorites(1, initialFavorited === undefined);
+  const derivedFavorited =
+    initialFavorited ??
+    Boolean(favoritesQuery.data?.items.some((item) => item.id === vendorId));
+  const [optimistic, setOptimistic] = useState<boolean | null>(null);
   const toggleMutation = useToggleFavorite(vendorId);
+
+  useEffect(() => {
+    setOptimistic(null);
+  }, [vendorId]);
+
+  const favorited = optimistic ?? derivedFavorited;
 
   const handleClick = () => {
     const next = !favorited;
-    setFavorited(next);
+    setOptimistic(next);
     toggleMutation.mutate(next, {
       onError: () => {
-        setFavorited(!next);
+        setOptimistic(null);
+      },
+      onSuccess: () => {
+        setOptimistic(next);
       },
     });
   };

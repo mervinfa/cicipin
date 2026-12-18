@@ -73,10 +73,10 @@ export function rankSearchCandidates(
 
   for (const v of candidates) {
     const loc = getVendorLocation(v);
-    if (!loc) continue;
+    if (!loc && v.mobility === "STATIONARY") continue;
 
-    const distanceM = Math.round(haversineMeters(origin, loc));
-    if (distanceM > params.radiusM) continue;
+    const distanceM = loc ? Math.round(haversineMeters(origin, loc)) : null;
+    if (distanceM !== null && distanceM > params.radiusM) continue;
 
     const effectivelyOpen = isEffectivelyOpen(
       { mobility: v.mobility, isOpen: v.isOpen, shareExpiresAt: v.shareExpiresAt },
@@ -155,7 +155,8 @@ export function rankSearchCandidates(
       keywordScore *= bestFactor;
     }
 
-    const distanceScore = Math.max(0, 1 - distanceM / params.radiusM);
+    const distanceScore =
+      distanceM !== null ? Math.max(0, 1 - distanceM / params.radiusM) : 0;
     const totalScore =
       (effectivelyOpen ? 100 : 0) + 50 * keywordScore + 40 * distanceScore;
 
