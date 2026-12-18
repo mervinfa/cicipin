@@ -412,7 +412,7 @@ export default function CommunityPage() {
         </form>
       </CraftCard>
 
-      <div className="min-h-0 flex-1 overflow-y-auto pb-6 pr-0.5">
+      <div className="min-h-0 flex-1 overflow-y-auto pb-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {pendingNewCount > 0 && (
         <button
           type="button"
