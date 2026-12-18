@@ -6,6 +6,24 @@ Dokumen ini mencatat perubahan kode, skema, dan konfigurasi yang dikerjakan oleh
 
 ## Log Perubahan
 
+### [2026-12-18 18:08 WIB] - Mervin - dev-mervin-foundation-radar
+
+- **Area/Fitur:** Panel Admin (`/admin`), Moderasi Pelanggaran, Password Ketat, & Reset Seed `@cicipin.com`
+- **Ringkasan:** Menambahkan role `ADMIN`, kolom `isSuspended` dan `suspendedReason` pada `User` (`prisma/schema.prisma` + migrasi `20261218110500_admin_role_suspension_apply`), endpoint admin (`/api/admin/overview`, `/api/admin/users/[id]`, `/api/admin/content/[type]/[id]`), halaman `/admin` (`AdminClient.tsx`) dengan sidebar kiri untuk memantau seluruh log aktivitas pengguna, memblokir/mengaktifkan pelanggar, dan menghapus konten melanggar, memperketat validasi password minimal 8 karakter dengan huruf, angka, dan simbol (`schemas.ts`, `/api/me`), serta mereset data Supabase dan mengisi akun baru `@cicipin.com` melalui `prisma/seed.ts`.
+- **Berkas Terkait:**
+  - `prisma/schema.prisma`, `prisma/migrations/20261218110500_admin_role_suspension_apply/migration.sql`, `prisma/seed.ts`
+  - `src/shared/lib/auth.ts`, `src/features/auth/{schemas,hooks/useMe}.ts`, `src/app/api/me/route.ts`
+  - `src/app/api/admin/{overview,users/[id],content/[type]/[id]}/route.ts`
+  - `src/app/admin/page.tsx`, `src/features/admin/components/AdminClient.tsx`, `src/shared/shell/ProfileDrawer.tsx`
+  - `tests/unit/auth-schemas.test.ts`
+
+### [2026-12-18 17:38 WIB] - Mervin - dev-mervin-foundation-radar
+
+- **Area/Fitur:** Pembaruan Dokumentasi `README.md`
+- **Ringkasan:** Menyesuaikan `README.md` dengan aturan `AGENTS.md` / `PRD.md` / `TDD.md` (package manager `npm`, alur Git Flow `dev-<nama>-<ringkasan>` -> `dev` -> `staging` -> `main`, fitur lengkap v2.0), serta menyertakan **Universitas Dian Nuswantoro (UDINUS)** dan **Tim TRIPLE S** (Mervin Fauzhan Atkly, Arsah Cipta Adi, Mokh Irsyadul Isdhaq).
+- **Berkas Terkait:**
+  - `README.md`
+
 ### [2026-12-18 11:55 WIB] - Mervin - dev-mervin-foundation-radar
 
 - **Area/Fitur:** Pembayaran Online Penuh, Pembatalan Setelah Diterima, Urutan & Nama Toko Komunitas, Foto & Pilih Titik Lapor Pedagang, & Scroll BottomSheet

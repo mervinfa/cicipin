@@ -8,14 +8,14 @@ import { checkRateLimit } from "./rate-limit";
 
 declare module "next-auth" {
   interface User {
-    role?: "CUSTOMER" | "VENDOR";
+    role?: "CUSTOMER" | "VENDOR" | "ADMIN";
     vendorId?: string | null;
   }
 
   interface Session {
     user: {
       id: string;
-      role: "CUSTOMER" | "VENDOR";
+      role: "CUSTOMER" | "VENDOR" | "ADMIN";
       vendorId: string | null;
     } & DefaultSession["user"];
   }
@@ -49,7 +49,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           where: { email },
           include: { vendor: { select: { id: true } } },
         });
-        if (!user) return null;
+        if (!user || user.isSuspended) return null;
 
         const valid = await bcrypt.compare(parsed.data.password, user.passwordHash);
         if (!valid) return null;
@@ -76,7 +76,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     session({ session, token }) {
       if (session.user) {
         session.user.id = String(token.id);
-        session.user.role = token.role as "CUSTOMER" | "VENDOR";
+        session.user.role = token.role as "CUSTOMER" | "VENDOR" | "ADMIN";
         session.user.vendorId = (token.vendorId as string | null) ?? null;
       }
       return session;
