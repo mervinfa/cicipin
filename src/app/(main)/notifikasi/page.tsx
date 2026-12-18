@@ -9,6 +9,7 @@ import {
   useNotifications,
   type NotificationItem,
 } from "@/features/notifications";
+import { PushPermissionButton } from "@/features/notifications/components/PushPermissionButton";
 import { Badge, CraftButton, CraftCard, Skeleton } from "@/shared/ui";
 import { ProfileButton } from "@/shared/shell";
 
@@ -40,7 +41,8 @@ export default function NotificationsPage() {
             <Badge className="bg-cyan">{data.unreadCount} baru</Badge>
           ) : null}
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <PushPermissionButton />
           <CraftButton
             type="button"
             variant="secondary"

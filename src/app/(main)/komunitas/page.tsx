@@ -9,6 +9,8 @@ import {
   MessageCircle,
   MessagesSquare,
   Navigation,
+  Star,
+  Store,
   Trash2,
   User,
   X,
@@ -416,7 +418,29 @@ export default function CommunityPage() {
                     {thread.authorName.slice(0, 1).toUpperCase()}
                   </span>
                   <div>
-                    <p className="text-sm font-extrabold text-fg">{thread.authorName}</p>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <p className="text-sm font-extrabold text-fg">{thread.authorName}</p>
+                      {thread.vendor && (
+                        <Link
+                          href={`/umkm/${thread.vendor.id}`}
+                          className="inline-flex items-center gap-1 rounded-full border border-line bg-lemon px-2 py-0.5 text-[11px] font-extrabold text-ink"
+                        >
+                          <Store size={12} strokeWidth={2} aria-hidden="true" />
+                          <span>{thread.vendor.businessName}</span>
+                          {thread.vendor.avgRating !== null && (
+                            <span className="inline-flex items-center gap-0.5">
+                              <Star
+                                size={11}
+                                strokeWidth={2}
+                                className="fill-tangerine text-tangerine"
+                                aria-hidden="true"
+                              />
+                              {thread.vendor.avgRating.toFixed(1)} ({thread.vendor.reviewCount})
+                            </span>
+                          )}
+                        </Link>
+                      )}
+                    </div>
                     <p className="text-xs text-muted">
                       Sekitar {thread.distanceM} m ·{" "}
                       {new Date(thread.createdAt).toLocaleString("id-ID")}

@@ -15,6 +15,18 @@ Dokumen ini mencatat seluruh perubahan kode, skema, dan konfigurasi yang dilakuk
 
 ## Log Perubahan
 
+### [2026-12-18 09:05 WIB] - Mervin - dev-mervin-foundation-radar
+
+- **Area/Fitur:** Favicon Tab Browser, Pemindahan Request/Lapor/Heatmap ke Drawer Profil, Review Bintang Animasi, Rating Toko di Komunitas, Pembayaran Midtrans, Chat Pedagang, & Web Push Notification
+- **Ringkasan:** Menambahkan `src/app/icon.png` dari `logo_cicipin.png` sebagai favicon tab browser, menghapus overlay tombol `Request Jajan`, `Lapor Pedagang`, dan `Heatmap Permintaan` dari peta `HomeMapClient.tsx` dan memindahkannya ke `ProfileDrawer.tsx`, mengubah tombol rating angka `1-5` pada `ReviewList.tsx` menjadi 5 bintang beranimasi, menampilkan nama dagangan dan rata-rata rating toko pada postingan vendor di `/komunitas` (`src/features/threads/server/service.ts` & `komunitas/page.tsx`), serta menambahkan fondasi dan UI untuk pembayaran online Midtrans (`/api/preorders/[id]/pay`, `/api/webhooks/midtrans`), chat langsung pembeli-pedagang (`ChatMessage`, `/api/chat/[vendorId]`, `ChatSheet`), dan Web Push Notification (`PushSubscription`, `public/sw.js`, `/api/push/subscribe`, `PushPermissionButton`).
+- **Berkas Terkait:**
+  - `src/app/icon.png`, `public/sw.js`
+  - `prisma/schema.prisma`, `prisma/migrations/20261218015000_midtrans_chat_push/migration.sql`, `src/shared/lib/env.ts`
+  - `src/shared/shell/ProfileDrawer.tsx`, `src/features/live-map/components/HomeMapClient.tsx`
+  - `src/features/reviews/components/ReviewList.tsx`, `src/features/threads/{server/service,hooks/useThreads}.ts`, `src/app/(main)/komunitas/page.tsx`
+  - `src/app/api/preorders/[id]/pay/route.ts`, `src/app/api/webhooks/midtrans/route.ts`, `src/app/api/chat/[vendorId]/route.ts`, `src/app/api/push/subscribe/route.ts`
+  - `src/features/chat/components/ChatSheet.tsx`, `src/features/notifications/components/PushPermissionButton.tsx`, `src/features/vendor-detail/components/VendorDetailView.tsx`, `src/features/preorder/components/OrdersClient.tsx`, `src/app/(main)/notifikasi/page.tsx`
+
 ### [2026-12-18 06:26 WIB] - Adi - dev-adi
 
 - **Area/Fitur:** Posisi Zoom Control Peta dan Tautan Toko Buka/Tutup di Komunitas
