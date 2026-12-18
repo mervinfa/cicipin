@@ -1,6 +1,5 @@
 import "server-only";
 import { Prisma } from "@prisma/client";
-import { getEnv } from "@/shared/lib/env";
 import { boundingBox, cellCenter, toCell } from "@/shared/lib/geo";
 import { AppError } from "@/shared/lib/http";
 import { prisma } from "@/shared/lib/prisma";
@@ -15,6 +14,7 @@ type RawDemandCell = {
   cellY: number;
   count: number;
   users: number;
+  foods: string[] | null;
 };
 
 type RawTopQuery = {
@@ -129,7 +129,7 @@ export async function getDemandHeatmap(
     : Prisma.empty;
 
   const cells = await prisma.$queryRaw<RawDemandCell[]>`
-    SELECT "cellX", "cellY", COUNT(*)::int AS count, COUNT(DISTINCT "userId")::int AS users
+    SELECT "cellX", "cellY", COUNT(*)::int AS count, COUNT(DISTINCT "userId")::int AS users, ARRAY_AGG(DISTINCT "foodQuery") AS foods
     FROM "DemandPin"
     WHERE "expiresAt" > ${now}
       AND "cellX" BETWEEN ${minCell.cellX} AND ${maxCell.cellX}
@@ -158,6 +158,7 @@ export async function getDemandHeatmap(
       center: cellCenter({ cellX: cell.cellX, cellY: cell.cellY }),
       count: cell.count,
       users: cell.users,
+      foods: (cell.foods ?? []).slice(0, 5),
     })),
     topQueries: topQueriesRows.map((row) => ({
       foodQuery: row.foodQuery,

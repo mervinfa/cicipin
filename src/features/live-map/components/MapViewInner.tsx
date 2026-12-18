@@ -274,8 +274,16 @@ const MapViewInner = memo(function MapViewInner({
               }}
             >
               <Popup>
-                <div className="text-xs font-bold text-ink">
-                  Permintaan Jajan: {cell.count} request ({cell.users} pembeli)
+                <div className="space-y-0.5 text-xs text-ink">
+                  <p className="font-extrabold">
+                    Request Jajan
+                    {cell.foods && cell.foods.length > 0
+                      ? `: ${cell.foods.join(", ")}`
+                      : ""}
+                  </p>
+                  <p className="text-muted">
+                    {cell.count} request ({cell.users} pembeli)
+                  </p>
                 </div>
               </Popup>
             </Circle>

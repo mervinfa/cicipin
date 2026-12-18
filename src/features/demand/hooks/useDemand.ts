@@ -16,6 +16,7 @@ export type DemandHeatmapCell = {
   center: { lat: number; lng: number };
   count: number;
   users: number;
+  foods?: string[];
 };
 
 export type DemandHeatmapResponse = {
