@@ -68,7 +68,9 @@ export async function POST(req: NextRequest) {
         where: { id: order.id },
         data: {
           paymentStatus: nextPaymentStatus,
-          ...(nextPaymentStatus === "PAID" ? { paidAt: new Date() } : {}),
+          ...(nextPaymentStatus === "PAID"
+            ? { paidAt: new Date(), escrowStatus: "HELD" }
+            : {}),
         },
       });
 
@@ -76,8 +78,8 @@ export async function POST(req: NextRequest) {
         await notify([order.vendor.userId], {
           vendorId: order.vendor.id,
           type: "PREORDER_STATUS",
-          title: "Pembayaran pre-order diterima",
-          body: `Pesanan senilai Rp${order.totalAmount.toLocaleString("id-ID")} sudah dibayar via Midtrans.`,
+          title: "Pembayaran diterima (Dana ditahan)",
+          body: `Pesanan Rp${order.totalAmount.toLocaleString("id-ID")} sudah dibayar via Midtrans. Dana akan cair setelah pesanan diambil pembeli.`,
           refId: order.id,
         });
       }

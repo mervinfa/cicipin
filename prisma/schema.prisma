@@ -150,9 +150,11 @@ model PreOrder {
   vendorNote  String?
   totalAmount     Int
   paymentStatus   String          @default("UNPAID")
+  escrowStatus    String          @default("NONE")
   midtransOrderId String?         @unique
   snapToken       String?
   paidAt          DateTime?
+  releasedAt      DateTime?
   expiresAt       DateTime
   respondedAt DateTime?
   completedAt DateTime?

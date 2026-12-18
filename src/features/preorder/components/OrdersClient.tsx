@@ -8,6 +8,7 @@ import { ChatSheet } from "@/features/chat/components/ChatSheet";
 import { ReviewForm } from "@/features/reviews";
 import { ProfileButton } from "@/shared/shell";
 import { Badge, CraftButton, CraftCard, Logo, Skeleton } from "@/shared/ui";
+import { loadMidtransSnap } from "../lib/load-snap";
 
 type PreOrderItemDto = {
   id: string;
@@ -30,6 +31,7 @@ type PreOrderDto = {
   vendorNote: string | null;
   totalAmount: number;
   paymentStatus: string;
+  escrowStatus: string;
   expiresAt: string;
   createdAt: string;
   vendor: { id: string; businessName: string };
@@ -89,13 +91,26 @@ export function OrdersClient({ mode }: { mode: "CUSTOMER" | "VENDOR" }) {
         return;
       }
 
-      const snapObj = (
-        window as unknown as { snap?: { pay: (token: string, opts: Record<string, unknown>) => void } }
-      ).snap;
-      if (snapObj?.pay) {
-        snapObj.pay(json.data.snapToken, {
-          onSuccess: () => void queryClient.invalidateQueries({ queryKey: ["preorders"] }),
-          onPending: () => void queryClient.invalidateQueries({ queryKey: ["preorders"] }),
+      const snap = await loadMidtransSnap(
+        json.data.clientKey,
+        json.data.isProduction,
+      );
+      if (snap) {
+        snap.pay(json.data.snapToken, {
+          onSuccess: () => {
+            void fetch(`/api/preorders/${orderId}/pay/confirm`, {
+              method: "POST",
+            }).finally(() =>
+              void queryClient.invalidateQueries({ queryKey: ["preorders"] }),
+            );
+          },
+          onPending: () => {
+            void fetch(`/api/preorders/${orderId}/pay/confirm`, {
+              method: "POST",
+            }).finally(() =>
+              void queryClient.invalidateQueries({ queryKey: ["preorders"] }),
+            );
+          },
         });
         return;
       }
@@ -293,6 +308,12 @@ export function OrdersClient({ mode }: { mode: "CUSTOMER" | "VENDOR" }) {
                     <Badge tone={order.paymentStatus === "PAID" ? "mint" : "white"}>
                       {order.paymentStatus === "PAID" ? "Lunas" : "Bayar di tempat"}
                     </Badge>
+                    {order.escrowStatus === "HELD" && (
+                      <Badge tone="lemon">Dana Ditahan</Badge>
+                    )}
+                    {order.escrowStatus === "RELEASED" && (
+                      <Badge tone="mint">Dana Dicairkan</Badge>
+                    )}
                     <Badge tone={badge.tone}>{badge.label}</Badge>
                   </div>
                 </div>
@@ -355,6 +376,23 @@ export function OrdersClient({ mode }: { mode: "CUSTOMER" | "VENDOR" }) {
                     Catatan pembeli: {order.note}
                   </p>
                 )}
+
+                {mode === "CUSTOMER" &&
+                  (order.status === "READY" ||
+                    (order.status === "ACCEPTED" && order.paymentStatus === "PAID")) && (
+                    <CraftButton
+                      type="button"
+                      variant="mint"
+                      disabled={statusMutation.isPending}
+                      onClick={() =>
+                        statusMutation.mutate({ id: order.id, status: "COMPLETED" })
+                      }
+                      className="w-full"
+                    >
+                      <Check size={16} strokeWidth={2} className="mr-1.5" />
+                      Sudah Diambil &amp; Selesai
+                    </CraftButton>
+                  )}
 
                 {mode === "CUSTOMER" &&
                   (order.status === "PENDING" || order.status === "ACCEPTED") && (

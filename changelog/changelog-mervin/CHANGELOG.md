@@ -6,6 +6,16 @@ Dokumen ini mencatat perubahan kode, skema, dan konfigurasi yang dikerjakan oleh
 
 ## Log Perubahan
 
+### [2026-12-18 09:20 WIB] - Mervin - dev-mervin-foundation-radar
+
+- **Area/Fitur:** Midtrans Snap Langsung Saat Pesan & Sistem Escrow (Dana Ditahan Hingga Diambil)
+- **Ringkasan:** Menambahkan kolom `escrowStatus` dan `releasedAt` pada `PreOrder` (`prisma/schema.prisma` + migrasi `20261218022000_preorder_escrow`), menambahkan loader Midtrans Snap (`loadMidtransSnap`), endpoint verifikasi status `POST /api/preorders/[id]/pay/confirm` agar status pembayaran langsung tersinkron di localhost maupun production, opsi `Bayar Online (Midtrans)` vs `Bayar di Tempat` langsung di `PreOrderSection.tsx`, serta transisi `Sudah Diambil & Selesai` oleh pembeli di `state-machine.ts` dan `OrdersClient.tsx` yang otomatis mencairkan dana (`HELD` -> `RELEASED`) dan mengirim notifikasi ke pedagang.
+- **Berkas Terkait:**
+  - `prisma/schema.prisma`, `prisma/migrations/20261218022000_preorder_escrow/migration.sql`
+  - `src/app/api/preorders/[id]/pay/confirm/route.ts`, `src/app/api/webhooks/midtrans/route.ts`
+  - `src/features/preorder/server/{state-machine,service}.ts`, `src/features/preorder/lib/load-snap.ts`
+  - `src/features/preorder/components/{PreOrderSection,OrdersClient}.tsx`
+
 ### [2026-12-18 09:05 WIB] - Mervin - dev-mervin-foundation-radar
 
 - **Area/Fitur:** Favicon Tab Browser, Pemindahan Request/Lapor/Heatmap ke Drawer Profil, Review Bintang Animasi, Rating Toko di Komunitas, Pembayaran Midtrans, Chat Pedagang, & Web Push Notification
