@@ -86,9 +86,11 @@ export function useDemandHeatmap(
   lng: number,
   radiusM = 3000,
   q = "",
+  enabled = true,
 ) {
   return useQuery({
     queryKey: ["demand-heatmap", lat.toFixed(3), lng.toFixed(3), radiusM, q],
+    enabled,
     queryFn: async () => {
       const params = new URLSearchParams({
         lat: String(lat),

@@ -21,7 +21,7 @@ import { useMe } from "@/features/auth";
 export function ProfileButton({ side = "right" }: { side?: "left" | "right" }) {
   const { data: me } = useMe();
   const [open, setOpen] = useState(false);
-  const photoUrl = me?.vendor?.photoUrl;
+  const photoUrl = me?.photoUrl ?? me?.vendor?.photoUrl;
 
   return (
     <>
@@ -35,7 +35,7 @@ export function ProfileButton({ side = "right" }: { side?: "left" | "right" }) {
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={photoUrl}
-            alt={me.name}
+            alt={me?.name ?? "Profil"}
             className="h-full w-full object-cover"
           />
         ) : me ? (
@@ -61,7 +61,7 @@ export function ProfileDrawer({
   side?: "left" | "right";
 }) {
   const { data: me } = useMe();
-  const photoUrl = me?.vendor?.photoUrl;
+  const photoUrl = me?.photoUrl ?? me?.vendor?.photoUrl;
   const fromX = side === "left" ? -320 : 320;
 
   const content = (

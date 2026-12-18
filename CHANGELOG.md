@@ -15,6 +15,26 @@ Dokumen ini mencatat seluruh perubahan kode, skema, dan konfigurasi yang dilakuk
 
 ## Log Perubahan
 
+### [2026-12-18 20:43 WIB] - Irsyad - dev-irsyad
+
+- **Area/Fitur:** Self-host Font Plus Jakarta Sans (`next/font/local`) untuk Build Vercel
+- **Ringkasan:** Mengunduh `PlusJakartaSans.woff2` ke `src/shared/fonts/` dan mengubah `src/shared/fonts/index.ts` dari `next/font/google` menjadi `next/font/local` agar `next build` di Vercel tidak gagal saat mengunduh CSS/font dari Google Fonts (`loader.js:122`).
+- **Berkas Terkait:**
+  - `src/shared/fonts/PlusJakartaSans.woff2`
+  - `src/shared/fonts/index.ts`
+
+### [2026-12-18 20:20 WIB] - Irsyad - dev-irsyad
+
+- **Area/Fitur:** Foto Profil Pembeli, Heatmap Permintaan di Peta & Dark Mode, Navigasi Radar Pedagang Keliling, Sinkronisasi Midtrans, Favorit, & Scrollbar Peta/Komunitas
+- **Ringkasan:** Menambahkan kolom `User.photoUrl` (`prisma/schema.prisma` + migrasi `20261218132000_user_photo_url`), dukungan unggah foto profil pembeli (`PROFILE`) di `/api/me` dan `ProfileClient.tsx` serta menampilkannya di `ProfileDrawer` dan `SideNav`. Memperbaiki kontras dark mode pada `/vendor/permintaan` dan menambahkan lingkaran penanda permintaan jajan (`Circle`) di `MapViewInner.tsx` dan `HomeMapClient.tsx`. Menyembunyikan tombol `Radar` untuk akun pembeli dan pedagang menetap di `SideNav` dan `BottomNav`. Memperbarui sinkronisasi status pembayaran Midtrans di `OrdersClient.tsx` dan `PreOrderSection.tsx`, menambahkan tombol `Cari Jajanan` di `/favorit`, menyembunyikan scrollbar pada `/komunitas` dan filter kategori peta, serta menghilangkan watermark atribusi Leaflet (`attributionControl={false}`).
+- **Berkas Terkait:**
+  - `prisma/schema.prisma`, `prisma/migrations/20261218132000_user_photo_url/migration.sql`
+  - `src/app/api/me/route.ts`, `src/features/auth/{hooks/useMe.ts,components/ProfileClient.tsx}`
+  - `src/shared/shell/{SideNav,BottomNav,ProfileDrawer}.tsx`
+  - `src/app/(main)/{vendor/permintaan,favorit,komunitas}/page.tsx`, `src/features/demand/hooks/useDemand.ts`
+  - `src/features/live-map/components/{HomeMapClient,MapViewInner}.tsx`
+  - `src/features/preorder/components/{OrdersClient,PreOrderSection}.tsx`
+
 ### [2026-12-18 18:08 WIB] - Mervin - dev-mervin-foundation-radar
 
 - **Area/Fitur:** Panel Admin (`/admin`), Moderasi Pelanggaran, Password Ketat, & Reset Seed `@cicipin.com`
