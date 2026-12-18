@@ -45,6 +45,25 @@ describe("auth & vendor schemas", () => {
     expect(res.success).toBe(false);
   });
 
+  it("hanya menerima password ketat minimal 8 karakter dengan huruf, angka, dan simbol", () => {
+    expect(
+      registerSchema.safeParse({
+        name: "Budi",
+        email: "budi@cicipin.com",
+        password: "password123",
+        role: "CUSTOMER",
+      }).success,
+    ).toBe(false);
+    expect(
+      registerSchema.safeParse({
+        name: "Budi",
+        email: "budi@cicipin.com",
+        password: "Cicipin1234!",
+        role: "CUSTOMER",
+      }).success,
+    ).toBe(true);
+  });
+
   it("hanya menerima durasi shareloc 1, 2, atau 4 jam", () => {
     expect(
       startShareSchema.safeParse({ lat: -6.99, lng: 110.42, durationHours: 2 }).success,

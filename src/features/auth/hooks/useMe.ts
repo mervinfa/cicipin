@@ -9,7 +9,7 @@ export type MeProfile = {
   email: string;
   birthDate: string | null;
   gender: "LAKI_LAKI" | "PEREMPUAN" | null;
-  role: "CUSTOMER" | "VENDOR";
+  role: "CUSTOMER" | "VENDOR" | "ADMIN";
   vendorId: string | null;
   vendor: {
     id: string;

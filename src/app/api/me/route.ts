@@ -21,7 +21,14 @@ const updateMeSchema = z
       .optional(),
     gender: z.enum(["LAKI_LAKI", "PEREMPUAN"]).nullable().optional(),
     currentPassword: z.string().min(6).max(100).optional(),
-    newPassword: z.string().min(8, "Password baru minimal 8 karakter.").max(100).optional(),
+    newPassword: z
+      .string()
+      .min(8, "Password baru minimal 8 karakter.")
+      .max(100)
+      .regex(/[A-Za-z]/, "Password baru wajib mengandung huruf.")
+      .regex(/\d/, "Password baru wajib mengandung angka.")
+      .regex(/[^A-Za-z0-9]/, "Password baru wajib mengandung simbol.")
+      .optional(),
   })
   .strict();
 
