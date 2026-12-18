@@ -6,6 +6,13 @@ Dokumen ini mencatat perubahan kode, skema, dan konfigurasi yang dikerjakan oleh
 
 ## Log Perubahan
 
+### [2026-12-18 17:38 WIB] - Mervin - dev-mervin-foundation-radar
+
+- **Area/Fitur:** Pembaruan Dokumentasi `README.md`
+- **Ringkasan:** Menyesuaikan `README.md` dengan aturan `AGENTS.md` / `PRD.md` / `TDD.md` (package manager `npm`, alur Git Flow `dev-<nama>-<ringkasan>` -> `dev` -> `staging` -> `main`, fitur lengkap v2.0), serta menyertakan **Universitas Dian Nuswantoro (UDINUS)** dan **Tim TRIPLE S** (Mervin Fauzhan Atkly, Arsah Cipta Adi, Mokh Irsyadul Isdhaq).
+- **Berkas Terkait:**
+  - `README.md`
+
 ### [2026-12-18 11:55 WIB] - Mervin - dev-mervin-foundation-radar
 
 - **Area/Fitur:** Pembayaran Online Penuh, Pembatalan Setelah Diterima, Urutan & Nama Toko Komunitas, Foto & Pilih Titik Lapor Pedagang, & Scroll BottomSheet
