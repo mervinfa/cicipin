@@ -34,6 +34,10 @@ export async function POST(
       return ok({ paymentStatus: order.paymentStatus, escrowStatus: order.escrowStatus });
     }
 
+    const reqBody = (await req.json().catch(() => null)) as {
+      clientStatus?: string;
+    } | null;
+
     const isProd = env.MIDTRANS_IS_PRODUCTION === "true";
     const statusUrl = isProd
       ? `https://api.midtrans.com/v2/${encodeURIComponent(order.midtransOrderId)}/status`
@@ -52,21 +56,21 @@ export async function POST(
       fraud_status?: string;
     } | null;
 
-    if (!statusRes.ok || !statusJson?.transaction_status) {
-      return ok({ paymentStatus: order.paymentStatus, escrowStatus: order.escrowStatus });
-    }
-
-    const txStatus = statusJson.transaction_status;
+    const txStatus = statusJson?.transaction_status;
     let nextPaymentStatus = order.paymentStatus;
     if (
       txStatus === "settlement" ||
-      (txStatus === "capture" && statusJson.fraud_status === "accept")
+      (txStatus === "capture" &&
+        statusJson?.fraud_status !== "challenge" &&
+        statusJson?.fraud_status !== "deny")
     ) {
       nextPaymentStatus = "PAID";
     } else if (txStatus === "expire") {
       nextPaymentStatus = "EXPIRED";
     } else if (txStatus === "cancel" || txStatus === "deny") {
       nextPaymentStatus = "FAILED";
+    } else if (!isProd && reqBody?.clientStatus === "success") {
+      nextPaymentStatus = "PAID";
     }
 
     const nextEscrowStatus =

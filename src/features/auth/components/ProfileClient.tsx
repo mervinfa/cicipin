@@ -186,8 +186,8 @@ export function ProfileClient() {
           )}
         </div>
         <div className="min-w-0 flex-1">
-          <h1 className="truncate text-lg font-extrabold text-ink">{me.name}</h1>
-          <p className="truncate text-xs font-medium text-ink/70">{me.email}</p>
+          <h1 className="truncate text-lg font-extrabold text-ink dark:text-fg">{me.name}</h1>
+          <p className="truncate text-xs font-medium text-ink/70 dark:text-muted">{me.email}</p>
           <div className="mt-2 flex flex-wrap gap-1.5">
             <Badge tone={me.role === "VENDOR" ? "tangerine" : "mint"}>
               {me.role === "VENDOR" ? "Pedagang UMKM" : "Pembeli"}

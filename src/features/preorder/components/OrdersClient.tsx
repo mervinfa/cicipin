@@ -106,16 +106,44 @@ export function OrdersClient({ mode }: { mode: "CUSTOMER" | "VENDOR" }) {
           onSuccess: () => {
             void fetch(`/api/preorders/${orderId}/pay/confirm`, {
               method: "POST",
-            }).finally(() =>
-              void queryClient.invalidateQueries({ queryKey: ["preorders"] }),
-            );
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ clientStatus: "success" }),
+            })
+              .then(async (confirmRes) => {
+                const confirmJson = (await confirmRes.json().catch(() => null)) as {
+                  data?: { paymentStatus?: string; escrowStatus?: string };
+                } | null;
+                if (confirmJson?.data?.paymentStatus === "PAID") {
+                  queryClient.setQueryData<PreOrderDto[]>(["preorders", mode], (prev) =>
+                    prev
+                      ? prev.map((o) =>
+                          o.id === orderId
+                            ? {
+                                ...o,
+                                paymentStatus: "PAID",
+                                escrowStatus: confirmJson.data?.escrowStatus ?? "HELD",
+                              }
+                            : o,
+                        )
+                      : prev,
+                  );
+                }
+              })
+              .finally(() => {
+                void queryClient.invalidateQueries({ queryKey: ["preorders"] });
+              });
           },
           onPending: () => {
             void fetch(`/api/preorders/${orderId}/pay/confirm`, {
               method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ clientStatus: "pending" }),
             }).finally(() =>
               void queryClient.invalidateQueries({ queryKey: ["preorders"] }),
             );
+          },
+          onError: () => {
+            setPayError("Pembayaran gagal diproses Midtrans.");
           },
         });
         return;
@@ -312,7 +340,11 @@ export function OrdersClient({ mode }: { mode: "CUSTOMER" | "VENDOR" }) {
                   </div>
                   <div className="flex flex-wrap items-center gap-1.5">
                     <Badge tone={order.paymentStatus === "PAID" ? "mint" : "white"}>
-                      {order.paymentStatus === "PAID" ? "Lunas" : "Menunggu Pembayaran"}
+                      {order.paymentStatus === "PAID"
+                        ? mode === "VENDOR"
+                          ? "Sudah Terbayar"
+                          : "Pembayaran Berhasil"
+                        : "Menunggu Pembayaran"}
                     </Badge>
                     {order.escrowStatus === "HELD" && (
                       <Badge tone="lemon">Dana Ditahan</Badge>
@@ -376,6 +408,17 @@ export function OrdersClient({ mode }: { mode: "CUSTOMER" | "VENDOR" }) {
                       </button>
                     )}
                 </div>
+
+                {mode === "CUSTOMER" && order.paymentStatus === "PAID" && (
+                  <div className="flex items-center gap-2 rounded-xl border border-line bg-mint px-3 py-2 text-xs font-extrabold text-ink">
+                    <Check size={15} strokeWidth={2.5} aria-hidden="true" />
+                    <span>
+                      {order.escrowStatus === "RELEASED"
+                        ? "Pembayaran berhasil. Dana telah dicairkan ke penjual."
+                        : "Pembayaran berhasil. Dana ditahan aman hingga pesanan diambil."}
+                    </span>
+                  </div>
+                )}
 
                 {order.note && (
                   <p className="text-xs font-medium text-muted">

@@ -88,13 +88,13 @@ export default function VendorDemandPage() {
             <CraftCard variant="highlight" className="space-y-2">
               <div className="flex items-center gap-2">
                 <Flame size={18} strokeWidth={2} aria-hidden="true" />
-                <h2 className="text-sm font-extrabold text-ink">
+                <h2 className="text-sm font-extrabold text-ink dark:text-fg">
                   Top 5 Jajanan Dicari
                 </h2>
               </div>
               <div className="flex flex-wrap gap-2">
                 {heatmapQuery.data.topQueries.map((item) => (
-                  <Badge key={item.foodQuery} className="bg-white">
+                  <Badge key={item.foodQuery} tone="white" className="dark:bg-base">
                     {item.foodQuery} ({item.count})
                   </Badge>
                 ))}
@@ -105,7 +105,7 @@ export default function VendorDemandPage() {
           {!heatmapQuery.data || heatmapQuery.data.cells.length === 0 ? (
             <CraftCard className="flex flex-col items-center gap-2 py-8 text-center">
               <Flame size={24} strokeWidth={2} className="text-muted" aria-hidden="true" />
-              <p className="text-sm font-bold text-ink">Belum ada hotspot permintaan</p>
+              <p className="text-sm font-bold text-fg">Belum ada hotspot permintaan</p>
               <p className="text-xs text-muted">
                 Sel area baru tampil bila terdapat minimal{" "}
                 {heatmapQuery.data?.minUsers ?? 2} pengguna berbeda yang mencari jajanan.
