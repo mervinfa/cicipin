@@ -26,6 +26,43 @@ Dokumen ini mencatat seluruh perubahan kode, skema, dan konfigurasi yang dilakuk
   - `src/features/preorder/components/{OrdersClient,PreOrderSection}.tsx`, `src/app/api/preorders/[id]/pay/confirm/route.ts`
   - `src/features/auth/components/ProfileClient.tsx`, `src/features/vendor-profile/components/VendorDashboardClient.tsx`
 
+### [2026-12-18 22:14 WIB] - Irsyad - dev-irsyad
+
+- **Area/Fitur:** Daftar Akun Demo di `README.md`
+- **Ringkasan:** Menambahkan tabel **Akun Demo (Panitia & Pengujian)** pada `README.md` berisi 4 akun (`admin@cicipin.com`, `pembeli@cicipin.com`, `warung@cicipin.com`, `keliling@cicipin.com`) dengan password `Cicipin1234!`.
+- **Berkas Terkait:**
+  - `README.md`
+
+### [2026-12-18 22:08 WIB] - Irsyad - dev-irsyad
+
+- **Area/Fitur:** Dark Mode Request Jajan & Visibilitas Pin Permintaan Jajan di Peta untuk Semua Akun
+- **Ringkasan:** Memperbaiki tampilan dark mode pada `BottomSheet.tsx`, `RequestJajanCard.tsx`, dan badge `Top 5 Jajanan Dicari` di `/vendor/permintaan`. Membuka akses `GET /api/map/demand` untuk semua akun, menaikkan batas `radiusM` ke `15000` di `demand/schemas.ts`, menetapkan `minUsers = 1` pada `getDemandHeatmap` (`demand/server/service.ts`), menampilkan lingkaran Request Jajan di peta untuk seluruh akun (`HomeMapClient.tsx`), serta mencegah lingkaran ganda bertumpuk di `MapViewInner.tsx`.
+- **Berkas Terkait:**
+  - `src/shared/ui/BottomSheet.tsx`, `src/shared/lib/env.ts`
+  - `src/app/(main)/vendor/permintaan/page.tsx`, `src/app/api/map/demand/route.ts`
+  - `src/features/demand/{schemas.ts,hooks/useDemand.ts,server/service.ts,components/RequestJajanCard.tsx}`
+  - `src/features/live-map/components/{HomeMapClient,MapViewInner}.tsx`
+
+### [2026-12-18 20:43 WIB] - Irsyad - dev-irsyad
+
+- **Area/Fitur:** Self-host Font Plus Jakarta Sans (`next/font/local`) untuk Build Vercel
+- **Ringkasan:** Mengunduh `PlusJakartaSans.woff2` ke `src/shared/fonts/` dan mengubah `src/shared/fonts/index.ts` dari `next/font/google` menjadi `next/font/local` agar `next build` di Vercel tidak gagal saat mengunduh CSS/font dari Google Fonts (`loader.js:122`).
+- **Berkas Terkait:**
+  - `src/shared/fonts/PlusJakartaSans.woff2`
+  - `src/shared/fonts/index.ts`
+
+### [2026-12-18 20:20 WIB] - Irsyad - dev-irsyad
+
+- **Area/Fitur:** Foto Profil Pembeli, Heatmap Permintaan di Peta & Dark Mode, Navigasi Radar Pedagang Keliling, Sinkronisasi Midtrans, Favorit, & Scrollbar Peta/Komunitas
+- **Ringkasan:** Menambahkan kolom `User.photoUrl` (`prisma/schema.prisma` + migrasi `20261218132000_user_photo_url`), dukungan unggah foto profil pembeli (`PROFILE`) di `/api/me` dan `ProfileClient.tsx` serta menampilkannya di `ProfileDrawer` dan `SideNav`. Memperbaiki kontras dark mode pada `/vendor/permintaan` dan menambahkan lingkaran penanda permintaan jajan (`Circle`) di `MapViewInner.tsx` dan `HomeMapClient.tsx`. Menyembunyikan tombol `Radar` untuk akun pembeli dan pedagang menetap di `SideNav` dan `BottomNav`. Memperbarui sinkronisasi status pembayaran Midtrans di `OrdersClient.tsx` dan `PreOrderSection.tsx`, menambahkan tombol `Cari Jajanan` di `/favorit`, menyembunyikan scrollbar pada `/komunitas` dan filter kategori peta, serta menghilangkan watermark atribusi Leaflet (`attributionControl={false}`).
+- **Berkas Terkait:**
+  - `prisma/schema.prisma`, `prisma/migrations/20261218132000_user_photo_url/migration.sql`
+  - `src/app/api/me/route.ts`, `src/features/auth/{hooks/useMe.ts,components/ProfileClient.tsx}`
+  - `src/shared/shell/{SideNav,BottomNav,ProfileDrawer}.tsx`
+  - `src/app/(main)/{vendor/permintaan,favorit,komunitas}/page.tsx`, `src/features/demand/hooks/useDemand.ts`
+  - `src/features/live-map/components/{HomeMapClient,MapViewInner}.tsx`
+  - `src/features/preorder/components/{OrdersClient,PreOrderSection}.tsx`
+
 ### [2026-12-18 18:08 WIB] - Mervin - dev-mervin-foundation-radar
 
 - **Area/Fitur:** Panel Admin (`/admin`), Moderasi Pelanggaran, Password Ketat, & Reset Seed `@cicipin.com`
@@ -36,6 +73,14 @@ Dokumen ini mencatat seluruh perubahan kode, skema, dan konfigurasi yang dilakuk
   - `src/app/api/admin/{overview,users/[id],content/[type]/[id]}/route.ts`
   - `src/app/admin/page.tsx`, `src/features/admin/components/AdminClient.tsx`, `src/shared/shell/ProfileDrawer.tsx`
   - `tests/unit/auth-schemas.test.ts`
+
+### [2026-12-18 17:40 WIB] - Irsyad - dev-irsyad
+
+- **Area/Fitur:** Kontras Label Form Pendaftaran Pedagang
+- **Ringkasan:** Menambahkan prop `labelClassName` pada `CraftInput` dan menerapkan `labelClassName="text-ink"` pada input di bagian data usaha (`bg-lemon`) pada `RegisterForm` agar label selalu berwarna hitam (`#0F172A`) dan terbaca jelas.
+- **Berkas Terkait:**
+  - `src/shared/ui/CraftInput.tsx`
+  - `src/features/auth/components/RegisterForm.tsx`
 
 ### [2026-12-18 17:38 WIB] - Mervin - dev-mervin-foundation-radar
 

@@ -102,48 +102,64 @@ export function OrdersClient({ mode }: { mode: "CUSTOMER" | "VENDOR" }) {
         json.data.isProduction,
       );
       if (snap) {
+        const syncConfirm = (clientStatus?: "success" | "pending") => {
+          void fetch(`/api/preorders/${orderId}/pay/confirm`, {
+            method: "POST",
+            ...(clientStatus
+              ? {
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ clientStatus }),
+                }
+              : {}),
+          })
+            .then((r) => (r.ok ? r.json() : null))
+            .then((resJson: { data?: { paymentStatus?: string; escrowStatus?: string } } | null) => {
+              const nextPay = resJson?.data?.paymentStatus;
+              const nextEscrow = resJson?.data?.escrowStatus;
+              if (nextPay) {
+                queryClient.setQueryData<PreOrderDto[]>(["preorders", mode], (prev) =>
+                  prev?.map((o) =>
+                    o.id === orderId
+                      ? {
+                          ...o,
+                          paymentStatus: nextPay,
+                          escrowStatus: nextEscrow ?? o.escrowStatus,
+                        }
+                      : o,
+                  ),
+                );
+              }
+            })
+            .finally(() => {
+              setPayingOrderId(null);
+              void queryClient.invalidateQueries({ queryKey: ["preorders"] });
+            });
+        };
+
         snap.pay(json.data.snapToken, {
           onSuccess: () => {
-            void fetch(`/api/preorders/${orderId}/pay/confirm`, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ clientStatus: "success" }),
-            })
-              .then(async (confirmRes) => {
-                const confirmJson = (await confirmRes.json().catch(() => null)) as {
-                  data?: { paymentStatus?: string; escrowStatus?: string };
-                } | null;
-                if (confirmJson?.data?.paymentStatus === "PAID") {
-                  queryClient.setQueryData<PreOrderDto[]>(["preorders", mode], (prev) =>
-                    prev
-                      ? prev.map((o) =>
-                          o.id === orderId
-                            ? {
-                                ...o,
-                                paymentStatus: "PAID",
-                                escrowStatus: confirmJson.data?.escrowStatus ?? "HELD",
-                              }
-                            : o,
-                        )
-                      : prev,
-                  );
-                }
-              })
-              .finally(() => {
-                void queryClient.invalidateQueries({ queryKey: ["preorders"] });
-              });
+            queryClient.setQueryData<PreOrderDto[]>(["preorders", mode], (prev) =>
+              prev?.map((o) =>
+                o.id === orderId
+                  ? {
+                      ...o,
+                      paymentStatus: "PAID",
+                      escrowStatus: o.status === "COMPLETED" ? "RELEASED" : "HELD",
+                    }
+                  : o,
+              ),
+            );
+            syncConfirm("success");
           },
           onPending: () => {
-            void fetch(`/api/preorders/${orderId}/pay/confirm`, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ clientStatus: "pending" }),
-            }).finally(() =>
-              void queryClient.invalidateQueries({ queryKey: ["preorders"] }),
-            );
+            syncConfirm("pending");
           },
           onError: () => {
+            setPayingOrderId(null);
             setPayError("Pembayaran gagal diproses Midtrans.");
+          },
+          onClose: () => {
+            syncConfirm();
           },
         });
         return;

@@ -1,10 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
-import { Flame, MapPin, Navigation } from "lucide-react";
+import { Flame, Map as MapIcon, MapPin, Navigation } from "lucide-react";
 import { useDemandHeatmap } from "@/features/demand";
 import { useUserLocation } from "@/features/live-map";
-import { Badge, CraftButton, CraftCard, CraftInput, Skeleton } from "@/shared/ui";
+import { CraftButton, CraftCard, CraftInput, Skeleton } from "@/shared/ui";
 
 const DEFAULT_CENTER = { lat: -6.9932, lng: 110.4203 };
 
@@ -24,15 +25,24 @@ export default function VendorDemandPage() {
     <main className="mx-auto max-w-2xl px-4 py-4 pb-24">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h1 className="text-xl font-extrabold text-ink">Permintaan Jajan</h1>
+          <h1 className="text-xl font-extrabold text-fg">Permintaan Jajan</h1>
           <p className="text-xs text-muted">
             Area dengan minat beli tinggi berdasarkan sel grid 250 m
           </p>
         </div>
-        <CraftButton type="button" variant="accent" onClick={requestLocation}>
-          <MapPin size={16} strokeWidth={2} className="mr-1.5" aria-hidden="true" />
-          {locationStatus === "granted" ? "Lokasi Aktif" : "Gunakan Lokasi"}
-        </CraftButton>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href="/?demand=1"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-line bg-pink px-3 text-xs font-extrabold text-ink shadow-[var(--shadow-craft-sm)]"
+          >
+            <MapIcon size={16} strokeWidth={2} aria-hidden="true" />
+            Lihat di Peta
+          </Link>
+          <CraftButton type="button" variant="accent" onClick={requestLocation}>
+            <MapPin size={16} strokeWidth={2} className="mr-1.5" aria-hidden="true" />
+            {locationStatus === "granted" ? "Lokasi Aktif" : "Gunakan Lokasi"}
+          </CraftButton>
+        </div>
       </div>
 
       <CraftCard className="mb-4 space-y-3">
@@ -45,14 +55,14 @@ export default function VendorDemandPage() {
             onChange={(e) => setQ(e.target.value)}
           />
           <div className="space-y-1">
-            <label htmlFor="demand-radius" className="block text-sm font-bold text-ink">
+            <label htmlFor="demand-radius" className="block text-sm font-bold text-fg">
               Radius pantau
             </label>
             <select
               id="demand-radius"
               value={radiusM}
               onChange={(e) => setRadiusM(Number(e.target.value))}
-              className="min-h-11 w-full rounded-lg border-2 border-ink bg-white px-3 text-sm font-semibold text-ink"
+              className="min-h-11 w-full rounded-xl border border-line bg-card px-3 text-sm font-semibold text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan"
             >
               <option value={1000}>1 km</option>
               <option value={3000}>3 km</option>
@@ -94,9 +104,12 @@ export default function VendorDemandPage() {
               </div>
               <div className="flex flex-wrap gap-2">
                 {heatmapQuery.data.topQueries.map((item) => (
-                  <Badge key={item.foodQuery} tone="white" className="dark:bg-base">
+                  <span
+                    key={item.foodQuery}
+                    className="inline-flex items-center rounded-full border border-line bg-base px-2.5 py-0.5 text-xs font-bold text-fg"
+                  >
                     {item.foodQuery} ({item.count})
-                  </Badge>
+                  </span>
                 ))}
               </div>
             </CraftCard>
@@ -127,7 +140,7 @@ export default function VendorDemandPage() {
                           style={{ opacity: intensity }}
                           className="inline-block h-4 w-4 rounded-full border-2 border-ink bg-pink"
                         />
-                        <p className="text-sm font-extrabold text-ink">
+                        <p className="text-sm font-extrabold text-fg">
                           Zona Permintaan #{index + 1}
                         </p>
                       </div>

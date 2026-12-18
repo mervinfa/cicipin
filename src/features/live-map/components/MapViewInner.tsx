@@ -4,21 +4,26 @@ import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import { memo, useEffect, useRef } from "react";
 import {
+  Circle,
   MapContainer,
   Marker,
   Polyline,
+  Popup,
   TileLayer,
   ZoomControl,
   useMap,
   useMapEvents,
 } from "react-leaflet";
 import type { CrowdPinItem } from "@/features/crowd-pins";
+import type { DemandHeatmapCell, DemandPinItem } from "@/features/demand";
 import type { FoodCategory, VendorSummary } from "@/shared/contracts";
 import { haversineMeters, type LatLng } from "@/shared/lib/geo";
 
 type MapViewInnerProps = {
   vendors?: VendorSummary[];
   crowdPins?: CrowdPinItem[];
+  demandCells?: DemandHeatmapCell[];
+  myDemandPins?: DemandPinItem[];
   center?: LatLng;
   recenterTrigger?: number;
   selectedVendorId?: string | null;
@@ -165,6 +170,8 @@ function MapClickHandler({
 const MapViewInner = memo(function MapViewInner({
   vendors = [],
   crowdPins = [],
+  demandCells = [],
+  myDemandPins = [],
   center = DEFAULT_CENTER,
   recenterTrigger = 0,
   selectedVendorId = null,
@@ -179,6 +186,7 @@ const MapViewInner = memo(function MapViewInner({
       center={[center.lat, center.lng]}
       zoom={15}
       zoomControl={false}
+      attributionControl={false}
       className="z-0 h-full w-full"
       scrollWheelZoom
     >
@@ -240,6 +248,61 @@ const MapViewInner = memo(function MapViewInner({
           />
         );
       })}
+
+      {demandCells
+        .filter(
+          (cell) =>
+            !myDemandPins.some(
+              (pin) =>
+                Math.abs(pin.center.lat - cell.center.lat) < 1e-6 &&
+                Math.abs(pin.center.lng - cell.center.lng) < 1e-6,
+            ),
+        )
+        .map((cell) => {
+          const maxCount = Math.max(1, ...demandCells.map((c) => c.count));
+          const fillOpacity = 0.22 + 0.45 * (cell.count / maxCount);
+          return (
+            <Circle
+              key={`demand-${cell.center.lat}-${cell.center.lng}`}
+              center={[cell.center.lat, cell.center.lng]}
+              radius={140}
+              pathOptions={{
+                color: "#DB2777",
+                fillColor: "#FF9FD2",
+                fillOpacity,
+                weight: 2,
+              }}
+            >
+              <Popup>
+                <div className="text-xs font-bold text-ink">
+                  Permintaan Jajan: {cell.count} request ({cell.users} pembeli)
+                </div>
+              </Popup>
+            </Circle>
+          );
+        })}
+
+      {myDemandPins.map((pin) => (
+        <Circle
+          key={`my-demand-${pin.id}`}
+          center={[pin.center.lat, pin.center.lng]}
+          radius={90}
+          pathOptions={{
+            color: "#DB2777",
+            fillColor: "#FF9FD2",
+            fillOpacity: 0.45,
+            weight: 2,
+            dashArray: "4 4",
+          }}
+        >
+          <Popup>
+            <div className="space-y-0.5 text-xs text-ink">
+              <p className="font-extrabold">Request Jajan: {pin.foodQuery}</p>
+              {pin.note && <p className="text-muted">{pin.note}</p>}
+            </div>
+          </Popup>
+        </Circle>
+      ))}
 
       {crowdPins.map((pin) => (
         <Marker

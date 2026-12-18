@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, LogOut, User } from "lucide-react";
+import { ArrowLeft, Camera, LogOut, User } from "lucide-react";
 import { motion } from "motion/react";
 import { signOut } from "next-auth/react";
 import {
@@ -28,6 +28,9 @@ export function ProfileClient() {
   const [gender, setGender] = useState<"" | "LAKI_LAKI" | "PEREMPUAN">("");
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
+  const [photoUrl, setPhotoUrl] = useState<string | null>(null);
+  const [photoUploading, setPhotoUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [initialized, setInitialized] = useState(false);
 
   const [busy, setBusy] = useState(false);
@@ -40,9 +43,59 @@ export function ProfileClient() {
       setEmail(me.email);
       setBirthDate(me.birthDate ?? "");
       setGender(me.gender ?? "");
+      setPhotoUrl(me.photoUrl ?? me.vendor?.photoUrl ?? null);
       setInitialized(true);
     }
   }, [me, initialized]);
+
+  async function handlePhotoChange(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setErrorMsg(null);
+    setSuccessMsg(null);
+    setPhotoUploading(true);
+    try {
+      const formData = new FormData();
+      formData.append("purpose", "PROFILE");
+      formData.append("file", file);
+
+      const uploadRes = await fetch("/api/uploads", {
+        method: "POST",
+        body: formData,
+      });
+      const uploadJson = (await uploadRes.json()) as {
+        data?: { url: string };
+        error?: { message?: string };
+      };
+      if (!uploadRes.ok || !uploadJson.data?.url) {
+        setErrorMsg(uploadJson.error?.message ?? "Gagal mengunggah foto profil.");
+        return;
+      }
+
+      const nextUrl = uploadJson.data.url;
+      const saveRes = await fetch("/api/me", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ photoUrl: nextUrl }),
+      });
+      const saveJson = (await saveRes.json()) as { error?: { message?: string } };
+      if (!saveRes.ok) {
+        setErrorMsg(saveJson.error?.message ?? "Gagal menyimpan foto profil.");
+        return;
+      }
+
+      setPhotoUrl(nextUrl);
+      setSuccessMsg("Foto profil berhasil diperbarui.");
+      await queryClient.invalidateQueries({ queryKey: ["me"] });
+    } catch {
+      setErrorMsg("Terjadi kesalahan saat mengunggah foto profil.");
+    } finally {
+      setPhotoUploading(false);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
+    }
+  }
 
   async function handleSave(e: FormEvent) {
     e.preventDefault();
@@ -171,19 +224,39 @@ export function ProfileClient() {
       </header>
 
       <CraftCard variant="highlight" className="flex items-center gap-4">
-        <div className="relative size-20 shrink-0 overflow-hidden rounded-full border border-line bg-white">
-          {me.vendor?.photoUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={me.vendor.photoUrl}
-              alt={me.vendor.businessName}
-              className="h-full w-full object-cover"
-            />
-          ) : (
-            <div className="flex h-full w-full items-center justify-center bg-cyan text-2xl font-extrabold text-ink">
-              {me.name.slice(0, 1).toUpperCase()}
-            </div>
-          )}
+        <div className="relative shrink-0">
+          <div className="size-20 overflow-hidden rounded-full border border-line bg-white">
+            {photoUrl ?? me.photoUrl ?? me.vendor?.photoUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={(photoUrl ?? me.photoUrl ?? me.vendor?.photoUrl) as string}
+                alt={me.name}
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              <div className="flex h-full w-full items-center justify-center bg-cyan text-2xl font-extrabold text-ink">
+                {me.name.slice(0, 1).toUpperCase()}
+              </div>
+            )}
+          </div>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            onChange={handlePhotoChange}
+            className="hidden"
+            aria-label="Pilih foto profil"
+          />
+          <button
+            type="button"
+            disabled={photoUploading}
+            onClick={() => fileInputRef.current?.click()}
+            aria-label="Ganti foto profil"
+            title="Ganti foto profil"
+            className="absolute -bottom-1 -right-1 flex size-8 items-center justify-center rounded-full border-2 border-ink bg-tangerine text-ink shadow-[var(--shadow-craft-sm)] transition-transform active:scale-95 disabled:opacity-60"
+          >
+            <Camera size={14} strokeWidth={2.2} aria-hidden="true" />
+          </button>
         </div>
         <div className="min-w-0 flex-1">
           <h1 className="truncate text-lg font-extrabold text-ink dark:text-fg">{me.name}</h1>

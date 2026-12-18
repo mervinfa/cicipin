@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useMe } from "@/features/auth";
-import { RequestJajanCard } from "@/features/demand";
+import { RequestJajanCard, useDemandHeatmap, useMyDemandPins } from "@/features/demand";
 import { FavoriteButton } from "@/features/favorites";
 import type { FoodCategory, VendorSummary } from "@/shared/contracts";
 import type { LatLng } from "@/shared/lib/geo";
@@ -63,6 +63,14 @@ export function HomeMapClient() {
   const [radarAlert, setRadarAlert] = useState<string | null>(null);
 
   const activeCenter = location ?? DEFAULT_CENTER;
+  const demandHeatmap = useDemandHeatmap(
+    activeCenter.lat,
+    activeCenter.lng,
+    10000,
+    "",
+    true,
+  );
+  const myDemandPins = useMyDemandPins(me?.role === "CUSTOMER");
   const { vendors, isLoading, isError, refetch } = useMapVendors({
     center: activeCenter,
     radiusM: 10000,
@@ -179,7 +187,7 @@ export function HomeMapClient() {
       : null;
 
   const filterBar = (
-    <div className="flex items-center gap-2 overflow-x-auto pb-1 md:flex-wrap md:overflow-visible">
+    <div className="flex items-center gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:flex-wrap md:overflow-visible">
       {CATEGORIES.map((cat) => {
         const active =
           (cat.value === "ALL" && !category) || cat.value === category;
@@ -477,6 +485,8 @@ export function HomeMapClient() {
           center={activeCenter}
           recenterTrigger={recenterTrigger}
           vendors={vendors}
+          demandCells={demandHeatmap.data?.cells ?? []}
+          myDemandPins={me?.role === "CUSTOMER" ? myDemandPins.data ?? [] : []}
           selectedVendorId={selectedVendor?.id ?? null}
           routePositions={showRoute ? routeQuery.data?.positions : undefined}
           routeIsFallback={routeQuery.data?.isFallback ?? false}

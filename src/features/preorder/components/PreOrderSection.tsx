@@ -106,7 +106,11 @@ export function PreOrderSection({
                 }).finally(resolve);
               },
               onError: () => resolve(),
-              onClose: () => resolve(),
+              onClose: () => {
+                void fetch(`/api/preorders/${json.data!.id}/pay/confirm`, {
+                  method: "POST",
+                }).finally(resolve);
+              },
             });
           });
         } else if (payJson.data.redirectUrl) {

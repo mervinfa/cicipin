@@ -2,11 +2,9 @@ import type { NextRequest } from "next/server";
 import { demandHeatmapQuerySchema } from "@/features/demand/schemas";
 import { getDemandHeatmap } from "@/features/demand/server";
 import { fail, handleRouteError, ok } from "@/shared/lib/http";
-import { requireRole } from "@/shared/lib/session";
 
 export async function GET(req: NextRequest) {
   try {
-    await requireRole("VENDOR");
     const raw = Object.fromEntries(req.nextUrl.searchParams.entries());
     const parsed = demandHeatmapQuerySchema.safeParse(raw);
     if (!parsed.success) {
