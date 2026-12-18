@@ -16,7 +16,7 @@ export const createDemandPinSchema = z
 export const demandHeatmapQuerySchema = z.object({
   lat: z.coerce.number().finite().min(-90).max(90),
   lng: z.coerce.number().finite().min(-180).max(180),
-  radiusM: z.coerce.number().finite().min(100).max(5000).default(3000),
+  radiusM: z.coerce.number().finite().min(100).max(15000).default(3000),
   q: z.string().trim().max(30).optional(),
 });
 

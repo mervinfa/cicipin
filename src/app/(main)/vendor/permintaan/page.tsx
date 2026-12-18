@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Flame, Map as MapIcon, MapPin, Navigation } from "lucide-react";
 import { useDemandHeatmap } from "@/features/demand";
 import { useUserLocation } from "@/features/live-map";
-import { Badge, CraftButton, CraftCard, CraftInput, Skeleton } from "@/shared/ui";
+import { CraftButton, CraftCard, CraftInput, Skeleton } from "@/shared/ui";
 
 const DEFAULT_CENTER = { lat: -6.9932, lng: 110.4203 };
 
@@ -104,9 +104,12 @@ export default function VendorDemandPage() {
               </div>
               <div className="flex flex-wrap gap-2">
                 {heatmapQuery.data.topQueries.map((item) => (
-                  <Badge key={item.foodQuery} tone="white" className="border-ink text-ink">
+                  <span
+                    key={item.foodQuery}
+                    className="inline-flex items-center rounded-md border border-ink bg-white px-2.5 py-0.5 text-xs font-bold text-ink"
+                  >
                     {item.foodQuery} ({item.count})
-                  </Badge>
+                  </span>
                 ))}
               </div>
             </CraftCard>

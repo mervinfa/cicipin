@@ -24,9 +24,10 @@ export type DemandHeatmapResponse = {
   minUsers: number;
 };
 
-export function useMyDemandPins() {
+export function useMyDemandPins(enabled = true) {
   return useQuery({
     queryKey: ["demand-pins", "mine"],
+    enabled,
     queryFn: async () => {
       const res = await fetch("/api/demand-pins/mine");
       if (!res.ok) {
@@ -61,6 +62,7 @@ export function useCreateDemandPin() {
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["demand-pins", "mine"] });
+      void queryClient.invalidateQueries({ queryKey: ["demand-heatmap"] });
     },
   });
 }
@@ -77,6 +79,7 @@ export function useDeleteDemandPin() {
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["demand-pins", "mine"] });
+      void queryClient.invalidateQueries({ queryKey: ["demand-heatmap"] });
     },
   });
 }
